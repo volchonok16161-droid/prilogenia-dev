@@ -4637,7 +4637,7 @@ function saveState(silent){
                 showContinueDialogOrStart();
             }
 
-            document.getElementById('loginBtn').onclick = function() {
+            document.getElementById('loginBtn').onclick = async function() {
                 const login = document.getElementById('loginInput').value.trim();
                 const password = document.getElementById('passwordInput').value;
                 const error = document.getElementById('loginError');
@@ -8374,7 +8374,7 @@ function saveState(silent){
                 showContinueDialogOrStart();
             }
 
-            document.getElementById('loginBtn').onclick = function() {
+            document.getElementById('loginBtn').onclick = async function() {
                 const login = document.getElementById('loginInput').value.trim();
                 const password = document.getElementById('passwordInput').value;
                 const error = document.getElementById('loginError');
@@ -13125,7 +13125,7 @@ async function init() {
     showContinueDialogOrStart();
   }
 
-  document.getElementById('loginBtn').onclick = function() {
+  document.getElementById('loginBtn').onclick = async function() {
     const login = document.getElementById('loginInput').value.trim();
     const password = document.getElementById('passwordInput').value;
     const error = document.getElementById('loginError');
@@ -14939,7 +14939,7 @@ function initThemeSwitch(){document.querySelectorAll('#themeSwitch button').forE
 window.addEventListener('storage',function(e){if(e.key===THEME_KEY&&THEME_VALUES.includes(e.newValue)){document.documentElement.setAttribute('data-theme',e.newValue);document.querySelectorAll('#themeSwitch button').forEach(b=>{b.classList.toggle('active',b.dataset.themeValue===e.newValue);});}});
 
 function setupCommonHandlers(){
-    document.getElementById('loginBtn').onclick=function(){
+    document.getElementById('loginBtn').onclick=async function() {
         const l=document.getElementById('loginInput').value.trim();
         const p = document.getElementById('passwordInput').value;
         const err=document.getElementById('loginError');
@@ -16762,7 +16762,7 @@ function initThemeSwitch(){document.querySelectorAll('#themeSwitch button').forE
 window.addEventListener('storage',function(e){if(e.key===THEME_KEY&&THEME_VALUES.includes(e.newValue)){document.documentElement.setAttribute('data-theme',e.newValue);document.querySelectorAll('#themeSwitch button').forEach(b=>{b.classList.toggle('active',b.dataset.themeValue===e.newValue);});}});
 
 function setupCommonHandlers(){
-    document.getElementById('loginBtn').onclick=function(){
+    document.getElementById('loginBtn').onclick=async function() {
         const l=document.getElementById('loginInput').value.trim();
         const p = document.getElementById('passwordInput').value;
         const err=document.getElementById('loginError');
