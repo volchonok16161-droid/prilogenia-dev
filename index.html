@@ -14880,9 +14880,28 @@ function switchMode(newMode){
         return;
     }
     const name = MODE_NAMES[newMode]||newMode;
-    if(!confirm('Сменить чек-лист на "'+name+'"?\\n\\nДанные текущего режима сохранены. Страница перезагрузится.'))return;
-    if(MODE==='complex'||MODE==='housings')saveState(true);
+    if(!confirm('Сменить чек-лист на "'+name+'"?\\n\\nДанные текущего режима будут сохранены.'))return;
+
+    // Сохраняем активный чек-лист внутри iframe до его переключения.
+    const frame=document.getElementById('embeddedFrame');
+    try{
+        const app=frame&&frame.contentWindow;
+        if(app&&typeof app.saveState==='function')app.saveState(true);
+    }catch(e){console.warn('Не удалось выполнить предварительное сохранение чек-листа',e);}
+
+    MODE=newMode;
     try{localStorage.setItem(MODE_KEY,newMode);}catch(e){}
+    closeModeModal();
+
+    // Меняем только содержимое встроенного окна, не перезапуская
+    // основную страницу и уже проверенную авторизацию.
+    if(EMBEDDED_MODES.indexOf(newMode)!==-1){
+        showEmbeddedApp(newMode);
+        updateModePicker();
+        return;
+    }
+
+    // Резервный путь для неизвестных/устаревших режимов.
     location.reload();
 }
 
