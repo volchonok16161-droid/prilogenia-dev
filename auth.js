@@ -217,6 +217,7 @@
       (session?.user?.id && api.profile?.user_id && session.user.id !== api.profile.user_id)
     ) {
       api.profile = null;
+      api.notifyContextChanged();
     }
   });
 
