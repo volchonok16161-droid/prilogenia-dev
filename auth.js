@@ -84,17 +84,13 @@
       if (!profile || !global.document) return;
       const name = document.getElementById("userName");
       const role = document.getElementById("userRole");
-      if (name) {
-        name.textContent = profile.role === "developer"
-          ? "Разработчик"
-          : (profile.center_name || profile.display_name || "Сотрудник");
-      }
-      if (role) {
-        role.textContent = profile.role === "developer"
-          ? "(developer)"
-          : "(ГЦ)";
-        if (role.classList) role.classList.toggle("dim", profile.role !== "developer");
-      }
+      const displayName = profile.role === "developer"
+        ? "Разработчик"
+        : (profile.center_name || profile.display_name || "Сотрудник");
+      const displayRole = profile.role === "developer" ? "(developer)" : "(ГЦ)";
+      if (name && name.textContent !== displayName) name.textContent = displayName;
+      if (role && role.textContent !== displayRole) role.textContent = displayRole;
+      if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
     },
 
     async signIn(login, password) {
@@ -164,6 +160,22 @@
       }
     }
   };
+
+  
+  function installProfileLabelObserver() {
+    if (!global.MutationObserver || !global.document) return;
+    const target = document.getElementById("userInfo");
+    if (!target) return;
+    const observer = new MutationObserver(() => api.applyProfileUI());
+    observer.observe(target, { subtree: true, childList: true, characterData: true });
+  }
+  if (global.document) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", installProfileLabelObserver, { once: true });
+    } else {
+      installProfileLabelObserver();
+    }
+  }
 
   global.TMHAuth = api;
   global.TMHAuthReady = Promise.resolve(api);
