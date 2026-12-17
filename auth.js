@@ -130,15 +130,17 @@
         api.clearLegacyDisplay();
         return null;
       }
-      const { data: userData, error: userError } = await client.auth.getUser();
-      if (userError || !userData || !userData.user) {
+      // getSession() already contains the authenticated user; avoid a second
+      // network round-trip to getUser() during every application startup.
+      const sessionUser = data.session.user;
+      if (!sessionUser || !sessionUser.id) {
         api.profile = null;
         api.clearLegacyDisplay();
         return null;
       }
       try {
         api.profile = await api.loadContext();
-        api.saveLegacyDisplay(api.profile, userData.user.email || "");
+        api.saveLegacyDisplay(api.profile, sessionUser.email || "");
         api.applyProfileUI();
         return api.profile;
       } catch (error) {
