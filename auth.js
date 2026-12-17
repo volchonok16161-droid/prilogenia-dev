@@ -6,6 +6,21 @@
 (function (global) {
   "use strict";
 
+  // Checklist iframes share the parent page's Supabase session and auth context.
+  // This avoids creating another client and re-validating the same profile on
+  // every checklist switch. The server-side RLS policies remain authoritative.
+  if (global.parent && global.parent !== global) {
+    try {
+      const parentAuth = global.parent.TMHAuth;
+      const parentReady = global.parent.TMHAuthReady;
+      if (parentAuth && parentReady) {
+        global.TMHAuth = parentAuth;
+        global.TMHAuthReady = parentReady;
+        return;
+      }
+    } catch (_) {}
+  }
+
   const SUPABASE_URL = "https://fecigiwjtbtabnsfsdym.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
   const DEVELOPER_EMAIL = "volchonok16161@gmail.com";
@@ -120,6 +135,9 @@
 
     async restore() {
       api.lastError = "";
+      // The parent page lives across checklist switches. Reuse its already
+      // validated profile instead of repeating the Supabase RPC in each iframe.
+      if (api.profile && api.profile.user_id) return api.profile;
       const { data, error } = await client.auth.getSession();
       if (error) {
         api.lastError = "Не удалось восстановить сессию. Проверьте подключение и войдите снова.";
@@ -164,6 +182,16 @@
   };
 
   
+  // Keep the in-memory profile cache aligned with session changes in other tabs.
+  client.auth.onAuthStateChange((event, session) => {
+    if (
+      event === "SIGNED_OUT" ||
+      (session?.user?.id && api.profile?.user_id && session.user.id !== api.profile.user_id)
+    ) {
+      api.profile = null;
+    }
+  });
+
   function installProfileLabelObserver() {
     if (!global.MutationObserver || !global.document) return;
     const target = document.getElementById("userInfo");
