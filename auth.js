@@ -21,8 +21,8 @@
           const role = global.document.getElementById("userRole");
           const displayName = profile.role === "developer"
             ? "Разработчик"
-            : (profile.center_name || profile.display_name || "Сотрудник");
-          const displayRole = profile.role === "developer" ? "(developer)" : "(ГЦ)";
+            : (profile.role === "admin" ? "ООГО (База)" : (profile.center_name || profile.display_name || "Сотрудник"));
+          const displayRole = profile.role === "developer" ? "(developer)" : (profile.role === "admin" ? "(admin)" : "(ГЦ)");
           if (name && name.textContent !== displayName) name.textContent = displayName;
           if (role && role.textContent !== displayRole) role.textContent = displayRole;
           if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
@@ -37,6 +37,7 @@
   const SUPABASE_URL = "https://fecigiwjtbtabnsfsdym.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
   const DEVELOPER_EMAIL = "volchonok16161@gmail.com";
+  const ADMIN_EMAIL = "oogo-baza@accounts.invalid";
   const LEGACY_STORAGE_KEY = "checklist_user";
 
   if (!global.supabase || typeof global.supabase.createClient !== "function") {
@@ -62,8 +63,11 @@
       const normalized = String(login || "").trim().normalize("NFC").toLowerCase();
       if (!normalized) throw new Error("Введите логин.");
       if (normalized.includes("@")) return normalized;
-      if (normalized === "developer" || normalized === "разработчик" || normalized === "admin") {
+      if (normalized === "developer" || normalized === "разработчик") {
         return DEVELOPER_EMAIL;
+      }
+      if (["admin", "оого", "ооого", "оого (база)", "ооого (база)", "оого база", "база"].includes(normalized)) {
+        return ADMIN_EMAIL;
       }
       if (normalized === "цгиспл-карасук") return "cgspl-karasuk@accounts.invalid";
       if (normalized === "цгиспл-тимашевск") return "cgspl-timashevsk@accounts.invalid";
@@ -82,7 +86,7 @@
       const row = Array.isArray(data) ? data[0] : data;
       if (!row || !row.user_id) throw new Error("Для аккаунта не найден профиль. Обратитесь к разработчику.");
 
-      if (row.role === "developer") return row;
+      if (row.role === "developer" || row.role === "admin") return row;
       if ((row.role === "employee" || row.role === "assistant") && row.center_id && row.center_name) {
         return row;
       }
@@ -95,7 +99,7 @@
       try {
         localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({
           login: login || profile.display_name || "",
-          role: profile.role === "developer" ? "admin" : "user",
+          role: (profile.role === "developer" || profile.role === "admin") ? "admin" : "user",
           dev: profile.role === "developer",
           center_id: profile.center_id || null,
           center_name: profile.center_name || null
@@ -114,8 +118,8 @@
       const role = document.getElementById("userRole");
       const displayName = profile.role === "developer"
         ? "Разработчик"
-        : (profile.center_name || profile.display_name || "Сотрудник");
-      const displayRole = profile.role === "developer" ? "(developer)" : "(ГЦ)";
+        : (profile.role === "admin" ? "ООГО (База)" : (profile.center_name || profile.display_name || "Сотрудник"));
+      const displayRole = profile.role === "developer" ? "(developer)" : (profile.role === "admin" ? "(admin)" : "(ГЦ)");
       if (name && name.textContent !== displayName) name.textContent = displayName;
       if (role && role.textContent !== displayRole) role.textContent = displayRole;
       if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
