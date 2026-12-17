@@ -12,10 +12,23 @@
   if (global.parent && global.parent !== global) {
     try {
       const parentAuth = global.parent.TMHAuth;
-      const parentReady = global.parent.TMHAuthReady;
-      if (parentAuth && parentReady) {
-        global.TMHAuth = parentAuth;
-        global.TMHAuthReady = parentReady;
+      if (parentAuth && global.parent.TMHAuthReady) {
+        const childAuth = Object.create(parentAuth);
+        childAuth.applyProfileUI = function () {
+          const profile = parentAuth.profile;
+          if (!profile || !global.document) return;
+          const name = global.document.getElementById("userName");
+          const role = global.document.getElementById("userRole");
+          const displayName = profile.role === "developer"
+            ? "Разработчик"
+            : (profile.center_name || profile.display_name || "Сотрудник");
+          const displayRole = profile.role === "developer" ? "(developer)" : "(ГЦ)";
+          if (name && name.textContent !== displayName) name.textContent = displayName;
+          if (role && role.textContent !== displayRole) role.textContent = displayRole;
+          if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
+        };
+        global.TMHAuth = childAuth;
+        global.TMHAuthReady = Promise.resolve(childAuth);
         return;
       }
     } catch (_) {}
