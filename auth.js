@@ -25,7 +25,7 @@
           const displayRole = profile.role === "developer" ? "(developer)" : (profile.role === "admin" ? "(admin)" : "(ГЦ)");
           if (name && name.textContent !== displayName) name.textContent = displayName;
           if (role && role.textContent !== displayRole) role.textContent = displayRole;
-          if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
+          if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer" && profile.role !== "admin");
         };
         global.TMHAuth = childAuth;
         global.TMHAuthReady = Promise.resolve(childAuth);
@@ -111,6 +111,10 @@
       try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (_) {}
     },
 
+    notifyContextChanged() {
+      try { global.dispatchEvent(new Event("tmh-auth-context-changed")); } catch (_) {}
+    },
+
     applyProfileUI() {
       const profile = api.profile;
       if (!profile || !global.document) return;
@@ -122,7 +126,7 @@
       const displayRole = profile.role === "developer" ? "(developer)" : (profile.role === "admin" ? "(admin)" : "(ГЦ)");
       if (name && name.textContent !== displayName) name.textContent = displayName;
       if (role && role.textContent !== displayRole) role.textContent = displayRole;
-      if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer");
+      if (role && role.classList) role.classList.toggle("dim", profile.role !== "developer" && profile.role !== "admin");
     },
 
     async signIn(login, password) {
@@ -140,12 +144,14 @@
         api.profile = await api.loadContext();
         api.saveLegacyDisplay(api.profile, String(login || "").trim());
         api.applyProfileUI();
+        api.notifyContextChanged();
         return api.profile;
       } catch (error) {
         await client.auth.signOut({ scope: "global" });
         api.profile = null;
         api.clearLegacyDisplay();
         api.lastError = error.message || "Не удалось подтвердить права аккаунта.";
+        api.notifyContextChanged();
         throw error;
       }
     },
@@ -163,6 +169,7 @@
       if (!data || !data.session) {
         api.profile = null;
         api.clearLegacyDisplay();
+        api.notifyContextChanged();
         return null;
       }
       // getSession() already contains the authenticated user; avoid a second
@@ -171,18 +178,21 @@
       if (!sessionUser || !sessionUser.id) {
         api.profile = null;
         api.clearLegacyDisplay();
+        api.notifyContextChanged();
         return null;
       }
       try {
         api.profile = await api.loadContext();
         api.saveLegacyDisplay(api.profile, sessionUser.email || "");
         api.applyProfileUI();
+        api.notifyContextChanged();
         return api.profile;
       } catch (error) {
         api.profile = null;
         api.lastError = error.message || "Не удалось подтвердить права аккаунта.";
         await client.auth.signOut({ scope: "global" });
         api.clearLegacyDisplay();
+        api.notifyContextChanged();
         return null;
       }
     },
@@ -194,6 +204,7 @@
       } finally {
         api.profile = null;
         api.clearLegacyDisplay();
+        api.notifyContextChanged();
       }
     }
   };
