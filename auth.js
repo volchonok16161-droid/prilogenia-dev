@@ -1,0 +1,170 @@
+/* TMH Supabase authentication bridge.
+ * Only the publishable key is used in this public GitHub Pages client.
+ * Authorization context comes from public.current_user_auth_context(), whose
+ * SQL function returns the row for auth.uid() only.
+ */
+(function (global) {
+  "use strict";
+
+  const SUPABASE_URL = "https://fecigiwjtbtabnsfsdym.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
+  const DEVELOPER_EMAIL = "volchonok16161@gmail.com";
+  const LEGACY_STORAGE_KEY = "checklist_user";
+
+  if (!global.supabase || typeof global.supabase.createClient !== "function") {
+    global.TMHAuthReady = Promise.reject(new Error("Не загружена библиотека авторизации Supabase."));
+    return;
+  }
+
+  const client = global.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false
+    }
+  });
+
+  const api = {
+    client: client,
+    profile: null,
+    lastError: "",
+    ready: Promise.resolve(true),
+
+    async emailForLogin(login) {
+      const normalized = String(login || "").trim().normalize("NFC").toLowerCase();
+      if (!normalized) throw new Error("Введите логин.");
+      if (normalized.includes("@")) return normalized;
+      if (normalized === "developer" || normalized === "разработчик" || normalized === "admin") {
+        return DEVELOPER_EMAIL;
+      }
+      if (normalized === "цгиспл-карасук") return "cgspl-karasuk@accounts.invalid";
+      if (normalized === "цгиспл-тимашевск") return "cgspl-timashevsk@accounts.invalid";
+
+      const digest = await global.crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(normalized)
+      );
+      const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, "0")).join("");
+      return "u" + hex.slice(0, 63) + "@accounts.invalid";
+    },
+
+    async loadContext() {
+      const { data, error } = await client.rpc("current_user_auth_context");
+      if (error) throw new Error("Не удалось проверить права аккаунта: " + error.message);
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!row || !row.user_id) throw new Error("Для аккаунта не найден профиль. Обратитесь к разработчику.");
+
+      if (row.role === "developer") return row;
+      if ((row.role === "employee" || row.role === "assistant") && row.center_id && row.center_name) {
+        return row;
+      }
+      throw new Error("Аккаунту не назначен доступ к центру или роль не поддерживается.");
+    },
+
+    saveLegacyDisplay(profile, login) {
+      // Compatibility only: this value is for labels and old UI toggles.
+      // It is never used to authenticate or authorize a request.
+      try {
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify({
+          login: login || profile.display_name || "",
+          role: profile.role === "developer" ? "admin" : "user",
+          dev: profile.role === "developer",
+          center_id: profile.center_id || null,
+          center_name: profile.center_name || null
+        }));
+      } catch (_) {}
+    },
+
+    clearLegacyDisplay() {
+      try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch (_) {}
+    },
+
+    applyProfileUI() {
+      const profile = api.profile;
+      if (!profile || !global.document) return;
+      const name = document.getElementById("userName");
+      const role = document.getElementById("userRole");
+      if (name) {
+        name.textContent = profile.role === "developer"
+          ? "Разработчик"
+          : (profile.center_name || profile.display_name || "Сотрудник");
+      }
+      if (role) {
+        role.textContent = profile.role === "developer"
+          ? "(developer)"
+          : "(ГЦ)";
+        if (role.classList) role.classList.toggle("dim", profile.role !== "developer");
+      }
+    },
+
+    async signIn(login, password) {
+      api.lastError = "";
+      const email = await api.emailForLogin(login);
+      const { error } = await client.auth.signInWithPassword({
+        email: email,
+        password: String(password || "")
+      });
+      if (error) {
+        api.lastError = "Неверный логин или пароль.";
+        throw new Error(api.lastError);
+      }
+      try {
+        api.profile = await api.loadContext();
+        api.saveLegacyDisplay(api.profile, String(login || "").trim());
+        api.applyProfileUI();
+        return api.profile;
+      } catch (error) {
+        await client.auth.signOut({ scope: "global" });
+        api.profile = null;
+        api.clearLegacyDisplay();
+        api.lastError = error.message || "Не удалось подтвердить права аккаунта.";
+        throw error;
+      }
+    },
+
+    async restore() {
+      api.lastError = "";
+      const { data, error } = await client.auth.getSession();
+      if (error) {
+        api.lastError = "Не удалось восстановить сессию. Проверьте подключение и войдите снова.";
+        return null;
+      }
+      if (!data || !data.session) {
+        api.profile = null;
+        api.clearLegacyDisplay();
+        return null;
+      }
+      const { data: userData, error: userError } = await client.auth.getUser();
+      if (userError || !userData || !userData.user) {
+        api.profile = null;
+        api.clearLegacyDisplay();
+        return null;
+      }
+      try {
+        api.profile = await api.loadContext();
+        api.saveLegacyDisplay(api.profile, userData.user.email || "");
+        api.applyProfileUI();
+        return api.profile;
+      } catch (error) {
+        api.profile = null;
+        api.lastError = error.message || "Не удалось подтвердить права аккаунта.";
+        await client.auth.signOut({ scope: "global" });
+        api.clearLegacyDisplay();
+        return null;
+      }
+    },
+
+    async signOut() {
+      try {
+        const { error } = await client.auth.signOut({ scope: "global" });
+        if (error) throw error;
+      } finally {
+        api.profile = null;
+        api.clearLegacyDisplay();
+      }
+    }
+  };
+
+  global.TMHAuth = api;
+  global.TMHAuthReady = Promise.resolve(api);
+})(window);
