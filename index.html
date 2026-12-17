@@ -14816,7 +14816,7 @@ if(typeof EMBED_TT_HTML==='undefined')return '';if(mode==='tt')return EMBED_TT_H
 function showEmbeddedApp(mode){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');const label=document.getElementById('iframeModeLabel');if(!host||!frame)return;if(nativeApp)nativeApp.style.display='none';document.title='Чек-лист — '+MODE_NAMES[mode];if(label)label.textContent=MODE_NAMES[mode];frame.srcdoc=getEmbeddedSource(mode);host.style.display='flex';}
 function hideEmbeddedApp(){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');if(host)host.style.display='none';if(frame)frame.srcdoc='about:blank';if(nativeApp)nativeApp.style.display='';}
 
-function selectModeAndStart(mode){
+async function selectModeAndStart(mode){
     // Если MODE уже был установлен и он совпадает — это не первый запуск
     if(MODE && mode===MODE){
         showToast('Этот чек-лист уже открыт');
@@ -16639,7 +16639,7 @@ function getEmbeddedSource(mode){
 function showEmbeddedApp(mode){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');const label=document.getElementById('iframeModeLabel');if(!host||!frame)return;if(nativeApp)nativeApp.style.display='none';document.title='Чек-лист — '+MODE_NAMES[mode];if(label)label.textContent=MODE_NAMES[mode];host.style.display='flex';var __go=function(){if(host.style.display==='none')return;frame.srcdoc=getEmbeddedSource(mode);};if(window.__RISK_CORE__)window.__RISK_CORE__.ready(2500).then(__go,__go);else __go();}
 function hideEmbeddedApp(){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');if(host)host.style.display='none';if(frame)frame.srcdoc='about:blank';if(nativeApp)nativeApp.style.display='';}
 
-function selectModeAndStart(mode){
+async function selectModeAndStart(mode){
     // Если MODE уже был установлен и он совпадает — это не первый запуск
     if(MODE && mode===MODE){
         showToast('Этот чек-лист уже открыт');
