@@ -3,6 +3,7 @@
 <head>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="https://volchonok16161-droid.github.io/prilogenia-dev/auth.js"></script>
+<script src="https://volchonok16161-droid.github.io/prilogenia-dev/admin.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2658,16 +2659,16 @@ var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);retur
 
         async function checkAuth() {
  try { const auth=await window.TMHAuthReady; const profile=await auth.restore(); if(!profile){currentUser=null;return false;}
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){currentUser=null;return false;}
 }
 
         async function doLogin(login,password) {
  try { const auth=await window.TMHAuthReady; const profile=await auth.signIn(login,password);
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  document.getElementById("loginModal").style.display="none";
- showToast(profile.role==="developer"?"Вход выполнен как Разработчик":("Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
+ showToast(profile.role==="developer"?"Вход выполнен как Разработчик":(profile.role==="admin"?"Вход выполнен как ООГО (База)":"Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Неверный логин или пароль.";return false;}
 }
@@ -6151,16 +6152,16 @@ var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);retur
 
         async function checkAuth() {
  try { const auth=await window.TMHAuthReady; const profile=await auth.restore(); if(!profile){currentUser=null;return false;}
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){currentUser=null;return false;}
 }
 
         async function doLogin(login,password) {
  try { const auth=await window.TMHAuthReady; const profile=await auth.signIn(login,password);
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  document.getElementById("loginModal").style.display="none";
- showToast(profile.role==="developer"?"Вход выполнен как Разработчик":("Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
+ showToast(profile.role==="developer"?"Вход выполнен как Разработчик":(profile.role==="admin"?"Вход выполнен как ООГО (База)":"Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Неверный логин или пароль.";return false;}
 }
@@ -9243,16 +9244,16 @@ let currentUser = null;
 
 async function checkAuth() {
  try { const auth=await window.TMHAuthReady; const profile=await auth.restore(); if(!profile){currentUser=null;return false;}
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){currentUser=null;return false;}
 }
 
 async function doLogin(login,password) {
  try { const auth=await window.TMHAuthReady; const profile=await auth.signIn(login,password);
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  document.getElementById("loginModal").style.display="none";
- showToast(profile.role==="developer"?"Вход выполнен как Разработчик":("Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
+ showToast(profile.role==="developer"?"Вход выполнен как Разработчик":(profile.role==="admin"?"Вход выполнен как ООГО (База)":"Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Неверный логин или пароль.";return false;}
 }
@@ -13687,15 +13688,15 @@ var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);retur
 let currentUser=null;
 async function checkAuth() {
  try { const auth=await window.TMHAuthReady; const profile=await auth.restore(); if(!profile){currentUser=null;return false;}
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){currentUser=null;return false;}
 }
 async function doLogin(login,password) {
  try { const auth=await window.TMHAuthReady; const profile=await auth.signIn(login,password);
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  document.getElementById("loginModal").style.display="none";
- showToast(profile.role==="developer"?"Вход выполнен как Разработчик":("Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
+ showToast(profile.role==="developer"?"Вход выполнен как Разработчик":(profile.role==="admin"?"Вход выполнен как ООГО (База)":"Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Неверный логин или пароль.";return false;}
 }
@@ -13703,7 +13704,7 @@ async function doLogout() {
  try{const auth=await window.TMHAuthReady;await auth.signOut();}catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Не удалось завершить сеанс.";}
  currentUser=null;updateUserUI();document.getElementById("loginModal").style.display="flex";showToast("👋 Вы вышли из системы");
 }
-function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){name.textContent='Администратор';role.textContent='(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
+function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){name.textContent='ООГО (База)';role.textContent='(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ
@@ -15610,16 +15611,16 @@ var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);retur
 let currentUser=null;
 async function checkAuth() {
  try { const auth=await window.TMHAuthReady; const profile=await auth.restore(); if(!profile){currentUser=null;return false;}
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){currentUser=null;return false;}
 }
 /* legacy developer password hash removed; Supabase Auth is authoritative *//* legacy client-side password verifier removed */
 async function doLogin(login,password) {
  try { const auth=await window.TMHAuthReady; const profile=await auth.signIn(login,password);
- currentUser=profile.role==="developer"?"admin":"user"; updateUserUI(); auth.applyProfileUI();
+ currentUser=(profile.role==="developer"||profile.role==="admin")?"admin":"user"; updateUserUI(); auth.applyProfileUI();
  document.getElementById("loginModal").style.display="none";
- showToast(profile.role==="developer"?"Вход выполнен как Разработчик":("Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
+ showToast(profile.role==="developer"?"Вход выполнен как Разработчик":(profile.role==="admin"?"Вход выполнен как ООГО (База)":"Вход выполнен: "+(profile.center_name||"сотрудник ГЦ")));
  try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(_){}
  return true; } catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Неверный логин или пароль.";return false;}
 }
@@ -15627,7 +15628,7 @@ async function doLogout() {
  try{const auth=await window.TMHAuthReady;await auth.signOut();}catch(e){if(window.TMHAuth)window.TMHAuth.lastError=e&&e.message?e.message:"Не удалось завершить сеанс.";}
  currentUser=null;updateUserUI();document.getElementById("loginModal").style.display="flex";showToast("👋 Вы вышли из системы");
 }
-function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const __d=(function(){try{return JSON.parse(localStorage.getItem('checklist_user')).dev===true;}catch(e){return false;}})();name.textContent=__d?'Разработчик':'Администратор';role.textContent=__d?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
+function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const __d=(function(){try{return JSON.parse(localStorage.getItem('checklist_user')).dev===true;}catch(e){return false;}})();name.textContent=__d?'Разработчик':'ООГО (База)';role.textContent=__d?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ
