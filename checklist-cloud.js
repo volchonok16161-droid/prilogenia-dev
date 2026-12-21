@@ -238,6 +238,13 @@
     return true;
   }
 
+  async function finalize(storageKey) {
+    const p = auth() && auth().profile;
+    if (!p || (p.role !== "employee" && p.role !== "assistant")) return null;
+    await syncNow(storageKey);
+    return completeDraft(storageKey);
+  }
+
   function installStorageHook() {
     if (!w.Storage || w.Storage.prototype.__tmhCloudHook) return;
     const original = w.Storage.prototype.setItem;
@@ -257,7 +264,7 @@
   installStorageHook();
   w.TMHChecklistCloud = {
     saveDraft, listRecords, restoreRecord, completeDraft, removeRecord,
-    syncNow: async function (storageKey) {
+    finalize,\n    syncNow: async function (storageKey) {
       const raw = w.localStorage.getItem(storageKey);
       return raw ? saveDraft(storageKey, raw) : null;
     }
