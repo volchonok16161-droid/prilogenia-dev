@@ -264,7 +264,8 @@
   installStorageHook();
   w.TMHChecklistCloud = {
     saveDraft, listRecords, restoreRecord, completeDraft, removeRecord,
-    finalize,\n    syncNow: async function (storageKey) {
+    finalize,
+    syncNow: async function (storageKey) {
       const raw = w.localStorage.getItem(storageKey);
       return raw ? saveDraft(storageKey, raw) : null;
     }
