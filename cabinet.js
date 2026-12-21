@@ -90,6 +90,8 @@
     var a=auth();if(!a)return;
     try{var p=a.profile||await a.restore();if(p){if(p.role==="developer"){if(root)root.style.display="none";var n=d.getElementById("nativeApp");if(n)n.style.display="";var f=d.getElementById("iframeHost");if(f)f.style.display="none";if(!w.MODE&&typeof w.openModeModal==="function")w.openModeModal(false);return;}await render();}else showLogin();}catch(_){showLogin();}
   }
+  // Public entry point used by the legacy checklist startup guard.
+  w.TMHShowCenterCabinet=function(){sync();};
   function boot(){
     ensure();hideWorkspaces();
     var login=d.getElementById("loginModal");if(login){var p=login.querySelector("p");if(p)p.textContent="Войдите в личный кабинет центра или ООГО.";}
