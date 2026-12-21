@@ -76,12 +76,25 @@
         if(!centers.length)list.appendChild(el("div","cab-note","Список центров пока пуст."));
       }catch(e){list.appendChild(el("div","cab-note","Не удалось загрузить список ГЦ: "+(e.message||"ошибка доступа"))); }
     }else{
-      var a=auth(),res=await a.client.from("center_checklist_progress").select("mode,series,loco_number,percent,updated_at").eq("owner_id",p.user_id).order("updated_at",{ascending:false}).limit(12);
-      stat(res.error?"—":(res.data||[]).length,"Последних сохранённых работ");
+      var a=auth(),res=await a.client.from("checklist_records").select("id,mode,series,loco_number,status,percent,updated_at,created_at").order("updated_at",{ascending:false}).limit(20);
+      stat(res.error?"—":(res.data||[]).length,"Сохранённых чек-листов");
       stat(p.center_name||"ГЦ","Ваш центр");
       var h=el("h2","cab-section-title","Недавняя работа"),list=el("div","cab-center-list");details.appendChild(h);details.appendChild(list);
-      (res.data||[]).forEach(function(r){var card=el("div","cab-center");card.appendChild(el("b","",r.series+" № "+r.loco_number));card.appendChild(el("small","",(r.mode||"Чек-лист")+" · "+(r.percent||0)+"% · "+new Date(r.updated_at).toLocaleString("ru-RU")));list.appendChild(card);});
-      if(res.error)list.appendChild(el("div","cab-note","История работ пока недоступна."));
+      (res.data||[]).forEach(function(r){
+        var card=el("div","cab-center"),title=(r.series||"Осмотр")+" № "+(r.loco_number||"—");
+        card.appendChild(el("b","",title));
+        card.appendChild(el("small","",(r.mode||"Чек-лист")+" · "+(r.status==="completed"?"Завершён":"Черновик")+" · "+(r.percent||0)+"% · "+new Date(r.updated_at).toLocaleString("ru-RU")));
+        var b=el("button","cab-open",r.status==="completed"?"Открыть запись":"Продолжить →");
+        b.style.marginTop="10px";
+        b.onclick=async function(){
+          b.disabled=true;b.textContent="Загрузка…";
+          try{await w.TMHChecklistCloud.restoreRecord(r.id);openChecklist(r.mode);}
+          catch(e){alert("Не удалось открыть чек-лист: "+(e.message||"ошибка"));}
+          finally{b.disabled=false;b.textContent=r.status==="completed"?"Открыть запись":"Продолжить →";}
+        };
+        card.appendChild(b);list.appendChild(card);
+      });
+      if(res.error)list.appendChild(el("div","cab-note","История работ пока недоступна: "+res.error.message));
       if(!res.error&&!res.data.length)list.appendChild(el("div","cab-note","Пока нет сохранённых работ. Выберите чек-лист, чтобы начать."));
     }
     busy=false;
