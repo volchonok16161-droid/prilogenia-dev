@@ -90,6 +90,29 @@
       throw new Error("Аккаунту не назначен доступ к центру или роль не поддерживается.");
     },
 
+    async getCurrentIdentity() {
+      const { data, error } = await client.auth.getUser();
+      if (error || !data?.user?.id) {
+        return { user: null, profile: null, error: error || new Error("Сессия Supabase отсутствует.") };
+      }
+      const user = data.user;
+      let profile = api.profile;
+      if (!profile || profile.user_id !== user.id) {
+        try {
+          profile = await api.loadContext();
+          api.profile = profile;
+        } catch (contextError) {
+          return { user, profile: null, error: contextError };
+        }
+      }
+      if (!profile || profile.user_id !== user.id) {
+        return { user, profile: null, error: new Error("Профиль не соответствует текущей сессии.") };
+      }
+      // Offline/cloud modules use the standard Supabase profile.id field.
+      // Keep user_id as the canonical field used by the current application.
+      return { user, profile: Object.assign({}, profile, { id: profile.user_id }) };
+    },
+
     saveLegacyDisplay(profile, login) {
       // Compatibility only: this value is for labels and old UI toggles.
       // It is never used to authenticate or authorize a request.
