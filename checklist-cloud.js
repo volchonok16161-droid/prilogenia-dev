@@ -80,17 +80,26 @@
   async function uploadPhotos(client, centerId, recordId, storageKey) {
     const photos = await readLocalPhotos(storageKey);
     const paths = [];
-    for (const photo of photos) {
-      const parsed = dataUrlBlob(photo.dataUrl);
-      const ext = parsed.mime === "image/png" ? "png" : (parsed.mime === "image/webp" ? "webp" : "jpg");
-      const path = centerId + "/" + recordId + "/" + safePart(photo.itemId) + "/" + safePart(photo.field) + "." + ext;
-      const { error } = await client.storage.from(BUCKET).upload(path, parsed.blob, {
-        contentType: parsed.mime, upsert: true, cacheControl: "3600"
-      });
-      if (error) throw error;
-      paths.push({ key: photo.key, path: path });
+    try {
+      for (const photo of photos) {
+        const parsed = dataUrlBlob(photo.dataUrl);
+        const ext = parsed.mime === "image/png" ? "png" : (parsed.mime === "image/webp" ? "webp" : "jpg");
+        const path = centerId + "/" + recordId + "/" + safePart(photo.itemId) + "/" + safePart(photo.field) + "." + ext;
+        const { error } = await client.storage.from(BUCKET).upload(path, parsed.blob, {
+          contentType: parsed.mime, upsert: true, cacheControl: "3600"
+        });
+        if (error) throw error;
+        paths.push({ key: photo.key, path: path });
+      }
+      return paths;
+    } catch (error) {
+      const uploaded = paths.map(item => item.path);
+      if (uploaded.length) {
+        try { await client.storage.from(BUCKET).remove(uploaded); }
+        catch (cleanupError) { error.cleanupError = cleanupError; }
+      }
+      throw error;
     }
-    return paths;
   }
 
   function countProgress(state) {
@@ -142,10 +151,6 @@
     const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey);
     const keep = new Set(photoPaths.map(item => item.path));
     const obsolete = (previous && previous.photo_paths || []).map(item => item.path).filter(path => path && !keep.has(path));
-    if (obsolete.length) {
-      const { error: cleanupError } = await client.storage.from(BUCKET).remove(obsolete);
-      if (cleanupError && w.console) w.console.warn("[checklist-cloud] Не удалось удалить старые фото:", cleanupError.message);
-    }
     const payload = Object.assign({}, state, { _cloud_storage_key: storageKey });
     const row = {
       id, owner_id: profile.user_id, center_id: profile.center_id,
@@ -154,10 +159,21 @@
       loco_number: state.general.number || null,
       status: "draft", percent: countProgress(state),
       payload, photo_paths: photoPaths, revision: previous ? Number(previous.revision || 1) + 1 : 1,
-      updated_at: new Date().toISOString()
+      completed_at: null, updated_at: new Date().toISOString()
     };
     const { error } = await client.from("checklist_records").upsert(row, { onConflict: "id" });
-    if (error) throw error;
+    if (error) {
+      const uploaded = photoPaths.map(item => item.path).filter(Boolean);
+      if (uploaded.length) {
+        try { await client.storage.from(BUCKET).remove(uploaded); }
+        catch (cleanupError) { error.cleanupError = cleanupError; }
+      }
+      throw error;
+    }
+    if (obsolete.length) {
+      const { error: cleanupError } = await client.storage.from(BUCKET).remove(obsolete);
+      if (cleanupError && w.console) w.console.warn("[checklist-cloud] Не удалось удалить старые фото:", cleanupError.message);
+    }
     return row;
   }
 
