@@ -230,25 +230,53 @@
         ownerInfo[account.userId] = { center: center.center, name: account.displayName };
       });
     });
-    var tbody = node("tbody");
-    updates.forEach(function (item) {
-      var owner = ownerInfo[item.owner_id] || {};
-      var tr = node("tr");
-      tr.appendChild(node("td", "", (owner.center || "ГЦ не определён") + " / " + (owner.name || "Аккаунт")));
-      tr.appendChild(node("td", "", item.title || item.mode || "—"));
-      tr.appendChild(node("td", "", (item.series || "—") + " / " + (item.loco_number || "—")));
-      tr.appendChild(node("td", "", item.status === "completed" ? "Завершён" : (item.status === "cancelled" ? "Отменён" : "Черновик")));
-      tr.appendChild(node("td", "", String(item.percent || 0) + "%"));
-      tr.appendChild(node("td", "", item.updated_at ? new Date(item.updated_at).toLocaleString("ru-RU") : "—"));
-      tbody.appendChild(tr);
+    var filterBar = node("div");
+    filterBar.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px";
+    var centerFilter = node("select");
+    centerFilter.style.cssText = "padding:8px;border:1px solid var(--line,#cfe0f0);border-radius:8px;background:var(--panel,#fff);color:inherit";
+    var allCenters = node("option", "", "Все ГЦ");
+    allCenters.value = "";
+    centerFilter.appendChild(allCenters);
+    var centerNames = [];
+    centers.forEach(function (center) { if (center.center && centerNames.indexOf(center.center) < 0) centerNames.push(center.center); });
+    centerNames.sort().forEach(function (name) { var option = node("option", "", name); option.value = name; centerFilter.appendChild(option); });
+    var statusFilter = node("select");
+    statusFilter.style.cssText = centerFilter.style.cssText;
+    [["","Все статусы"],["draft","Черновики"],["completed","Завершённые"],["cancelled","Отменённые"]].forEach(function (entry) {
+      var option = node("option", "", entry[1]); option.value = entry[0]; statusFilter.appendChild(option);
     });
-    if (!updates.length) {
-      var empty = node("tr");
-      var cell = node("td", "oogo-admin-muted", "Пока нет записей активности.");
-      cell.colSpan = 6;
-      empty.appendChild(cell);
-      tbody.appendChild(empty);
+    filterBar.appendChild(centerFilter); filterBar.appendChild(statusFilter);
+    wrap.appendChild(filterBar);
+    var tbody = node("tbody");
+    function renderUpdates() {
+      tbody.replaceChildren();
+      var visible = updates.filter(function (item) {
+        var owner = ownerInfo[item.owner_id] || {};
+        return (!centerFilter.value || owner.center === centerFilter.value) &&
+          (!statusFilter.value || item.status === statusFilter.value);
+      });
+      visible.forEach(function (item) {
+        var owner = ownerInfo[item.owner_id] || {};
+        var tr = node("tr");
+        tr.appendChild(node("td", "", (owner.center || "ГЦ не определён") + " / " + (owner.name || "Аккаунт")));
+        tr.appendChild(node("td", "", item.title || item.mode || "—"));
+        tr.appendChild(node("td", "", (item.series || "—") + " / " + (item.loco_number || "—")));
+        tr.appendChild(node("td", "", item.status === "completed" ? "Завершён" : (item.status === "cancelled" ? "Отменён" : "Черновик")));
+        tr.appendChild(node("td", "", String(item.percent || 0) + "%"));
+        tr.appendChild(node("td", "", item.updated_at ? new Date(item.updated_at).toLocaleString("ru-RU") : "—"));
+        tbody.appendChild(tr);
+      });
+      if (!visible.length) {
+        var empty = node("tr");
+        var cell = node("td", "oogo-admin-muted", updates.length ? "По выбранным фильтрам записей нет." : "Пока нет сохранённых чек-листов.");
+        cell.colSpan = 6;
+        empty.appendChild(cell);
+        tbody.appendChild(empty);
+      }
     }
+    centerFilter.addEventListener("change", renderUpdates);
+    statusFilter.addEventListener("change", renderUpdates);
+    renderUpdates();
     table.appendChild(tbody);
     wrap.appendChild(table);
     body.appendChild(wrap);
