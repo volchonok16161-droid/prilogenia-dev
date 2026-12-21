@@ -60,7 +60,7 @@
   function build() {
     if (button) return;
     addStyle();
-    button = node("button", "", "🏢 Управление системой");
+    button = node("button", "", "🏢 Управление ГЦ");
     button.id = "oogoAdminButton";
     button.type = "button";
     button.addEventListener("click", function () {
@@ -185,6 +185,65 @@
       });
       body.appendChild(form);
     }
+
+    // Provision an account for one of the centers already imported into this project.
+    var accountForm = node("form", "oogo-admin-center");
+    accountForm.style.display = "grid";
+    accountForm.style.gap = "9px";
+    accountForm.style.marginBottom = "14px";
+    accountForm.appendChild(node("h3", "", "Создать аккаунт для существующего ГЦ"));
+    var centerSelect = node("select");
+    centerSelect.required = true;
+    centerSelect.style.cssText = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#cfe0f0);border-radius:8px;background:var(--panel,#fff);color:inherit;font:14px system-ui";
+    centerSelect.appendChild(node("option", "", "Выберите ГЦ"));
+    centerSelect.options[0].value = "";
+    centers.forEach(function (center) {
+      var option = node("option", "", center.center || center.center_name || "ГЦ");
+      option.value = center.centerId || center.id || "";
+      centerSelect.appendChild(option);
+    });
+    accountForm.appendChild(centerSelect);
+    var accountPasswordLabel = node("label", "oogo-admin-muted", "Первоначальный пароль (10–128 символов)");
+    accountPasswordLabel.style.display = "grid";
+    accountPasswordLabel.style.gap = "4px";
+    var accountPassword = node("input");
+    accountPassword.type = "password";
+    accountPassword.autocomplete = "new-password";
+    accountPassword.required = true;
+    accountPassword.minLength = 10;
+    accountPassword.maxLength = 128;
+    accountPassword.placeholder = "Задайте пароль сотрудника ГЦ";
+    accountPassword.style.cssText = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#cfe0f0);border-radius:8px;background:var(--panel,#fff);color:inherit;font:14px system-ui";
+    accountPasswordLabel.appendChild(accountPassword);
+    accountForm.appendChild(accountPasswordLabel);
+    var accountSubmit = node("button", "", "Создать аккаунт ГЦ");
+    accountSubmit.type = "submit";
+    accountSubmit.style.cssText = "border:0;border-radius:8px;padding:10px 14px;background:#124f83;color:white;font:600 14px system-ui;cursor:pointer";
+    accountForm.appendChild(accountSubmit);
+    accountForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (accountSubmit.disabled) return;
+      accountSubmit.disabled = true;
+      accountSubmit.textContent = "Создание…";
+      try {
+        var provision = await authApi().client.functions.invoke("create-center", {
+          body: { action: "create-center-account", centerId: centerSelect.value, password: accountPassword.value }
+        });
+        if (provision.error) {
+          var detail = provision.data && provision.data.error ? provision.data.error : provision.error.message;
+          throw new Error(detail || "Ошибка создания аккаунта");
+        }
+        if (provision.data && provision.data.error) throw new Error(provision.data.error);
+        accountForm.replaceChildren(node("h3", "", "Аккаунт для ГЦ «" + (provision.data.center.name || "ГЦ") + "» успешно создан"));
+        await refresh();
+      } catch (error) {
+        statusNode.textContent = "Не удалось создать аккаунт: " + (error.message || "ошибка");
+      } finally {
+        accountSubmit.disabled = false;
+        accountSubmit.textContent = "Создать аккаунт ГЦ";
+      }
+    });
+    body.appendChild(accountForm);
 
     addProvisionForm("Добавить новый ГЦ", "create-center", [
       { key: "name", label: "Название ГЦ (это будет логин)", placeholder: "Например, ГЦ Новосибирск" },
