@@ -16772,6 +16772,16 @@ function updateModePicker(){
 // ========================================================================
 let dialogShown=false;
 function showContinueDialogOrStart(){
+    // Main app home screen for employees and administrators.
+    const activeProfile=window.TMHAuth&&window.TMHAuth.profile;
+    if(activeProfile&&activeProfile.role!=='developer'){
+        const dialog=document.getElementById('continueDialog');
+        if(dialog)dialog.style.display='none';
+        const modeModal=document.getElementById('modeSelectModal');
+        if(modeModal)modeModal.style.display='none';
+        if(typeof window.TMHShowCenterCabinet==='function')window.TMHShowCenterCabinet();
+        return;
+    }
     if(dialogShown)return;
     const hasSaved=localStorage.getItem(LS_KEY)!==null;
     if(typeof __EMBEDDED_STATE!=='undefined'&&__EMBEDDED_STATE){
@@ -16886,6 +16896,25 @@ async function init(){
     /* Кнопка «Сменить чек-лист» над встроенным (iframe) чек-листом */
     const ifBack=document.getElementById('iframeBackBtn');
     if(ifBack)ifBack.onclick=function(){openModeModal(true);};
+
+    // Main app startup: authenticated center/admin accounts always land on cabinet.
+    const startupHasAuth=await checkAuth();
+    const startupProfile=window.TMHAuth&&window.TMHAuth.profile;
+    if(startupHasAuth&&startupProfile&&startupProfile.role!=='developer'){
+        document.getElementById('loginModal').style.display='none';
+        ['nativeApp','iframeHost','modeSelectModal','continueDialog'].forEach(function(id){
+            const node=document.getElementById(id);
+            if(node)node.style.display='none';
+        });
+        if(typeof window.TMHShowCenterCabinet==='function')window.TMHShowCenterCabinet();
+        setupCommonHandlers();
+        return;
+    }
+    if(!startupHasAuth){
+        document.getElementById('loginModal').style.display='flex';
+        setupCommonHandlers();
+        return;
+    }
 
     if(!MODE){
         openModeModal(false);
