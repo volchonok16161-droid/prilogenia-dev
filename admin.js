@@ -219,7 +219,7 @@
     var table = node("table", "oogo-admin-progress");
     var thead = node("thead");
     var headerRow = node("tr");
-    ["ГЦ / сотрудник", "Режим", "Серия / №", "Готовность", "Последнее изменение"].forEach(function (label) {
+    ["ГЦ / сотрудник", "Чек-лист", "Серия / №", "Статус", "Готовность", "Последнее изменение"].forEach(function (label) {
       headerRow.appendChild(node("th", "", label));
     });
     thead.appendChild(headerRow);
@@ -235,8 +235,9 @@
       var owner = ownerInfo[item.owner_id] || {};
       var tr = node("tr");
       tr.appendChild(node("td", "", (owner.center || "ГЦ не определён") + " / " + (owner.name || "Аккаунт")));
-      tr.appendChild(node("td", "", item.mode || "—"));
+      tr.appendChild(node("td", "", item.title || item.mode || "—"));
       tr.appendChild(node("td", "", (item.series || "—") + " / " + (item.loco_number || "—")));
+      tr.appendChild(node("td", "", item.status === "completed" ? "Завершён" : (item.status === "cancelled" ? "Отменён" : "Черновик")));
       tr.appendChild(node("td", "", String(item.percent || 0) + "%"));
       tr.appendChild(node("td", "", item.updated_at ? new Date(item.updated_at).toLocaleString("ru-RU") : "—"));
       tbody.appendChild(tr);
@@ -244,7 +245,7 @@
     if (!updates.length) {
       var empty = node("tr");
       var cell = node("td", "oogo-admin-muted", "Пока нет записей активности.");
-      cell.colSpan = 5;
+      cell.colSpan = 6;
       empty.appendChild(cell);
       tbody.appendChild(empty);
     }
@@ -258,12 +259,12 @@
     var auth = authApi();
     if (!auth) return;
     loading = true;
-    statusNode.textContent = "Загружаем список ГЦ и активность…";
+    statusNode.textContent = "Загружаем список ГЦ и историю чек-листов…";
     try {
       var results = await Promise.all([
         auth.client.rpc("tmh_test_center_plan_membership_overview"),
-        auth.client.from("center_checklist_progress")
-          .select("owner_id,mode,series,loco_number,percent,updated_at")
+        auth.client.from("checklist_records")
+          .select("id,center_id,owner_id,mode,title,series,loco_number,status,percent,updated_at,created_at")
           .order("updated_at", { ascending: false })
           .limit(40)
       ]);
