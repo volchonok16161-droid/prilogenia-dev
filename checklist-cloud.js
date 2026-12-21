@@ -109,7 +109,13 @@
   }
 
   function modeFromKey(key) {
-    return String(key).replace(/^checklist_/, "").replace(/_v\d+$/, "");
+    const value = String(key);
+    if (value.indexOf("2es5k") >= 0) return "complex";
+    if (value.indexOf("housings") >= 0) return "housings";
+    if (value.indexOf("_tt_") >= 0) return "tt";
+    if (value.indexOf("msud") >= 0) return "bi";
+    if (value.indexOf("hydro") >= 0) return "hydro";
+    return value.replace(/^checklist_/, "").replace(/_v\d+$/, "");
   }
 
   function draftKey(profile, mode) {
