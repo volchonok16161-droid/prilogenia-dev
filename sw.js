@@ -1,6 +1,6 @@
 // Версия кэша — увеличивайте при каждом обновлении файлов приложения,
 // чтобы пользователи получили свежую версию.
-const CACHE_VERSION = 'checklist-cache-v41';
+const CACHE_VERSION = 'checklist-cache-v42';
 
 // Основные файлы приложения ("оболочка"), которые должны быть доступны
 // сразу после установки — без них приложение не откроется офлайн.
@@ -11,6 +11,24 @@ const APP_SHELL = [
   './auth.js',
   './checklist-cloud.js',
   './cabinet.js',
+  './offline/boot.js',
+  './offline/offline-checklist-schema.js',
+  './offline/offline-checklist-store.js',
+  './offline/offline-checklist-instances.js',
+  './offline/offline-checklist-runtime.js',
+  './offline/offline-vault.js',
+  './offline/offline-vault-db.js',
+  './offline/offline-vault-crypto.js',
+  './offline/offline-vault-session.js',
+  './offline/offline-cloud-mapper.js',
+  './offline/offline-sync-coordinator.js',
+  './offline/offline-sync-runner.js',
+  './offline/supabase-cloud-sync.js',
+  './offline/supabase-cloud-photos.js',
+  './offline/supabase-cloud-backup.js',
+  './offline/supabase-cloud-restore.js',
+  './offline/supabase-cloud-delete.js',
+  './offline/checklist-document-register.js',
   './instruction.html',
   './zona_riska.xlsx',
   './oborudovanie.json',
