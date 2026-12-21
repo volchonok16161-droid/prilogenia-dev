@@ -110,11 +110,11 @@
 
   function modeFromKey(key) {
     const value = String(key);
-    if (value.indexOf("2es5k") >= 0) return "complex";
-    if (value.indexOf("housings") >= 0) return "housings";
-    if (value.indexOf("_tt_") >= 0) return "tt";
-    if (value.indexOf("msud") >= 0) return "bi";
-    if (value.indexOf("hydro") >= 0) return "hydro";
+    if (value.indexOf("checklist_2es5k_") === 0) return "complex";
+    if (value.indexOf("checklist_housings_") === 0) return "housings";
+    if (value.indexOf("checklist_tt_") === 0) return "tt";
+    if (value.indexOf("checklist_msud_") === 0) return "bi";
+    if (value.indexOf("checklist_hydro_") === 0) return "hydro";
     return value.replace(/^checklist_/, "").replace(/_v\d+$/, "");
   }
 
@@ -131,7 +131,7 @@
     let id = w.localStorage.getItem(key);
     if (!id) {
       id = w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() :
-        ("draft-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+        (Date.now().toString(16) + "00000000-0000-4000-8000-000000000000").slice(0, 8) + "-0000-4000-8000-000000000000";
       w.localStorage.setItem(key, id);
     }
     const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey);
@@ -139,7 +139,7 @@
     const row = {
       id, owner_id: profile.user_id, center_id: profile.center_id,
       mode, title: state.general.type || mode,
-      series: state.general.series || null,
+      series: state.general.type || null,
       loco_number: state.general.number || null,
       status: "draft", percent: countProgress(state),
       payload, photo_paths: photoPaths, updated_at: new Date().toISOString()
