@@ -96,6 +96,57 @@
       });
       if(res.error)list.appendChild(el("div","cab-note","История работ пока недоступна: "+res.error.message));
       if(!res.error&&!res.data.length)list.appendChild(el("div","cab-note","Пока нет сохранённых работ. Выберите чек-лист, чтобы начать."));
+
+      var offlineBox=el("section");
+      offlineBox.style.marginTop="22px";
+      offlineBox.appendChild(el("h2","cab-section-title","Офлайн-режим и синхронизация"));
+      var offlineNote=el("div","cab-note","Локальные снимки чек-листов будут храниться в зашифрованном виде на этом устройстве. При появлении сети очередь отправит изменения в облако.");
+      offlineBox.appendChild(offlineNote);
+      var offlineActions=el("div");
+      offlineActions.style.display="flex";
+      offlineActions.style.gap="10px";
+      offlineActions.style.flexWrap="wrap";
+      var enableOffline=el("button","cab-open","Включить защищённый офлайн-режим");
+      var syncOffline=el("button","cab-btn","Синхронизировать сейчас");
+      var disableOffline=el("button","cab-btn","Приостановить синхронизацию");
+      syncOffline.hidden=true;disableOffline.hidden=true;
+      enableOffline.onclick=async function(){
+        enableOffline.disabled=true;enableOffline.textContent="Настройка…";
+        try{
+          var result=await w.TMHOfflineChecklist.enable();
+          offlineNote.textContent="Офлайн-режим включён. Зашифрованные снимки сохраняются на устройстве; ожидают отправки: "+(result.pendingCount||0)+".";
+          enableOffline.hidden=true;syncOffline.hidden=false;disableOffline.hidden=false;
+        }catch(e){offlineNote.textContent="Не удалось включить офлайн-режим: "+(e.message||"ошибка");}
+        finally{enableOffline.disabled=false;enableOffline.textContent="Включить защищённый офлайн-режим";}
+      };
+      syncOffline.onclick=async function(){
+        syncOffline.disabled=true;syncOffline.textContent="Синхронизация…";
+        try{
+          var result=await w.TMHOfflineChecklist.syncNow();
+          var current=await w.TMHOfflineChecklist.status();
+          offlineNote.textContent="Синхронизация завершена. Отправлено: "+(result.synced||0)+", конфликтов: "+(result.conflicts||0)+", ожидают: "+(current.pendingCount||0)+".";
+        }catch(e){offlineNote.textContent="Синхронизация не завершена: "+(e.message||"ошибка");}
+        finally{syncOffline.disabled=false;syncOffline.textContent="Синхронизировать сейчас";}
+      };
+      disableOffline.onclick=async function(){
+        disableOffline.disabled=true;
+        try{
+          await w.TMHOfflineChecklist.disable();
+          offlineNote.textContent="Фоновая синхронизация приостановлена. Зашифрованные локальные снимки сохранены на устройстве.";
+          enableOffline.hidden=false;syncOffline.hidden=true;disableOffline.hidden=true;
+        }catch(e){offlineNote.textContent="Не удалось приостановить синхронизацию: "+(e.message||"ошибка");}
+        finally{disableOffline.disabled=false;}
+      };
+      offlineActions.appendChild(enableOffline);offlineActions.appendChild(syncOffline);offlineActions.appendChild(disableOffline);
+      offlineBox.appendChild(offlineActions);
+      details.appendChild(offlineBox);
+      try{
+        var offlineStatus=await w.TMHOfflineChecklist.status();
+        if(offlineStatus.enabled){
+          offlineNote.textContent="Офлайн-режим включён. Ожидают отправки: "+(offlineStatus.pendingCount||0)+", конфликтов: "+(offlineStatus.conflictCount||0)+".";
+          enableOffline.hidden=true;syncOffline.hidden=false;disableOffline.hidden=false;
+        }
+      }catch(_){}
     }
     busy=false;
   }
