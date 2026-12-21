@@ -34,8 +34,8 @@
     } catch (_) {}
   }
 
-  const SUPABASE_URL = "https://fecigiwjtbtabnsfsdym.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
+  const SUPABASE_URL = "https://ykxowcpaukjyelndrweg.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N";
   const DEVELOPER_EMAIL = "volchonok16161@gmail.com";
   const ADMIN_EMAIL = "oogo-baza@accounts.invalid";
   const LEGACY_STORAGE_KEY = "checklist_user";
@@ -69,9 +69,6 @@
       if (["admin", "оого", "ооого", "оого (база)", "ооого (база)", "оого база", "база"].includes(normalized)) {
         return ADMIN_EMAIL;
       }
-      if (normalized === "цгиспл-карасук") return "cgspl-karasuk@accounts.invalid";
-      if (normalized === "цгиспл-тимашевск") return "cgspl-timashevsk@accounts.invalid";
-
       const digest = await global.crypto.subtle.digest(
         "SHA-256",
         new TextEncoder().encode(normalized)
