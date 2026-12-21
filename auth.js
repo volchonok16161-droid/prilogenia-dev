@@ -96,14 +96,14 @@
         return { user: null, profile: null, error: error || new Error("Сессия Supabase отсутствует.") };
       }
       const user = data.user;
-      let profile = api.profile;
-      if (!profile || profile.user_id !== user.id) {
-        try {
-          profile = await api.loadContext();
-          api.profile = profile;
-        } catch (contextError) {
-          return { user, profile: null, error: contextError };
-        }
+      let profile;
+      try {
+        // Re-read the server-side profile so role, center assignment and active
+        // status are not trusted from a stale browser cache.
+        profile = await api.loadContext();
+        api.profile = profile;
+      } catch (contextError) {
+        return { user, profile: null, error: contextError };
       }
       if (!profile || profile.user_id !== user.id) {
         return { user, profile: null, error: new Error("Профиль не соответствует текущей сессии.") };
