@@ -189,5 +189,5 @@ grant select, insert, update, delete on public.center_checklist_progress to auth
 grant select on public.audit_logs to authenticated;
 grant execute on function public.current_user_auth_context() to authenticated;
 grant execute on function public.tmh_test_center_plan_membership_overview() to authenticated;
-revoke all on function public.current_user_auth_context() from anon;
-revoke all on function public.tmh_test_center_plan_membership_overview() from anon;
+revoke all on function public.current_user_auth_context() from public, anon;
+revoke all on function public.tmh_test_center_plan_membership_overview() from public, anon;
