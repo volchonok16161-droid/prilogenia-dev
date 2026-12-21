@@ -1,14 +1,13 @@
 // Версия кэша — увеличивайте при каждом обновлении файлов приложения,
 // чтобы пользователи получили свежую версию.
-const CACHE_VERSION = 'checklist-cache-v32';
+const CACHE_VERSION = 'checklist-cache-v33';
 
 // Основные файлы приложения ("оболочка"), которые должны быть доступны
 // сразу после установки — без них приложение не откроется офлайн.
 const APP_SHELL = [
   './',
   './index.html',
-  './cabinet.js',
-  './admin.js',
+    './admin.js',
   './auth.js',
   './instruction.html',
   './zona_riska.xlsx',
