@@ -66,6 +66,28 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
       tx.onerror = () => reject(tx.error || new Error("Не удалось прочитать локальные фотографии."));
     });
   }
+  async function storeRestoredPhotos(storageKey, state) {
+    if (!storageKey || !state?.values || typeof state.values !== "object") return;
+    const db = await openPhotoDb();
+    if (!db) return;
+    const writes = [];
+    for (const [itemId, values] of Object.entries(state.values)) {
+      if (!values || typeof values !== "object") continue;
+      for (const [field, dataUrl] of Object.entries(values)) {
+        if (!/_photo$/i.test(field) || typeof dataUrl !== "string" || !dataUrl.startsWith("data:image/")) continue;
+        const key = storageKey + "::" + itemId + "::" + field;
+        writes.push(new Promise((resolve, reject) => {
+          const tx = db.transaction(PHOTO_STORE, "readwrite");
+          tx.objectStore(PHOTO_STORE).put(dataUrl, key);
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error || new Error("Не удалось сохранить восстановленную фотографию."));
+        }));
+        delete values[field];
+      }
+    }
+    await Promise.all(writes);
+  }
+
   function requireRuntime() {
     if (!runtime || !activeUserId) throw new Error("Защищённое офлайн-хранилище ещё не включено.");
     return runtime;
@@ -115,6 +137,7 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
     if (!state?.general || !state?.values) return null;
     const mode = explicitMode || modeFromKey(storageKey);
     const snapshot = await withLocalPhotos(storageKey, state);
+    snapshot._cloud_storage_key = storageKey;
     const mapKey = "offline:legacy-instance:" + activeUserId + ":" + encodeURIComponent(storageKey);
     let instanceId = await rt.database.getMeta(mapKey);
     if (!instanceId) instanceId = await rt.database.putMetaIfAbsent(mapKey, uuid());
@@ -134,6 +157,9 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
       checklistId: row.id,
       manifest: Array.isArray(row.photoManifest) ? row.photoManifest : [],
     });
+    const targetStorageKey = storageKey || hydrated.state._cloud_storage_key || null;
+    await storeRestoredPhotos(targetStorageKey, hydrated.state);
+    delete hydrated.state._cloud_storage_key;
     await rt.database.setMeta("cloud-state:" + activeUserId + ":" + row.id, {
       revision: Number(row.revision),
       photoManifest: Array.isArray(row.photoManifest) ? row.photoManifest : [],
@@ -144,8 +170,8 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
     const result = existing
       ? await rt.instances.save(row.id, mode, hydrated.state, { localOnly: true })
       : await rt.instances.createRestored(row.id, mode, hydrated.state);
-    if (storageKey) {
-      const mapKey = "offline:legacy-instance:" + activeUserId + ":" + encodeURIComponent(storageKey);
+    if (targetStorageKey) {
+      const mapKey = "offline:legacy-instance:" + activeUserId + ":" + encodeURIComponent(targetStorageKey);
       await rt.database.setMeta(mapKey, row.id);
     }
     return { row, result, state: hydrated.state };
