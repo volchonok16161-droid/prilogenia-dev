@@ -88,7 +88,7 @@
   }
   async function sync(){
     var a=auth();if(!a)return;
-    try{var p=a.profile||await a.restore();if(p){if(p.role==="developer"){if(root)root.style.display="none";return;}await render();}else showLogin();}catch(_){showLogin();}
+    try{var p=a.profile||await a.restore();if(p){if(p.role==="developer"){if(root)root.style.display="none";var n=d.getElementById("nativeApp");if(n)n.style.display="";var f=d.getElementById("iframeHost");if(f)f.style.display="none";if(!w.MODE&&typeof w.openModeModal==="function")w.openModeModal(false);return;}await render();}else showLogin();}catch(_){showLogin();}
   }
   function boot(){
     ensure();hideWorkspaces();
