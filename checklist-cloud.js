@@ -77,16 +77,18 @@
     return String(value || "item").replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 80) || "item";
   }
 
-  async function uploadPhotos(client, centerId, recordId, storageKey) {
+  async function uploadPhotos(client, centerId, recordId, storageKey, revision) {
     const photos = await readLocalPhotos(storageKey);
     const paths = [];
     try {
       for (const photo of photos) {
         const parsed = dataUrlBlob(photo.dataUrl);
         const ext = parsed.mime === "image/png" ? "png" : (parsed.mime === "image/webp" ? "webp" : "jpg");
-        const path = centerId + "/" + recordId + "/" + safePart(photo.itemId) + "/" + safePart(photo.field) + "." + ext;
+        const fileId = w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() :
+          (Date.now().toString(16) + Math.random().toString(16).slice(2)).padEnd(36, "0").slice(0, 36);
+        const path = centerId + "/" + recordId + "/" + String(revision) + "/" + fileId;
         const { error } = await client.storage.from(BUCKET).upload(path, parsed.blob, {
-          contentType: parsed.mime, upsert: true, cacheControl: "3600"
+          contentType: parsed.mime, upsert: false, cacheControl: "3600"
         });
         if (error) throw error;
         paths.push({ key: photo.key, path: path });
@@ -148,7 +150,8 @@
       w.localStorage.setItem(key, id);
     }
     const { data: previous } = await client.from("checklist_records").select("photo_paths,revision").eq("id", id).eq("owner_id", profile.user_id).maybeSingle();
-    const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey);
+    const nextRevision = previous ? Number(previous.revision || 1) + 1 : 1;
+    const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey, nextRevision);
     const keep = new Set(photoPaths.map(item => item.path));
     const obsolete = (previous && previous.photo_paths || []).map(item => item.path).filter(path => path && !keep.has(path));
     const payload = Object.assign({}, state, { _cloud_storage_key: storageKey });
@@ -158,7 +161,7 @@
       series: state.general.type || null,
       loco_number: state.general.number || null,
       status: "draft", percent: countProgress(state),
-      payload, photo_paths: photoPaths, revision: previous ? Number(previous.revision || 1) + 1 : 1,
+      payload, photo_paths: photoPaths, revision: nextRevision,
       completed_at: null, updated_at: new Date().toISOString()
     };
     const { error } = await client.from("checklist_records").upsert(row, { onConflict: "id" });
