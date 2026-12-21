@@ -4633,10 +4633,19 @@ function saveState(silent){
 
         async function init() {
             const hasAuth = await checkAuth();
+            const startupProfile = window.TMHAuth && window.TMHAuth.profile;
+            const cabinetOwnsStartup = !!(hasAuth && startupProfile && startupProfile.role !== 'developer');
             if (!hasAuth) {
                 document.getElementById('loginModal').style.display = 'flex';
-            } else {
+            } else if (!cabinetOwnsStartup) {
+                // Developer keeps the original checklist startup.
                 showContinueDialogOrStart();
+            } else {
+                document.getElementById('loginModal').style.display = 'none';
+                ['nativeApp','iframeHost','modeSelectModal','continueDialog'].forEach(function(id) {
+                    const node = document.getElementById(id);
+                    if (node) node.style.display = 'none';
+                });
             }
 
             document.getElementById('loginBtn').onclick = async function() {
@@ -4647,7 +4656,16 @@ function saveState(silent){
                     error.classList.add('show'); return; }
                 if (await doLogin(login, password)) {
                     error.classList.remove('show');
-                    showContinueDialogOrStart();
+                    const signedProfile = window.TMHAuth && window.TMHAuth.profile;
+                    if (!signedProfile || signedProfile.role === 'developer') {
+                        showContinueDialogOrStart();
+                    } else {
+                        document.getElementById('loginModal').style.display = 'none';
+                        ['nativeApp','iframeHost','modeSelectModal','continueDialog'].forEach(function(id) {
+                            const node = document.getElementById(id);
+                            if (node) node.style.display = 'none';
+                        });
+                    }
                 } else {
                     error.textContent = (window.TMHAuth && window.TMHAuth.lastError) || 'Неверный логин или пароль';
                     error.classList.add('show');
