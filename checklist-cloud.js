@@ -124,10 +124,13 @@
   }
 
   async function saveDraft(storageKey, raw) {
-    const { client, profile } = await context();
     const state = JSON.parse(raw);
     if (!state || !state.general || !state.values) return null;
     const mode = modeFromKey(storageKey);
+    if (w.TMHOfflineChecklist && w.TMHOfflineChecklist.isEnabled()) {
+      return w.TMHOfflineChecklist.saveCurrent(storageKey, state, mode);
+    }
+    const { client, profile } = await context();
     const key = draftKey(profile, mode);
     let id = w.localStorage.getItem(key);
     if (!id) {
@@ -189,6 +192,23 @@
     const { client } = await context();
     const { data, error } = await client.from("checklist_records").select("*").eq("id", id).single();
     if (error) throw error;
+    if (data.payload && data.payload.schemaVersion === 1 && data.payload.state &&
+        w.TMHOfflineChecklist && w.TMHOfflineChecklist.isEnabled()) {
+      const storageKey = data.payload.state._cloud_storage_key;
+      if (!storageKey) throw new Error("В облачной записи отсутствует ключ формы для восстановления.");
+      const restored = await w.TMHOfflineChecklist.restoreFromCloud(id, storageKey);
+      suppressStorageHook = true;
+      try {
+        w.localStorage.setItem(storageKey, JSON.stringify(restored.state));
+        if (data.status === "draft") {
+          const p = auth().profile;
+          w.localStorage.setItem(draftKey(p, data.mode), data.id);
+        }
+      } finally {
+        suppressStorageHook = false;
+      }
+      return data;
+    }
     const payload = Object.assign({}, data.payload || {});
     const storageKey = payload._cloud_storage_key;
     if (!storageKey) throw new Error("В записи отсутствует ключ формата чек-листа.");
@@ -225,6 +245,9 @@
   }
 
   async function completeDraft(storageKey) {
+    if (w.TMHOfflineChecklist && w.TMHOfflineChecklist.isEnabled()) {
+      return w.TMHOfflineChecklist.completeDraft(storageKey);
+    }
     const { client, profile } = await context();
     const mode = modeFromKey(storageKey);
     const key = draftKey(profile, mode);
