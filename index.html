@@ -4392,6 +4392,13 @@ function saveState(silent){
                 a.click();
                 URL.revokeObjectURL(url);
                 showToast('✅ Экспорт выполнен успешно');
+        try {
+          if (window.TMHChecklistCloud && typeof LS_KEY !== 'undefined') {
+            await window.TMHChecklistCloud.finalize(LS_KEY);
+          }
+        } catch (cloudError) {
+          console.warn('[checklist-cloud] Экспорт готов, но закрыть запись в облаке не удалось:', cloudError);
+        }
             } catch (e) {
                 console.error(e);
                 showToast('⚠️ Ошибка при экспорте: ' + e.message);
@@ -8130,6 +8137,13 @@ function saveState(silent){
                 a.click();
                 URL.revokeObjectURL(url);
                 showToast('✅ Экспорт выполнен успешно');
+        try {
+          if (window.TMHChecklistCloud && typeof LS_KEY !== 'undefined') {
+            await window.TMHChecklistCloud.finalize(LS_KEY);
+          }
+        } catch (cloudError) {
+          console.warn('[checklist-cloud] Экспорт готов, но закрыть запись в облаке не удалось:', cloudError);
+        }
             } catch (e) {
                 console.error(e);
                 showToast('⚠️ Ошибка при экспорте: ' + e.message);
@@ -12928,6 +12942,13 @@ async function exportWithPhotos() { try{await __psReady();}catch(e){}
     a.click();
     URL.revokeObjectURL(url);
     showToast('✅ Экспорт выполнен успешно');
+        try {
+          if (window.TMHChecklistCloud && typeof LS_KEY !== 'undefined') {
+            await window.TMHChecklistCloud.finalize(LS_KEY);
+          }
+        } catch (cloudError) {
+          console.warn('[checklist-cloud] Экспорт готов, но закрыть запись в облаке не удалось:', cloudError);
+        }
   } catch (e) {
     console.error(e);
     showToast('⚠️ Ошибка при экспорте: ' + e.message);
@@ -14752,6 +14773,13 @@ async function exportWithPhotos(){ try{await __psReady();}catch(e){}
         a.click();
         URL.revokeObjectURL(url);
         showToast('✅ Экспорт выполнен успешно');
+        try {
+          if (window.TMHChecklistCloud && typeof LS_KEY !== 'undefined') {
+            await window.TMHChecklistCloud.finalize(LS_KEY);
+          }
+        } catch (cloudError) {
+          console.warn('[checklist-cloud] Экспорт готов, но закрыть запись в облаке не удалось:', cloudError);
+        }
     }catch(e){
         console.error(e);
         showToast('⚠️ Ошибка при экспорте: '+e.message);
@@ -16554,6 +16582,13 @@ async function exportWithPhotos(){
         a.click();
         URL.revokeObjectURL(url);
         showToast('✅ Экспорт выполнен успешно');
+        try {
+          if (window.TMHChecklistCloud && typeof LS_KEY !== 'undefined') {
+            await window.TMHChecklistCloud.finalize(LS_KEY);
+          }
+        } catch (cloudError) {
+          console.warn('[checklist-cloud] Экспорт готов, но закрыть запись в облаке не удалось:', cloudError);
+        }
     }catch(e){
         console.error(e);
         showToast('⚠️ Ошибка при экспорте: '+e.message);
