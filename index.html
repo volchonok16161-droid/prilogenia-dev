@@ -4441,6 +4441,17 @@ function saveState(silent){
         let dialogShown = false;
 
         function showContinueDialogOrStart() {
+            // Employees and admins always return to their personal cabinet.
+            // Saved checklist data remains untouched and can be reopened there.
+            const activeProfile = window.TMHAuth && window.TMHAuth.profile;
+            if (activeProfile && activeProfile.role !== 'developer') {
+                const dialog = document.getElementById('continueDialog');
+                if (dialog) dialog.style.display = 'none';
+                if (typeof window.TMHShowCenterCabinet === 'function') {
+                    window.TMHShowCenterCabinet();
+                }
+                return;
+            }
             if (dialogShown) return;
             const hasSaved = localStorage.getItem(LS_KEY) !== null;
             if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
