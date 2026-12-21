@@ -199,6 +199,11 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
       syncedAt: completed.updated_at || new Date().toISOString(),
       snapshotUpdatedAt: completed.updated_at || new Date().toISOString(),
     });
+    const profile = w.TMHAuth?.profile;
+    const mode = modeFromKey(storageKey);
+    if (profile?.center_id) {
+      w.localStorage.removeItem("tmh_cloud_draft:" + activeUserId + ":" + profile.center_id + ":" + mode);
+    }
     return completed;
   }
   async function list() { return requireRuntime().instances.list(); }
