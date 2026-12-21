@@ -82,6 +82,15 @@ async function getUserId(authApi, expectedUserId = null) {
   return userId;
 }
 
+async function getCenterId(authApi, expectedUserId) {
+  const identity = await authApi?.getCurrentIdentity?.();
+  if (identity?.error || !identity?.user?.id || identity.user.id.toLowerCase() !== expectedUserId ||
+      !identity?.profile?.center_id || !["employee", "assistant"].includes(identity.profile.role)) {
+    fail("AUTH_CONTEXT_CHANGED", "Нет действующего доступа сотрудника к ГЦ для работы с фотографиями");
+  }
+  return uuid(identity.profile.center_id, "center_id");
+}
+
 function storageError(result, operation) {
   if (result?.error) {
     const cause = result.error;
@@ -113,6 +122,7 @@ export function createChecklistPhotoSync({
   async function uploadState({ state, checklistId, revision } = {}) {
     const userId = await getUserId(authApi);
     const rowId = uuid(checklistId, "checklistId");
+    const centerId = await getCenterId(authApi, userId);
     if (!Number.isSafeInteger(revision) || revision < 1) fail("INVALID_INPUT", "revision должна быть положительным целым числом");
     if (!state || typeof state !== "object" || Array.isArray(state)) fail("INVALID_INPUT", "Нет состояния чек-листа");
 
@@ -129,7 +139,7 @@ export function createChecklistPhotoSync({
         const fileId = uuid(idFactory(), "photo id");
         // Storage keys contain only UUIDs and a numeric revision. Checklist item
         // identifiers and field names may contain arbitrary localized text.
-        const path = [userId, rowId, String(revision), fileId].join("/");
+        const path = [centerId, rowId, String(revision), fileId].join("/");
         const bucket = await getBucket();
         const result = await bucket.upload(path, new Blob([bytes], { type: contentType }), {
           contentType,
@@ -159,11 +169,12 @@ export function createChecklistPhotoSync({
     if (!Array.isArray(manifest)) fail("INVALID_MANIFEST", "Некорректный список фотографий для очистки");
     if (!manifest.length) return 0;
     const userId = await getUserId(authApi);
+    const centerId = await getCenterId(authApi, userId);
     const paths = manifest.map((entry) => {
       if (!entry || typeof entry.path !== "string") fail("INVALID_MANIFEST", "Некорректный путь фотографии");
       const parts = entry.path.split("/");
       const isUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
-      if (parts[0] !== userId || !isUuid(parts[1]) ||
+      if (parts[0] !== centerId || !isUuid(parts[1]) ||
           !/^[1-9][0-9]*$/.test(parts[2]) ||
           typeof entry.itemId !== "string" || typeof entry.field !== "string") {
         fail("INVALID_MANIFEST", "Нельзя удалить файл вне папки текущего пользователя");
@@ -189,6 +200,7 @@ export function createChecklistPhotoSync({
   async function restoreState({ state, checklistId, manifest } = {}) {
     const userId = await getUserId(authApi);
     const rowId = uuid(checklistId, "checklistId");
+    const centerId = await getCenterId(authApi, userId);
     if (!state || typeof state !== "object" || Array.isArray(state) || !Array.isArray(manifest)) {
       fail("INVALID_MANIFEST", "Некорректные данные восстановления фотографий");
     }
@@ -217,9 +229,9 @@ export function createChecklistPhotoSync({
         parts[3] === segment(entry.itemId, "itemId") &&
         parts[4].startsWith(expectedFieldPrefix) &&
         isUuid(parts[4].slice(expectedFieldPrefix.length));
-      if (parts[0] !== userId || parts[1] !== rowId ||
+      if (parts[0] !== centerId || parts[1] !== rowId ||
           !/^[1-9][0-9]*$/.test(parts[2]) || (!validNewPath && !validLegacyPath)) {
-        fail("INVALID_MANIFEST", "Путь фотографии не принадлежит текущему пользователю и чек-листу");
+        fail("INVALID_MANIFEST", "Путь фотографии не принадлежит текущему ГЦ и чек-листу");
       }
       return entry;
     });
