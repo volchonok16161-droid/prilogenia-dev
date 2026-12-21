@@ -84,8 +84,10 @@
       for (const photo of photos) {
         const parsed = dataUrlBlob(photo.dataUrl);
         const ext = parsed.mime === "image/png" ? "png" : (parsed.mime === "image/webp" ? "webp" : "jpg");
-        const fileId = w.crypto && w.crypto.randomUUID ? w.crypto.randomUUID() :
-          (Date.now().toString(16) + Math.random().toString(16).slice(2)).padEnd(36, "0").slice(0, 36);
+        if (!w.crypto || typeof w.crypto.randomUUID !== "function") {
+          throw new Error("Браузер не поддерживает безопасную генерацию идентификаторов фотографий.");
+        }
+        const fileId = w.crypto.randomUUID();
         const path = centerId + "/" + recordId + "/" + String(revision) + "/" + fileId;
         const { error } = await client.storage.from(BUCKET).upload(path, parsed.blob, {
           contentType: parsed.mime, upsert: false, cacheControl: "3600"
