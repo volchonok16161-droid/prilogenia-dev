@@ -135,7 +135,7 @@
         (Date.now().toString(16) + "00000000-0000-4000-8000-000000000000").slice(0, 8) + "-0000-4000-8000-000000000000";
       w.localStorage.setItem(key, id);
     }
-    const { data: previous } = await client.from("checklist_records").select("photo_paths").eq("id", id).maybeSingle();
+    const { data: previous } = await client.from("checklist_records").select("photo_paths,revision").eq("id", id).eq("owner_id", profile.user_id).maybeSingle();
     const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey);
     const keep = new Set(photoPaths.map(item => item.path));
     const obsolete = (previous && previous.photo_paths || []).map(item => item.path).filter(path => path && !keep.has(path));
@@ -150,7 +150,8 @@
       series: state.general.type || null,
       loco_number: state.general.number || null,
       status: "draft", percent: countProgress(state),
-      payload, photo_paths: photoPaths, updated_at: new Date().toISOString()
+      payload, photo_paths: photoPaths, revision: previous ? Number(previous.revision || 1) + 1 : 1,
+      updated_at: new Date().toISOString()
     };
     const { error } = await client.from("checklist_records").upsert(row, { onConflict: "id" });
     if (error) throw error;
@@ -229,10 +230,18 @@
     const key = draftKey(profile, mode);
     const id = w.localStorage.getItem(key);
     if (!id) return null;
+    const { data: current, error: readError } = await client.from("checklist_records")
+      .select("revision").eq("id", id).eq("owner_id", profile.user_id).maybeSingle();
+    if (readError) throw readError;
+    if (!current) return null;
+    const stamp = new Date().toISOString();
     const { data, error } = await client.from("checklist_records").update({
-      status: "completed", completed_at: new Date().toISOString(), updated_at: new Date().toISOString()
-    }).eq("id", id).select("id").single();
+      status: "completed", completed_at: stamp, updated_at: stamp,
+      revision: Number(current.revision || 1) + 1
+    }).eq("id", id).eq("owner_id", profile.user_id)
+      .eq("revision", Number(current.revision || 1)).select("id").maybeSingle();
     if (error) throw error;
+    if (!data) throw new Error("Чек-лист изменён в другой сессии. Обновите список перед завершением.");
     w.localStorage.removeItem(key);
     return data;
   }
