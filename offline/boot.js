@@ -129,8 +129,11 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
 
   async function saveCurrent(storageKey, state, explicitMode) {
     const rt = requireRuntime();
-    const identity = await w.TMHAuth.getCurrentIdentity();
-    if (identity?.error || identity?.user?.id?.toLowerCase() !== activeUserId) {
+    // Local encrypted saves must continue when the network is unavailable.
+    // The active in-memory profile is the account context established at enable().
+    const profile = w.TMHAuth?.profile;
+    if (!profile || profile.user_id?.toLowerCase() !== activeUserId ||
+        !["employee", "assistant"].includes(profile.role)) {
       throw new Error("Учётная запись изменилась. Повторно войдите в систему.");
     }
     if (typeof storageKey !== "string" || !storageKey.startsWith("checklist_")) return null;
