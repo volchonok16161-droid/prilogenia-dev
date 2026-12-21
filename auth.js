@@ -13,6 +13,11 @@
     try {
       const parentAuth = global.parent.TMHAuth;
       if (parentAuth && global.parent.TMHAuthReady) {
+        // Embedded checklist documents use the same offline queue and encrypted
+        // vault as the parent cabinet, just as they share the Supabase session.
+        if (global.parent.TMHOfflineChecklist) {
+          global.TMHOfflineChecklist = global.parent.TMHOfflineChecklist;
+        }
         const childAuth = Object.create(parentAuth);
         childAuth.applyProfileUI = function () {
           const profile = parentAuth.profile;
