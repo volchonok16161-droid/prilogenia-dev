@@ -142,7 +142,7 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
     });
     const existing = await rt.instances.load(row.id);
     const result = existing
-      ? await rt.instances.save(row.id, mode, hydrated.state)
+      ? await rt.instances.save(row.id, mode, hydrated.state, { localOnly: true })
       : await rt.instances.createRestored(row.id, mode, hydrated.state);
     if (storageKey) {
       const mapKey = "offline:legacy-instance:" + activeUserId + ":" + encodeURIComponent(storageKey);
@@ -154,6 +154,23 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
   async function syncNow() {
     const rt = requireRuntime();
     return rt.runner.syncPending({ userId: activeUserId, limit: 50 });
+  }
+  async function completeDraft(storageKey) {
+    const rt = requireRuntime();
+    const mapKey = "offline:legacy-instance:" + activeUserId + ":" + encodeURIComponent(storageKey);
+    const id = await rt.database.getMeta(mapKey);
+    if (!id) return null;
+    await syncNow();
+    const current = await rt.cloudSync.get(id);
+    if (current.status === "completed") return current;
+    const completed = await rt.cloudSync.complete(id, current.revision);
+    await rt.database.setMeta("cloud-state:" + activeUserId + ":" + id, {
+      revision: Number(completed.revision),
+      photoManifest: Array.isArray(completed.photoManifest) ? completed.photoManifest : [],
+      syncedAt: completed.updated_at || new Date().toISOString(),
+      snapshotUpdatedAt: completed.updated_at || new Date().toISOString(),
+    });
+    return completed;
   }
   async function list() { return requireRuntime().instances.list(); }
   async function status() {
@@ -170,7 +187,7 @@ import { createOfflineChecklistRuntime } from "./offline-checklist-runtime.js";
     return status();
   }
 
-  w.TMHOfflineChecklist = Object.freeze({ enable, disable, saveCurrent, restoreFromCloud, syncNow, list, status, isEnabled: () => !!runtime });
+  w.TMHOfflineChecklist = Object.freeze({ enable, disable, saveCurrent, restoreFromCloud, syncNow, completeDraft, list, status, isEnabled: () => !!runtime });
   w.addEventListener("tmh-auth-context-changed", async () => {
     if (!runtime) return;
     try {
