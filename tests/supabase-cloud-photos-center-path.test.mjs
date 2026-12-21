@@ -59,6 +59,6 @@ test("photo download validates center-scoped manifest and restores image data", 
     manifest: [{ itemId: "item1", field: "inspection_photo", contentType: "image/png", path: CENTER + "/" + ROW + "/3/" + FILE }],
   });
   assert.equal(result.restored, 1);
-  assert.match(state.values.item1.inspection_photo, /^data:image\/png;base64,/);
+  assert.match(result.state.values.item1.inspection_photo, /^data:image\/png;base64,/);
   assert.equal(calls[0].path, CENTER + "/" + ROW + "/3/" + FILE);
 });
