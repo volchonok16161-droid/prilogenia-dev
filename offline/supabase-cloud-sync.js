@@ -142,6 +142,20 @@ export function createCloudSync(authApi) {
     if (!row) fail("REVISION_CONFLICT", "Чек-лист изменён или удалён в другой сессии. Сначала загрузите актуальную версию.");
     return normalize(row);
   }
+  async function complete(id, expectedRevision) {
+    const { ownerId, centerId } = await identity();
+    validateUuid(id);
+    const revision = Number(expectedRevision);
+    if (!Number.isSafeInteger(revision) || revision < 1) fail("INVALID_INPUT", "Для завершения требуется подтверждённая ревизия");
+    const stamp = new Date().toISOString();
+    const result = await authApi.client.from(TABLE).update({
+      status: "completed", completed_at: stamp, revision: revision + 1,
+    }).eq("id", id).eq("owner_id", ownerId).eq("center_id", centerId).eq("revision", revision)
+      .select(COLUMNS).maybeSingle();
+    const row = unwrap(result, "complete");
+    if (!row) fail("REVISION_CONFLICT", "Чек-лист изменён в другой сессии. Обновите запись перед завершением.");
+    return normalize(row);
+  }
   async function remove(id) {
     const { ownerId } = await identity();
     validateUuid(id);
@@ -150,5 +164,5 @@ export function createCloudSync(authApi) {
     if (!unwrap(result, "delete")) fail("NOT_FOUND", "Чек-лист не найден или недоступен");
     return true;
   }
-  return Object.freeze({ list, get, create, update, remove });
+  return Object.freeze({ list, get, create, update, complete, remove });
 }
