@@ -87,13 +87,42 @@
     busy=false;
   }
   async function sync(){
-    var a=auth();if(!a)return;
-    try{var p=a.profile||await a.restore();if(p){if(p.role==="developer"){if(root)root.style.display="none";var n=d.getElementById("nativeApp");if(n)n.style.display="";var f=d.getElementById("iframeHost");if(f)f.style.display="none";if(!w.MODE&&typeof w.openModeModal==="function")w.openModeModal(false);return;}await render();}else showLogin();}catch(_){showLogin();}
+    var a=auth();
+    if(!a){showLogin();return;}
+    try{
+      if(!a.profile||!a.profile.user_id) await a.restore();
+      var p=a.profile;
+      if(!p||!p.user_id){showLogin();return;}
+      if(p.role==="developer"){
+        if(root)root.style.display="none";
+        var n=d.getElementById("nativeApp");if(n)n.style.display="";
+        var f=d.getElementById("iframeHost");if(f)f.style.display="none";
+        if(!w.MODE&&typeof w.openModeModal==="function")w.openModeModal(false);
+        return;
+      }
+      await render();
+      // A valid center session must never leave the user on a blank page.
+      if(root)root.style.display="block";
+    }catch(err){
+      console.error("Center cabinet startup failed",err);
+      ensure();
+      root.style.display="block";
+      grid.replaceChildren();
+      stats.replaceChildren();
+      details.replaceChildren();
+      var p2=profile();
+      var name=p2&&(p2.center_name||p2.display_name)||"Ваш центр";
+      subtitle.textContent="Кабинет открыт. Не удалось загрузить часть данных; проверьте соединение и обновите страницу.";
+      addCard(BUILTIN[0]);addCard(BUILTIN[1]);addCard(BUILTIN[2]);addCard(BUILTIN[3]);addCard(BUILTIN[4]);
+      var n=d.getElementById("nativeApp");if(n)n.style.display="none";
+      var f=d.getElementById("iframeHost");if(f)f.style.display="none";
+    }
   }
   // Public entry point used by the legacy checklist startup guard.
   w.TMHShowCenterCabinet=function(){sync();};
   function boot(){
-    ensure();hideWorkspaces();
+    // Do not hide the existing app until a valid center profile is restored.
+    ensure();
     var login=d.getElementById("loginModal");if(login){var p=login.querySelector("p");if(p)p.textContent="Войдите в личный кабинет центра или ООГО.";}
     sync();
     w.addEventListener("tmh-auth-context-changed",sync);
