@@ -4,7 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js"></script>
 <script src="https://volchonok16161-droid.github.io/prilogenia-dev/auth.js"></script>
 <script src="https://volchonok16161-droid.github.io/prilogenia-dev/admin.js"></script>
-<script src="https://volchonok16161-droid.github.io/prilogenia-dev/cabinet.js"></script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
@@ -4441,17 +4441,6 @@ function saveState(silent){
         let dialogShown = false;
 
         function showContinueDialogOrStart() {
-            // Employees and admins always return to their personal cabinet.
-            // Saved checklist data remains untouched and can be reopened there.
-            const activeProfile = window.TMHAuth && window.TMHAuth.profile;
-            if (activeProfile && activeProfile.role !== 'developer') {
-                const dialog = document.getElementById('continueDialog');
-                if (dialog) dialog.style.display = 'none';
-                if (typeof window.TMHShowCenterCabinet === 'function') {
-                    window.TMHShowCenterCabinet();
-                }
-                return;
-            }
             if (dialogShown) return;
             const hasSaved = localStorage.getItem(LS_KEY) !== null;
             if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
@@ -4644,19 +4633,10 @@ function saveState(silent){
 
         async function init() {
             const hasAuth = await checkAuth();
-            const startupProfile = window.TMHAuth && window.TMHAuth.profile;
-            const cabinetOwnsStartup = !!(hasAuth && startupProfile && startupProfile.role !== 'developer');
             if (!hasAuth) {
                 document.getElementById('loginModal').style.display = 'flex';
-            } else if (!cabinetOwnsStartup) {
-                // Developer keeps the original checklist startup.
-                showContinueDialogOrStart();
             } else {
-                document.getElementById('loginModal').style.display = 'none';
-                ['nativeApp','iframeHost','modeSelectModal','continueDialog'].forEach(function(id) {
-                    const node = document.getElementById(id);
-                    if (node) node.style.display = 'none';
-                });
+                showContinueDialogOrStart();
             }
 
             document.getElementById('loginBtn').onclick = async function() {
@@ -4667,16 +4647,7 @@ function saveState(silent){
                     error.classList.add('show'); return; }
                 if (await doLogin(login, password)) {
                     error.classList.remove('show');
-                    const signedProfile = window.TMHAuth && window.TMHAuth.profile;
-                    if (!signedProfile || signedProfile.role === 'developer') {
-                        showContinueDialogOrStart();
-                    } else {
-                        document.getElementById('loginModal').style.display = 'none';
-                        ['nativeApp','iframeHost','modeSelectModal','continueDialog'].forEach(function(id) {
-                            const node = document.getElementById(id);
-                            if (node) node.style.display = 'none';
-                        });
-                    }
+                    showContinueDialogOrStart();
                 } else {
                     error.textContent = (window.TMHAuth && window.TMHAuth.lastError) || 'Неверный логин или пароль';
                     error.classList.add('show');
@@ -16772,16 +16743,6 @@ function updateModePicker(){
 // ========================================================================
 let dialogShown=false;
 function showContinueDialogOrStart(){
-    // Main app home screen for employees and administrators.
-    const activeProfile=window.TMHAuth&&window.TMHAuth.profile;
-    if(activeProfile&&activeProfile.role!=='developer'){
-        const dialog=document.getElementById('continueDialog');
-        if(dialog)dialog.style.display='none';
-        const modeModal=document.getElementById('modeSelectModal');
-        if(modeModal)modeModal.style.display='none';
-        if(typeof window.TMHShowCenterCabinet==='function')window.TMHShowCenterCabinet();
-        return;
-    }
     if(dialogShown)return;
     const hasSaved=localStorage.getItem(LS_KEY)!==null;
     if(typeof __EMBEDDED_STATE!=='undefined'&&__EMBEDDED_STATE){
