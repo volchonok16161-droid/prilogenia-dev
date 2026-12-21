@@ -10,6 +10,7 @@
   const DB_STORE = "photos";
   const pending = new Map();
   let dbPromise = null;
+  let suppressStorageHook = false;
 
   function auth() { return w.TMHAuth || null; }
   async function context() {
@@ -134,7 +135,14 @@
         (Date.now().toString(16) + "00000000-0000-4000-8000-000000000000").slice(0, 8) + "-0000-4000-8000-000000000000";
       w.localStorage.setItem(key, id);
     }
+    const { data: previous } = await client.from("checklist_records").select("photo_paths").eq("id", id).maybeSingle();
     const photoPaths = await uploadPhotos(client, profile.center_id, id, storageKey);
+    const keep = new Set(photoPaths.map(item => item.path));
+    const obsolete = (previous && previous.photo_paths || []).map(item => item.path).filter(path => path && !keep.has(path));
+    if (obsolete.length) {
+      const { error: cleanupError } = await client.storage.from(BUCKET).remove(obsolete);
+      if (cleanupError && w.console) w.console.warn("[checklist-cloud] Не удалось удалить старые фото:", cleanupError.message);
+    }
     const payload = Object.assign({}, state, { _cloud_storage_key: storageKey });
     const row = {
       id, owner_id: profile.user_id, center_id: profile.center_id,
@@ -202,10 +210,15 @@
         tx.onerror = () => reject(tx.error);
       });
     }
-    w.localStorage.setItem(storageKey, JSON.stringify(payload));
-    if (data.status === "draft") {
-      const p = auth().profile;
-      w.localStorage.setItem(draftKey(p, data.mode), data.id);
+    suppressStorageHook = true;
+    try {
+      w.localStorage.setItem(storageKey, JSON.stringify(payload));
+      if (data.status === "draft") {
+        const p = auth().profile;
+        w.localStorage.setItem(draftKey(p, data.mode), data.id);
+      }
+    } finally {
+      suppressStorageHook = false;
     }
     return data;
   }
@@ -251,7 +264,7 @@
     Object.defineProperty(w.Storage.prototype, "__tmhCloudHook", { value: true });
     w.Storage.prototype.setItem = function (key, value) {
       const result = original.call(this, key, value);
-      if (this === w.localStorage && /^checklist_/.test(String(key))) {
+      if (!suppressStorageHook && this === w.localStorage && /^checklist_/.test(String(key))) {
         try {
           const parsed = JSON.parse(String(value));
           if (parsed && parsed.general && parsed.values) queueSave(String(key), String(value));
