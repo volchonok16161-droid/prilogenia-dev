@@ -30,4 +30,5 @@ jobs:
             tests/offline-sync-coordinator.test.mjs \
             tests/offline-sync-runner.test.mjs \
             tests/offline-checklist-runtime.test.mjs \
-            tests/supabase-cloud-sync-center-schema.test.mjs
+            tests/supabase-cloud-sync-center-schema.test.mjs \
+            tests/supabase-cloud-photos-center-path.test.mjs
