@@ -294,7 +294,7 @@
         auth.client.from("checklist_records")
           .select("id,center_id,owner_id,mode,title,series,loco_number,status,percent,updated_at,created_at")
           .order("updated_at", { ascending: false })
-          .limit(40)
+          .limit(200)
       ]);
       if (results[0].error) throw results[0].error;
       if (results[1].error) throw results[1].error;
