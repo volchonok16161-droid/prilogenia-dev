@@ -1,0 +1,32 @@
+name: Offline checklist foundation tests
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'offline/**'
+      - 'tests/offline-*.test.mjs'
+      - '.github/workflows/offline-checklist-tests.yml'
+  workflow_dispatch:
+jobs:
+  offline-checklist:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run offline vault, instance and sync tests
+        run: |
+          node --test \
+            tests/offline-checklist-schema.test.mjs \
+            tests/offline-vault-crypto.test.mjs \
+            tests/offline-vault-session.test.mjs \
+            tests/offline-checklist-store.test.mjs \
+            tests/offline-cloud-mapper.test.mjs \
+            tests/offline-vault-db-isolation.test.mjs \
+            tests/offline-checklist-instances.test.mjs \
+            tests/offline-sync-coordinator.test.mjs \
+            tests/offline-sync-runner.test.mjs \
+            tests/offline-checklist-runtime.test.mjs
