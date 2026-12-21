@@ -32,6 +32,32 @@ Deno.serve(async (req:Request)=>{
   await root.from("audit_logs").insert({actor_id:user.id,action:"center.created",entity:"center",entity_id:center.id,details:{center_name:name}});
   return response({center,role:p.role},201);
  }
+ if(action==="create-center-account"){
+  const centerId=String(body.centerId||"");
+  const password=String(body.password||"");
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(centerId))
+   return response({error:"Некорректный идентификатор ГЦ"},400);
+  if(password.length<10||password.length>128)
+   return response({error:"Пароль должен содержать 10–128 символов"},400);
+  const {data:center,error:ce}=await root.from("centers").select("id,name,auth_email,is_active").eq("id",centerId).maybeSingle();
+  if(ce||!center) return response({error:"ГЦ не найден"},404);
+  if(!center.is_active) return response({error:"ГЦ отключён"},409);
+  const {data:existing,error:pe}=await root.from("profiles").select("id,role").eq("center_id",center.id).in("role",["employee","assistant"]).limit(1);
+  if(pe) return response({error:pe.message},500);
+  if(existing&&existing.length) return response({error:"Для этого ГЦ аккаунт уже существует"},409);
+  const {data:created,error:ue}=await root.auth.admin.createUser({
+   email:center.auth_email,password,email_confirm:true,
+   user_metadata:{account_type:"center",center_id:center.id}
+  });
+  if(ue||!created.user) return response({error:ue?.message||"Не удалось создать аккаунт ГЦ"},409);
+  const {data:p,error:profileError}=await root.from("profiles").select("role,center_id,is_active").eq("id",created.user.id).maybeSingle();
+  if(profileError||p?.role!=="employee"||p.center_id!==center.id||!p.is_active){
+   await root.auth.admin.deleteUser(created.user.id);
+   return response({error:"Профиль ГЦ не прошёл проверку; операция отменена"},500);
+  }
+  await root.from("audit_logs").insert({actor_id:user.id,action:"center.account_created",entity:"profile",entity_id:created.user.id,details:{center_id:center.id,center_name:center.name}});
+  return response({center:{id:center.id,name:center.name},role:p.role},201);
+ }
  if(action==="create-admin"){
   if(profile.role!=="developer") return response({error:"Создавать аккаунт ООГО может только developer"},403);
   const password=String(body.password||"");
