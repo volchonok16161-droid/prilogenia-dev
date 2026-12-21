@@ -14,7 +14,7 @@ as $$
 begin
   if tg_op = 'INSERT' then
     new.revision := 1;
-    new.updated_at := pg_catalog.coalesce(new.updated_at, pg_catalog.now());
+    new.updated_at := coalesce(new.updated_at, pg_catalog.now());
     return new;
   end if;
 
