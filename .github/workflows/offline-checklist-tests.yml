@@ -29,4 +29,5 @@ jobs:
             tests/offline-checklist-instances.test.mjs \
             tests/offline-sync-coordinator.test.mjs \
             tests/offline-sync-runner.test.mjs \
-            tests/offline-checklist-runtime.test.mjs
+            tests/offline-checklist-runtime.test.mjs \
+            tests/supabase-cloud-sync-center-schema.test.mjs
