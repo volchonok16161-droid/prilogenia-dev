@@ -5,7 +5,7 @@ on:
       - main
     paths:
       - 'offline/**'
-      - 'tests/offline-*.test.mjs'
+      - 'tests/offline-*.test.mjs'\n      - 'tests/supabase-cloud-*.test.mjs'
       - '.github/workflows/offline-checklist-tests.yml'
   workflow_dispatch:
 jobs:
