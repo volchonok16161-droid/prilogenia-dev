@@ -1,0 +1,25 @@
+.tmh-app-shell-header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:58px;padding:10px 16px;
+  background:linear-gradient(180deg,#0a5eb0,#0c4a8c 92%);
+  color:#fff;border-bottom:2px solid #083058;box-shadow:0 3px 12px #0b315018;
+}
+.tmh-app-shell-header .brand{color:#fff}
+.tmh-app-shell-header .muted{color:#d8e9f8}
+.tmh-app-shell-header .logo{background:#fff;color:#0a5eb0}
+.tmh-app-shell-header .actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.tmh-app-shell-header .btn,.tmh-app-shell-header button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;
+  padding:8px 12px;border:1px solid #ffffff75;border-radius:9px;
+  background:#ffffff18;color:#fff;text-decoration:none;font:600 13px/1.2 system-ui,sans-serif;
+  cursor:pointer;white-space:nowrap;
+}
+.tmh-app-shell-header .btn:hover,.tmh-app-shell-header button:hover{background:#ffffff30}
+.tmh-app-shell-header button:focus-visible,.tmh-app-shell-header a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.tmh-app-shell-header strong{font-size:17px;line-height:1.25;color:#fff}
+@media(max-width:600px){
+  .tmh-app-shell-header{gap:8px;padding:10px 12px}
+  .tmh-app-shell-header .actions{gap:6px}
+  .tmh-app-shell-header .btn,.tmh-app-shell-header button{min-height:42px;padding:7px 9px;font-size:12px}
+  .tmh-app-shell-header strong{font-size:14px}
+}
