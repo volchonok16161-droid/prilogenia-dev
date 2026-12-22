@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updated": "2026-12-03T08:52:25.438Z",
+  "updated": "2026-12-04T06:32:48.389Z",
   "equipment": [
     {
       "id": "c_mvs318ku",
@@ -273,13 +273,7 @@
         {
           "key": "f2",
           "label": "Год изготовления",
-          "type": "select",
-          "options": [
-            "2024",
-            "2025",
-            "2026"
-          ],
-          "ok": [],
+          "type": "text",
           "photo": "never",
           "calc": true,
           "hint": "Год изготовления с 2024 по 2026",
@@ -416,71 +410,8 @@
       ]
     },
     {
-      "id": "c_mx748yv4",
-      "title": "АКБ и ШП-21",
-      "checklists": [],
-      "layout": {
-        "scope": "all",
-        "blocks": [
-          "GB1",
-          "GB2"
-        ],
-        "count": 2
-      },
-      "fields": [
-        {
-          "key": "f1",
-          "label": "Соответствие ящика АБ",
-          "type": "select",
-          "options": [
-            "Да",
-            "Нет"
-          ],
-          "ok": [
-            "Да"
-          ],
-          "photo": "deviation",
-          "calc": true,
-          "hint": "Открыть ящики АБ и проверить крепление и состояние межэлементных соединений и подводящих кабелей",
-          "explain": "Крепеж затянут, натяжение кабелей отсутствует, перемычки без повреждений - Да, Не соответствует - Нет"
-        },
-        {
-          "key": "f2",
-          "label": "Проверка уровня электролита в аккумуляторах",
-          "type": "select",
-          "options": [
-            "Да",
-            "Нет"
-          ],
-          "ok": [
-            "Да"
-          ],
-          "photo": "deviation",
-          "calc": true,
-          "hint": "Открыть пробки и визуально осмотреть все элементы, уровень должен быть на 5-10 мм выше верхней кромки пластин",
-          "explain": "Уровень в норме - Да, Ниже нормы хотя бы в одном элементе - Нет"
-        },
-        {
-          "key": "f3",
-          "label": "Проверка вентиляционных отверстий",
-          "type": "select",
-          "options": [
-            "Да",
-            "Нет"
-          ],
-          "ok": [
-            "Да"
-          ],
-          "photo": "deviation",
-          "calc": true,
-          "hint": "Проверка вентиляционных отверстий на торцевых стенках ящика батареи на соответствие положения времени года",
-          "explain": "Летом - открыты, зимой - закрыты (Соответствует - Да, Не соответствует - Нет)"
-        }
-      ]
-    },
-    {
-      "id": "c_mx74bd4n",
-      "title": "Осмотр журнала ТУ-152",
+      "id": "mk9lab_passport",
+      "title": "01 · Паспорт и обстоятельства отказа",
       "checklists": [],
       "layout": {
         "scope": "all",
@@ -490,25 +421,163 @@
       "fields": [
         {
           "key": "f1",
-          "label": "Осмотр журнала формы ТУ-152 на",
-          "type": "select",
-          "options": [
-            "Да",
-            "Нет"
-          ],
-          "ok": [
-            "Да"
-          ],
+          "label": "Заводской № контактора",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f2",
+          "label": "Дата изготовления (месяц, год)",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f3",
+          "label": "Изготовитель контактора",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f4",
+          "label": "Дата и место проведения испытаний",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f5",
+          "label": "Номер секции электровоза",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f6",
+          "label": "Номер отказа КАС АНТ",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f7",
+          "label": "Дата и место отказа",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f8",
+          "label": "Ремонтное предприятие / депо",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f9",
+          "label": "Дата и вид последнего ремонта",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f10",
+          "label": "Пробег от постройки",
+          "type": "number",
+          "options": [],
+          "ok": [],
           "photo": "deviation",
           "calc": true,
-          "hint": "Наличие замечаний по работе АБ или ШП-21 от последнего технического обслуживания электровоза",
-          "explain": "Замечания не выявлены - Да, Замечания выявлены - Нет"
+          "hint": "",
+          "explain": "",
+          "unit": "км",
+          "min": 0,
+          "max": null
+        },
+        {
+          "key": "f11",
+          "label": "Пробег после ремонта",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "",
+          "explain": "",
+          "unit": "км",
+          "min": 0,
+          "max": null
+        },
+        {
+          "key": "f12",
+          "label": "Цель и обстоятельства исследования",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f13",
+          "label": "Состояние контактора перед испытаниями",
+          "type": "select",
+          "options": [
+            "Не разбирался",
+            "Разобран до проверки"
+          ],
+          "ok": [
+            "Не разбирался"
+          ],
+          "photo": "always",
+          "calc": true,
+          "hint": "Зафиксировать исходное состояние",
+          "explain": ""
         }
       ]
     },
     {
-      "id": "c_mx75122j",
-      "title": "Осмотр шкафа питания ШП-21",
+      "id": "mk9lab_switch",
+      "title": "02 · Испытания включения и отключения",
       "checklists": [],
       "layout": {
         "scope": "all",
@@ -518,51 +587,733 @@
       "fields": [
         {
           "key": "f1",
-          "label": "Осмотр резисторов R8, R9, R14",
+          "label": "Работа с УШ-508 при 50 В",
           "type": "select",
           "options": [
-            "Да",
-            "Нет"
+            "Плавное отключение",
+            "Ступенчатое отключение",
+            "Не испытано"
           ],
           "ok": [
-            "Да"
+            "Плавное отключение"
           ],
-          "photo": "deviation",
+          "photo": "always",
           "calc": true,
-          "hint": "Осмотр наличия и целостности пломбировки крышки регулировочных резисторов R8, R9, R14 на лицевой панели шкафа",
-          "explain": "Визуально осмотреть лицевую панель шкафа (крышка резисторов опломбирована - Да, пломбировка отсутствует либо нарушена - Нет)"
+          "hint": "Зафиксировать последовательность размыкания силовых контактов",
+          "explain": ""
         },
         {
           "key": "f2",
-          "label": "Осмотр шкафа питания",
+          "label": "Работа с УШ (диод + резистор 91 Ом) при 50 В",
           "type": "select",
           "options": [
-            "Да",
-            "Нет"
+            "Плавное отключение",
+            "Ступенчатое отключение",
+            "Не испытано"
           ],
           "ok": [
-            "Да"
+            "Плавное отключение"
           ],
           "photo": "deviation",
           "calc": true,
-          "hint": "Осмотр шкафа питания на предмет наличия сглаживающего дросселя (катушки) сх. L2 в цепи подзаряда АБ",
-          "explain": "Визуально осмотреть шкаф внутри со стороны БСА А11 (катушка установлена - Да, катушка отсутствует, подводящие провода закорочены - Нет)"
+          "hint": "Результат испытания",
+          "explain": ""
         },
         {
           "key": "f3",
-          "label": "Проверка общего напряжения",
+          "label": "Работа без шунтирующего устройства при 50 В",
           "type": "select",
           "options": [
-            "Да",
-            "Нет"
+            "Плавное отключение",
+            "Ступенчатое отключение",
+            "Не испытано"
           ],
           "ok": [
-            "Да"
+            "Плавное отключение"
           ],
           "photo": "deviation",
           "calc": true,
-          "hint": "Проверка общего напряжения АБ и выпрямителя, а также тока заряда АБ с помощью измерительных приборов на ШП-21",
-          "explain": "Проверку произвести согласно п. 4.2.6.4 ИДМБ.661142.009РЭ8 (норма - Да, Нет - Нет)"
+          "hint": "Результат испытания",
+          "explain": ""
+        },
+        {
+          "key": "f4",
+          "label": "Механическое заедание подвижного якоря",
+          "type": "select",
+          "options": [
+            "Отсутствует",
+            "Обнаружено"
+          ],
+          "ok": [
+            "Отсутствует"
+          ],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Проверить окно П-образной скобы магнитной системы",
+          "explain": ""
+        },
+        {
+          "key": "f5",
+          "label": "Описание ступенчатого отключения и повреждений",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_contactline",
+      "title": "03 · Линия касания силовых контактов",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Левый контакт · линия касания",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "always",
+          "calc": true,
+          "hint": "По ИДБМ.661142.009РЭ8. Норма не менее 12 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 12,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "Правый контакт · линия касания",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "По ИДБМ.661142.009РЭ8. Норма не менее 12 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 12,
+          "max": null
+        },
+        {
+          "key": "f3",
+          "label": "Описание методики и состояния контактов до измерения",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_release",
+      "title": "04 · Пружина отключающая · 8ТН.281.444",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "F₃ при L₃ = 15,2 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "Номинал 26,5 Н — размер для справок",
+          "explain": "",
+          "unit": "Н",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "F₂ при L₂ = 37 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 19,2 ±1,9 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 17.3,
+          "max": 21.1
+        },
+        {
+          "key": "f3",
+          "label": "F₁ при L₁ = 56 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 12,8 ±1,3 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 11.5,
+          "max": 14.1
+        },
+        {
+          "key": "f4",
+          "label": "Свободная длина пружины",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "В исходном акте 91 мм, без нормы",
+          "explain": "",
+          "unit": "мм",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f5",
+          "label": "Тип и заводской номер измерительного прибора",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_leftspring",
+      "title": "05 · Пружина левого силового контакта · 8ТН.281.445",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "F₃ при L₃ = 18,75 мм (показание, Н)",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "Справочное измерение. Допускается запись «> 300»; номинальное значение 240 Н — размер для справок.",
+          "explain": "",
+          "unit": "",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "F₂ при L₂ = 26 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 98,5 ±9,85 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 88.65,
+          "max": 108.35
+        },
+        {
+          "key": "f3",
+          "label": "F₁ при L₁ = 29 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 39,4 ±3,9 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 35.5,
+          "max": 43.3
+        },
+        {
+          "key": "f4",
+          "label": "Свободная длина пружины",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "В исходном акте 31 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f5",
+          "label": "Тип и заводской номер измерительного прибора",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_rightspring",
+      "title": "06 · Пружина правого силового контакта · 8ТН.281.445",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "F₃ при L₃ = 18,75 мм (показание, Н)",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "Справочное измерение. Допускается запись «> 300»; номинальное значение 240 Н — размер для справок.",
+          "explain": "",
+          "unit": "",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "F₂ при L₂ = 26 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 98,5 ±9,85 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 88.65,
+          "max": 108.35
+        },
+        {
+          "key": "f3",
+          "label": "F₁ при L₁ = 29 мм",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 39,4 ±3,9 Н",
+          "explain": "",
+          "unit": "Н",
+          "min": 35.5,
+          "max": 43.3
+        },
+        {
+          "key": "f4",
+          "label": "Свободная длина пружины",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "В исходном акте 31 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f5",
+          "label": "Тип и заводской номер измерительного прибора",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_press",
+      "title": "07 · Начальное нажатие главных контактов",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Левый контакт · начальное нажатие",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 1,6±0,3 кгс (16±3 Н)",
+          "explain": "",
+          "unit": "кгс",
+          "min": 1.3,
+          "max": 1.9
+        },
+        {
+          "key": "f2",
+          "label": "Правый контакт · начальное нажатие",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 1,6±0,3 кгс (16±3 Н)",
+          "explain": "",
+          "unit": "кгс",
+          "min": 1.3,
+          "max": 1.9
+        },
+        {
+          "key": "f3",
+          "label": "Измерительный прибор",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_gap",
+      "title": "08 · Зазор и провал главных контактов",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Левый контакт · зазор",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 15±2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 13,
+          "max": 17
+        },
+        {
+          "key": "f2",
+          "label": "Правый контакт · зазор",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 15±2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 13,
+          "max": 17
+        },
+        {
+          "key": "f3",
+          "label": "Левый контакт · провал",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 3⁺¹ мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "key": "f4",
+          "label": "Правый контакт · провал",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма 3⁺¹ мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 3,
+          "max": 4
+        },
+        {
+          "key": "f5",
+          "label": "Измерительный прибор",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_voltage",
+      "title": "09 · Напряжение срабатывания",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Температура окружающего воздуха",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "Допустимая температура для испытания 15–35 °C",
+          "explain": "",
+          "unit": "°C",
+          "min": 15,
+          "max": 35
+        },
+        {
+          "key": "f2",
+          "label": "Наименьшее напряжение срабатывания",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Норма не более 30 В",
+          "explain": "",
+          "unit": "В",
+          "min": null,
+          "max": 30
+        },
+        {
+          "key": "f3",
+          "label": "Испытательный стенд",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_thickness",
+      "title": "10 · Толщина накладок контактов",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Левый подвижный контакт",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Допускается в эксплуатации не менее 2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 2,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "Левый неподвижный контакт",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Допускается в эксплуатации не менее 2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 2,
+          "max": null
+        },
+        {
+          "key": "f3",
+          "label": "Правый подвижный контакт",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Допускается в эксплуатации не менее 2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 2,
+          "max": null
+        },
+        {
+          "key": "f4",
+          "label": "Правый неподвижный контакт",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "deviation",
+          "calc": true,
+          "hint": "Допускается в эксплуатации не менее 2 мм",
+          "explain": "",
+          "unit": "мм",
+          "min": 2,
+          "max": null
+        },
+        {
+          "key": "f5",
+          "label": "Измерительный прибор",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_coil",
+      "title": "11 · Сопротивление катушки",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Активное сопротивление катушки",
+          "type": "number",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": false,
+          "hint": "В исходном акте нормируемое значение не указано. Справочный результат; не оценивать автоматически.",
+          "explain": "",
+          "unit": "Ом",
+          "min": null,
+          "max": null
+        },
+        {
+          "key": "f2",
+          "label": "Измерительный прибор",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        }
+      ]
+    },
+    {
+      "id": "mk9lab_conclusion",
+      "title": "12 · Техническое заключение",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [],
+        "count": 1
+      },
+      "fields": [
+        {
+          "key": "f1",
+          "label": "Выявленные неисправности и несоответствия",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f2",
+          "label": "Предполагаемые причины отказа (проект вывода)",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f3",
+          "label": "Оценка влияния шунтирующего устройства",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f4",
+          "label": "Дополнительные замечания и рекомендации",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
+        },
+        {
+          "key": "f5",
+          "label": "ФИО и должности участников проверки",
+          "type": "text",
+          "options": [],
+          "ok": [],
+          "photo": "never",
+          "calc": true,
+          "hint": "",
+          "explain": ""
         }
       ]
     }
@@ -571,7 +1322,7 @@
     {
       "id": "k_mvs2yl66",
       "title": "Чек-лист проверки автосцепного оборудования РТ-130",
-      "subtitle": "Чек-лист проверки РТ-130 при выполнении ТО-2, ТР-50, ТР-250, ТР-500",
+      "subtitle": "Чек-лист проверки РТ-130 при выполнении ТР-1 (ТР-50), ТР-2 (ТР-250), ТР-3 (ТР-500)",
       "icon": "⚙️",
       "sheet": "РТ-130",
       "equipment": [
@@ -600,16 +1351,27 @@
       ]
     },
     {
-      "id": "k_mx747hyx",
-      "title": "Чек лист проверки АКБ и ШП-21 электровоза",
-      "subtitle": "Чек лист проверки АКБ и ШП-21 электровоза (ТР-1, ТР-2, ТР-3)",
-      "icon": "🔌",
-      "sheet": "АКБ_ШП-21",
+      "id": "k_mk9_lab_testing",
+      "title": "Исследование контактора МК-9 · технические параметры",
+      "subtitle": "Испытания, измерения и акт по результатам проверки",
+      "icon": "⚡",
+      "sheet": "Испытания МК-9",
       "equipment": [
-        "c_mx74bd4n",
-        "c_mx748yv4",
-        "c_mx75122j"
-      ]
+        "mk9lab_passport",
+        "mk9lab_switch",
+        "mk9lab_contactline",
+        "mk9lab_release",
+        "mk9lab_leftspring",
+        "mk9lab_rightspring",
+        "mk9lab_press",
+        "mk9lab_gap",
+        "mk9lab_voltage",
+        "mk9lab_thickness",
+        "mk9lab_coil",
+        "mk9lab_conclusion"
+      ],
+      "reportType": "technical",
+      "reportTitle": "Акт проверки технических параметров контактора электромагнитного типа МК-9"
     }
   ]
 }
