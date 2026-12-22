@@ -16487,7 +16487,7 @@ function getEmbeddedSource(mode){
     if(mode==='complex' || mode==='housings' || /^k_/.test(String(mode))){
         html = html.split(NB514_OLD_JS).join(NB514_NEW_JS);
     }
-    return (window.__RISK_CORE__ ? window.__RISK_CORE__.applyRegistry(html, mode) : html);
+    try{return (window.__RISK_CORE__&&typeof window.__RISK_CORE__.applyRegistry==='function')?window.__RISK_CORE__.applyRegistry(html,mode):html;}catch(e){console.error('[checklist registry]',e);return html;}
 }
 function showEmbeddedApp(mode){
  const nativeApp=document.getElementById('nativeApp'),host=document.getElementById('iframeHost'),frame=document.getElementById('embeddedFrame'),label=document.getElementById('iframeModeLabel');
@@ -16505,7 +16505,7 @@ function showEmbeddedApp(mode){
    if(html.indexOf('</head>')>=0)html=html.replace('</head>',diagnostic+'</head>');
    frame.srcdoc=html;
   }catch(e){
-   frame.srcdoc='<!doctype html><html lang="ru"><meta charset="utf-8"><body style="font:16px system-ui;padding:24px;color:#8b1e1e"><h2>Не удалось открыть чек-лист</h2><p>Шаблон не удалось подготовить. Вернитесь назад и попробуйте ещё раз.</p></body></html>';
+   var detail=(e&&e.message)?e.message:String(e||'Неизвестная ошибка');console.error('[checklist bootstrap]',e);frame.srcdoc='<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font:16px system-ui;padding:24px;color:#8b1e1e"><h2>Не удалось открыть чек-лист</h2><p>Причина: '+String(detail).replace(/[&<>\"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c];})+'</p><p>Вернитесь назад и попробуйте ещё раз.</p></body></html>';
    if(typeof showToast==='function')showToast('Ошибка открытия чек-листа: '+(e&&e.message?e.message:String(e)));
    console.error('[checklist bootstrap]',e);
   }
