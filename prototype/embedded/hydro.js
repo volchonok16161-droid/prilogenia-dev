@@ -10,7 +10,7 @@ export default `<!DOCTYPE html>
 <meta name="theme-color" content="#0a5eb0">
 <meta name="format-detection" content="telephone=no">
 <title>Чек-лист гидродемпферов — ТР-50</title>
-<script src="/prototype/vendor/exceljs-4.4.0.min.js"><\/script>
+<script src="./prototype/vendor/exceljs-4.4.0.min.js"><\/script>
 <script>
 (function(){
   try{
