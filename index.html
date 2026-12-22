@@ -14693,7 +14693,6 @@ function updateModeTitle(){const h1=document.getElementById('modeTitle');const s
 /* ========================================================================
    ВСТРАИВАЕМЫЕ ЧЕК-ЛИСТЫ (ТТ / БИ / Гидродемпфер) — изолированные iframe
    ======================================================================== */
-window.__TMH_EMBEDDED_TEMPLATES__ = {tt:EMBED_TT_HTML,bi:EMBED_BI_HTML,hydro:EMBED_HYDRO_HTML,checklist:EMBED_CHECKLIST_HTML};
 function b64ToUtf8(b64){const binary=atob(b64);const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new TextDecoder('utf-8').decode(bytes);}
 function getEmbeddedSource(mode){
 if(mode==='complex'||mode==='housings'||/^k_/.test(String(mode)))return (typeof EMBED_CHECKLIST_HTML!=='undefined'?EMBED_CHECKLIST_HTML:'');if(mode==='tt')return (typeof EMBED_TT_HTML!=='undefined'?EMBED_TT_HTML:'');if(mode==='bi')return (typeof EMBED_BI_HTML!=='undefined'?EMBED_BI_HTML:'');if(mode==='hydro')return (typeof EMBED_HYDRO_HTML!=='undefined'?EMBED_HYDRO_HTML:'');return '';}
@@ -15471,6 +15470,7 @@ init();
 <\/script>
 </body>
 </html>`;
+window.__TMH_EMBEDDED_TEMPLATES__ = {tt:EMBED_TT_HTML,bi:EMBED_BI_HTML,hydro:EMBED_HYDRO_HTML,checklist:EMBED_CHECKLIST_HTML};
 </script>
 <script>
 /* ========================================================================
