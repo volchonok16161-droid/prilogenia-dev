@@ -2651,13 +2651,17 @@ function updateUserUI() {
             const role = document.getElementById('userRole');
             if (currentUser) {
                 info.style.display = 'flex';
-                if (currentUser === 'admin') {
+                if (currentRole === 'developer') {
+                    name.textContent = 'Разработчик';
+                    role.textContent = '(developer)';
+                    role.classList.remove('dim');
+                } else if (currentRole === 'admin' || currentUser === 'admin') {
                     name.textContent = 'Администратор';
                     role.textContent = '(admin)';
                     role.classList.remove('dim');
                 } else {
                     name.textContent = 'Пользователь';
-                    role.textContent = '(user)';
+                    role.textContent = currentRole ? '(' + currentRole + ')' : '(user)';
                     role.classList.add('dim');
                 }
             } else {
