@@ -1064,7 +1064,7 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
     <div class="user-info" id="userInfo" style="display:none;">
         <span>👤 <span id="userName">Пользователь</span></span>
         <span class="role" id="userRole">(user)</span>
-        <button class="logout-btn" id="tmhProvisionCentersBtn" type="button" style="display:none;">Настроить входы ГЦ</button><button class="logout-btn" id="logoutBtn">Выход</button>
+        <button class="logout-btn" id="tmhDeveloperCabinetBtn" type="button" style="display:none;">Личный кабинет</button><button class="logout-btn" id="logoutBtn">Выход</button>
     </div>
 </div>
 <div class="stat-bar" id="statBar">
@@ -2642,7 +2642,7 @@ function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProf
 async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
 async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
 
-function __tmhToggleProvisionButton(show){var box=document.getElementById('userInfo');if(!box)return;var b=document.getElementById('tmhProvisionCentersBtn');if(show&&!b){b=document.createElement('button');b.type='button';b.id='tmhProvisionCentersBtn';b.className='logout-btn';b.textContent='Настроить входы ГЦ';var logout=document.getElementById('logoutBtn');box.insertBefore(b,logout||null);}if(show&&b){b.style.display='inline-block';b.onclick=__tmhProvisionAllCenters;}else if(!show&&b){b.remove();}}
+function __tmhToggleProvisionButton(show){var old=document.getElementById('tmhProvisionCentersBtn');if(old)old.remove();var b=document.getElementById('tmhDeveloperCabinetBtn');if(b)b.style.display=show?'inline-block':'none';}
 async function __tmhProvisionAllCenters(){if(currentRole!=='developer'){alert('Операция доступна только разработчику.');return;}if(!confirm('Настроить вход для всех 15 гарантийных центров и обновить пароль ООГО?'))return;var cp=prompt('Введите общий пароль для всех 15 гарантийных центров (не менее 8 символов):');if(cp===null)return;var op=prompt('Введите пароль для ООГО (не менее 8 символов):');if(op===null)return;if(cp.length<8||op.length<8){alert('Оба пароля должны содержать не менее 8 символов.');return;}var b=document.getElementById('tmhProvisionCentersBtn');if(b){b.disabled=true;b.textContent='Настройка…';}try{var r=await __sb.functions.invoke('provision-center-logins',{body:{centerPassword:cp,oogoPassword:op}});if(r.error)throw r.error;var d=r.data||{};var lines=(d.results||[]).map(function(x){return x.name+': '+x.status;});alert('Готово: '+(d.centers_ready||0)+' из '+(d.centers_total||0)+' центров.\nПароль ООГО: '+(d.oogo_password_updated?'обновлён':'не подтверждён')+(lines.length?'\n\n'+lines.join('\n'):'') );}catch(e){console.error('Provision centers failed',e);alert('Не удалось завершить настройку: '+(e&&e.message?e.message:String(e)));}finally{if(b){b.disabled=false;b.textContent='Настроить входы ГЦ';}}}
 async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();__tmhToggleProvisionButton(false);document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
 function updateUserUI() {
@@ -20698,5 +20698,107 @@ html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a}html[data-theme="d
 })();
 </script>
 
+
+<style>
+#tmhCabinet{position:fixed;inset:0;z-index:5000;display:none;background:var(--bg,#eef4fb);color:var(--ink,#16324f);font-family:var(--sans,system-ui,sans-serif);overflow:auto}
+#tmhCabinet.open{display:block}
+#tmhCabinet .cab-head{position:sticky;top:0;z-index:2;background:#0a5eb0;color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#tmhCabinet .cab-head strong{font-size:18px;flex:1}
+#tmhCabinet .cab-wrap{max-width:1200px;margin:auto;padding:16px}
+#tmhCabinet .cab-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+#tmhCabinet .cab-nav button,#tmhCabinet button{border:1px solid var(--line,#cfe0f0);border-radius:9px;padding:9px 13px;background:var(--panel,#fff);color:var(--ink,#16324f);cursor:pointer}
+#tmhCabinet .cab-nav button.active{background:#0a5eb0;color:#fff;border-color:#0a5eb0}
+#tmhCabinet .cab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:12px 0}
+#tmhCabinet .cab-card{background:var(--panel,#fff);border:1px solid var(--line,#cfe0f0);border-radius:12px;padding:14px}
+#tmhCabinet .cab-num{font-size:27px;font-weight:750;margin-top:6px}
+#tmhCabinet .cab-muted{color:var(--ink-dim,#6d84a0);font-size:13px}
+#tmhCabinet .cab-table-wrap{overflow:auto;background:var(--panel,#fff);border:1px solid var(--line,#cfe0f0);border-radius:10px}
+#tmhCabinet table{border-collapse:collapse;width:100%;min-width:620px}
+#tmhCabinet th,#tmhCabinet td{text-align:left;padding:10px;border-bottom:1px solid var(--line,#cfe0f0);font-size:14px}
+#tmhCabinet th{background:var(--panel2,#f2f7fc)}
+#tmhCabinet .cab-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+#tmhCabinet .cab-primary{background:#0a5eb0!important;color:#fff!important;border-color:#0a5eb0!important}
+#tmhCabinet .cab-status{padding:10px 12px;border-radius:9px;background:var(--panel2,#f2f7fc);margin:10px 0;white-space:pre-wrap}
+@media(max-width:600px){#tmhCabinet .cab-wrap{padding:10px}#tmhCabinet .cab-head{padding:12px}}
+</style>
+<div id="tmhCabinet" role="dialog" aria-modal="true" aria-label="Личный кабинет разработчика">
+ <div class="cab-head"><strong>👤 Личный кабинет разработчика</strong><span id="tmhCabinetIdentity">Разработчик</span><button type="button" id="tmhCabinetClose">Закрыть ✕</button></div>
+ <div class="cab-wrap">
+  <div class="cab-nav">
+   <button type="button" data-tab="overview" class="active">Обзор</button>
+   <button type="button" data-tab="centers">Гарантийные центры</button>
+   <button type="button" data-tab="users">Пользователи</button>
+   <button type="button" data-tab="audit">Журнал действий</button>
+  </div>
+  <div id="tmhCabinetStatus" class="cab-status">Загрузка данных…</div>
+  <div id="tmhCabinetContent"></div>
+ </div>
+</div>
+<script>
+(function(){
+ 'use strict';
+ var $=function(id){return document.getElementById(id);};
+ var root=$('tmhCabinet'),content=$('tmhCabinetContent'),status=$('tmhCabinetStatus'),activeTab='overview',cache={centers:[],profiles:[],logs:[]};
+ function isDeveloper(){try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');return !!(u&&u.dev===true&&u.supabase===true);}catch(e){return false;}}
+ function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function badge(ok){return '<span>'+ (ok?'Активен':'Не настроен') +'</span>';}
+ function showTab(t){activeTab=t;root.querySelectorAll('[data-tab]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tab')===t);});render();}
+ function render(){
+  var centers=cache.centers,profiles=cache.profiles,logs=cache.logs;
+  if(activeTab==='overview'){
+   var linked=centers.filter(function(c){return profiles.some(function(p){return p.center_id===c.id&&p.is_active&&p.role==='employee';});}).length;
+   content.innerHTML='<div class="cab-grid">'+
+    '<div class="cab-card"><div class="cab-muted">Гарантийных центров</div><div class="cab-num">'+centers.length+'</div></div>'+
+    '<div class="cab-card"><div class="cab-muted">Активных центров</div><div class="cab-num">'+centers.filter(function(c){return c.is_active;}).length+'</div></div>'+
+    '<div class="cab-card"><div class="cab-muted">Центров с профилем сотрудника</div><div class="cab-num">'+linked+'</div></div>'+
+    '<div class="cab-card"><div class="cab-muted">Профилей пользователей</div><div class="cab-num">'+profiles.length+'</div></div></div>'+
+    '<div class="cab-card"><h3>Управление доступами</h3><p>Настройка создаёт или обновляет учётные записи всех активных ГЦ и обновляет пароль ООГО. Пароль разработчика не затрагивается.</p><div class="cab-actions"><button type="button" class="cab-primary" id="tmhCabProvision">Настроить входы 15 ГЦ и ООГО</button><button type="button" id="tmhCabReload">Обновить данные</button></div></div>';
+  }else if(activeTab==='centers'){
+   content.innerHTML='<h3>Гарантийные центры</h3><div class="cab-table-wrap"><table><thead><tr><th>Центр</th><th>Активность</th><th>Профиль сотрудника</th><th>Логин</th></tr></thead><tbody>'+centers.map(function(c){var p=profiles.find(function(x){return x.center_id===c.id&&x.role==='employee';});return '<tr><td>'+esc(c.name)+'</td><td>'+badge(!!c.is_active)+'</td><td>'+badge(!!(p&&p.is_active))+'</td><td><code>'+esc(c.auth_email||c.login_slug||'—')+'</code></td></tr>';}).join('')+'</tbody></table></div>';
+  }else if(activeTab==='users'){
+   content.innerHTML='<h3>Пользователи и роли</h3><div class="cab-table-wrap"><table><thead><tr><th>Имя</th><th>Роль</th><th>Центр</th><th>Статус</th></tr></thead><tbody>'+profiles.map(function(p){var c=centers.find(function(x){return x.id===p.center_id;});return '<tr><td>'+esc(p.display_name||'—')+'</td><td>'+esc(p.role)+'</td><td>'+esc(c?c.name:'—')+'</td><td>'+badge(!!p.is_active)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }else{
+   content.innerHTML='<h3>Последние действия</h3><div class="cab-table-wrap"><table><thead><tr><th>Дата</th><th>Действие</th><th>Объект</th><th>Детали</th></tr></thead><tbody>'+logs.map(function(x){return '<tr><td>'+esc(new Date(x.created_at).toLocaleString())+'</td><td>'+esc(x.action)+'</td><td>'+esc(x.entity||'—')+'</td><td>'+esc(JSON.stringify(x.details||{}))+'</td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  var prov=$('tmhCabProvision'),reload=$('tmhCabReload');if(prov)prov.onclick=provision;if(reload)reload.onclick=loadData;
+ }
+ async function loadData(){
+  var sb=window.__TMH_SUPABASE__;if(!sb){status.textContent='Подключение к базе данных не найдено.';return;}
+  status.textContent='Загружаю сведения из Supabase…';
+  try{
+   var rs=await Promise.all([sb.from('centers').select('id,name,login_slug,auth_email,is_active').order('name'),sb.from('profiles').select('id,role,center_id,display_name,is_active,created_at').order('created_at',{ascending:false}),sb.from('audit_logs').select('id,action,entity,entity_id,details,created_at').order('created_at',{ascending:false}).limit(50)]);
+   var err=rs.find(function(x){return x.error;});if(err)throw err.error;
+   cache.centers=rs[0].data||[];cache.profiles=rs[1].data||[];cache.logs=rs[2].data||[];
+   status.textContent='Данные обновлены. Последняя загрузка: '+new Date().toLocaleTimeString();
+   render();
+  }catch(e){status.textContent='Не удалось загрузить часть данных: '+(e&&e.message?e.message:String(e));content.innerHTML='<p>Проверьте политики доступа Supabase для таблиц centers, profiles и audit_logs.</p>';}
+ }
+ async function provision(){
+  if(!isDeveloper()){alert('Доступ разрешён только разработчику.');return;}
+  if(!confirm('Создать или обновить входы для всех активных гарантийных центров и обновить пароль ООГО?'))return;
+  var cp=prompt('Общий пароль для всех 15 ГЦ (не менее 8 символов):');if(cp===null)return;
+  var op=prompt('Пароль для ООГО (не менее 8 символов):');if(op===null)return;
+  if(cp.length<8||op.length<8){alert('Оба пароля должны содержать не менее 8 символов.');return;}
+  status.textContent='Выполняется настройка учётных записей…';
+  var b=$('tmhCabProvision');if(b)b.disabled=true;
+  try{
+   var sb=window.__TMH_SUPABASE__;var r=await sb.functions.invoke('provision-center-logins',{body:{centerPassword:cp,oogoPassword:op}});
+   if(r.error)throw r.error;var d=r.data||{};var lines=(d.results||[]).map(function(x){return x.name+': '+x.status;});
+   status.textContent='Результат настройки: '+(d.centers_ready||0)+' из '+(d.centers_total||0)+' центров. Пароль ООГО: '+(d.oogo_password_updated?'обновлён':'не подтверждён')+(lines.length?'\n'+lines.join('\n'):'');
+   await loadData();
+  }catch(e){status.textContent='Ошибка настройки: '+(e&&e.message?e.message:String(e));}
+  finally{if(b)b.disabled=false;}
+ }
+ function open(){if(!isDeveloper()){alert('Личный кабинет доступен только разработчику.');return;}root.classList.add('open');$('tmhCabinetIdentity').textContent='Разработчик';showTab('overview');loadData();}
+ function close(){root.classList.remove('open');}
+ $('tmhCabinetClose').addEventListener('click',close);
+ root.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'));});});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+ function syncButton(){var b=$('tmhDeveloperCabinetBtn');if(b)b.style.display=isDeveloper()?'inline-block':'none';}
+ var b=$('tmhDeveloperCabinetBtn');if(b)b.addEventListener('click',open);
+ syncButton();setInterval(syncButton,700);
+ window.__TMH_DEVELOPER_CABINET__={open:open,refresh:loadData};
+})();
+</script>
 </body>
 </html>
