@@ -12,7 +12,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Чек-лист — Комплексный / Кожуха</title>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <script id="__RISK_CORE__">(function(){
   'use strict';
   var FILE='zona_riska.xlsx';
@@ -1160,12 +1160,12 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
     <div class="modal">
         <h2>🔐 Авторизация</h2>
         <p>Введите логин и пароль для доступа к чек-листу</p>
-        <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+        <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин или email"></div>
         <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
         <div class="error" id="loginError">Неверный логин или пароль</div>
         <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
-            <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+            <div style="margin-top:4px;">Доступ выдаёт администратор. Войдите по логину и паролю.</div>
         </div>
     </div>
 </div>
@@ -1192,7 +1192,7 @@ const EMBED_TT_HTML=`<!DOCTYPE html>
     <meta name="theme-color" content="#0a5eb0">
     <meta name="format-detection" content="telephone=no">
     <title>Чек-лист — ТР-50 (Тяговый трансформатор)</title>
-    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"><\/script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js">
     <\/script>
     <script>
         (function() {
@@ -2610,12 +2610,12 @@ const EMBED_TT_HTML=`<!DOCTYPE html>
         <div class="modal">
             <h2>🔐 Авторизация</h2>
             <p>Введите логин и пароль для доступа к чек-листу</p>
-            <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+            <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин или email"></div>
             <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
             <div class="error" id="loginError">Неверный логин или пароль</div>
             <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
             <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
-                <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+                <div style="margin-top:4px;">Доступ выдаёт администратор. Войдите по логину и паролю.</div>
             </div>
         </div>
     </div>
@@ -2635,64 +2635,14 @@ const EMBED_TT_HTML=`<!DOCTYPE html>
         /* ========================================================================
            АВТОРИЗАЦИЯ
            ======================================================================== */
-        const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-        let currentUser = null;
-
-        function checkAuth() {
-            const saved = localStorage.getItem('checklist_user');
-            if (saved) {
-                try {
-                    const data = JSON.parse(saved);
-                    currentUser = (data.role === 'admin') ? 'admin' : 'user';
-                    updateUserUI();
-                    return true;
-                } catch (e) { return false; }
-            }
-            return false;
-        }
-
-        function doLogin(login, password) {
-            if (login === ADMIN_CREDENTIALS.login && __adminPassOk(password)) {
-                currentUser = 'admin';
-                localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'admin' }));
-                updateUserUI();
-                document.getElementById('loginModal').style.display = 'none';
-                showToast('✅ Вход выполнен как Администратор');
-                return true;
-            } else if (login && password && login !== ADMIN_CREDENTIALS.login) {
-                currentUser = 'user';
-                localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'user' }));
-                updateUserUI();
-                document.getElementById('loginModal').style.display = 'none';
-                showToast('✅ Вход выполнен как Пользователь');
-                return true;
-            }
-            return false;
-        }
-
-        function doLogout() {
-            currentUser = null;
-            localStorage.removeItem('checklist_user');
-            updateUserUI();
-            document.getElementById('loginModal').style.display = 'flex';
-            showToast('👋 Вы вышли из системы');
-        }
-
-        function updateUserUI() {
+        var __sb = window.__TMH_SUPABASE__ || (window.__TMH_SUPABASE__ = window.supabase.createClient('https://ykxowcpaukjyelndrweg.supabase.co','sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})); var currentUser=null,currentRole=null,currentProfile=null;
+async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim();if(raw.indexOf('@')>=0)return raw.toLowerCase();var n=raw.normalize('NFC').toLowerCase();if(n==='developer'||n==='разработчик')return 'volchonok16161@gmail.com';if(['admin','oogo-baza','ооого','ооого-база','ооого (база)','база'].indexOf(n)>=0)return 'oogo-baza@accounts.invalid';if(n==='цгиспл-карасук')return 'cgspl-karasuk@accounts.invalid';if(n==='цгиспл-тимашевск')return 'cgspl-timashevsk@accounts.invalid';var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));var h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');return 'u'+h.slice(0,63)+'@accounts.invalid';}
+async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
+function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}}
+async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
+function updateUserUI() {
             const info = document.getElementById('userInfo');
             const name = document.getElementById('userName');
             const role = document.getElementById('userRole');
@@ -3049,29 +2999,7 @@ function getMileageFromData(type,number){if(!type||!number)return null;if(typeof
 function isValidMileage(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return false;var t=getMileageFromData(type,number);if(t!==null)return val>=t;return val>0;}
 function getMileageError(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return 'Введите корректное число (≥ 0)';var t=getMileageFromData(type,number);if(t!==null){if(val<t)return 'Пробег должен быть ≥ '+t+' км (по данным завода)';return null;}if(val<=0)return 'Пробег должен быть больше 0 (данные отсутствуют)';return null;}
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
-var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+/* ===== Права разработчика определяются только профилем Supabase ===== */
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -4657,21 +4585,21 @@ function saveState(silent){
             else showToast('Переход к последнему незаполненному полю');
         }
 
-        function init() {
-            const hasAuth = checkAuth();
+        async function init() {
+            const hasAuth = await checkAuth();
             if (!hasAuth) {
                 document.getElementById('loginModal').style.display = 'flex';
             } else {
                 showContinueDialogOrStart();
             }
 
-            document.getElementById('loginBtn').onclick = function() {
+            document.getElementById('loginBtn').onclick = async function() {
                 const login = document.getElementById('loginInput').value.trim();
                 const password = document.getElementById('passwordInput').value.trim();
                 const error = document.getElementById('loginError');
                 if (!login || !password) { error.textContent = 'Заполните все поля';
                     error.classList.add('show'); return; }
-                if (doLogin(login, password)) {
+                if (await doLogin(login, password)) {
                     error.classList.remove('show');
                     showContinueDialogOrStart();
                 } else {
@@ -4740,7 +4668,7 @@ const EMBED_BI_HTML=`<!DOCTYPE html>
     <meta name="theme-color" content="#0a5eb0">
     <meta name="format-detection" content="telephone=no">
     <title>Чек-лист — ПО МСУД-015</title>
-    <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"><\/script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js">
     <\/script>
     <script>
         (function() {
@@ -6132,12 +6060,12 @@ const EMBED_BI_HTML=`<!DOCTYPE html>
         <div class="modal">
             <h2>🔐 Авторизация</h2>
             <p>Введите логин и пароль для доступа к чек-листу</p>
-            <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+            <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин или email"></div>
             <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
             <div class="error" id="loginError">Неверный логин или пароль</div>
             <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
             <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
-                <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+                <div style="margin-top:4px;">Доступ выдаёт администратор. Войдите по логину и паролю.</div>
             </div>
         </div>
     </div>
@@ -6158,64 +6086,14 @@ const EMBED_BI_HTML=`<!DOCTYPE html>
         /* ========================================================================
            АВТОРИЗАЦИЯ
            ======================================================================== */
-        const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-        let currentUser = null;
-
-        function checkAuth() {
-            const saved = localStorage.getItem('checklist_user');
-            if (saved) {
-                try {
-                    const data = JSON.parse(saved);
-                    currentUser = (data.role === 'admin') ? 'admin' : 'user';
-                    updateUserUI();
-                    return true;
-                } catch (e) { return false; }
-            }
-            return false;
-        }
-
-        function doLogin(login, password) {
-            if (login === ADMIN_CREDENTIALS.login && __adminPassOk(password)) {
-                currentUser = 'admin';
-                localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'admin' }));
-                updateUserUI();
-                document.getElementById('loginModal').style.display = 'none';
-                showToast('✅ Вход выполнен как Администратор');
-                return true;
-            } else if (login && password && login !== ADMIN_CREDENTIALS.login) {
-                currentUser = 'user';
-                localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'user' }));
-                updateUserUI();
-                document.getElementById('loginModal').style.display = 'none';
-                showToast('✅ Вход выполнен как Пользователь');
-                return true;
-            }
-            return false;
-        }
-
-        function doLogout() {
-            currentUser = null;
-            localStorage.removeItem('checklist_user');
-            updateUserUI();
-            document.getElementById('loginModal').style.display = 'flex';
-            showToast('👋 Вы вышли из системы');
-        }
-
-        function updateUserUI() {
+        var __sb = window.__TMH_SUPABASE__ || (window.__TMH_SUPABASE__ = window.supabase.createClient('https://ykxowcpaukjyelndrweg.supabase.co','sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})); var currentUser=null,currentRole=null,currentProfile=null;
+async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim();if(raw.indexOf('@')>=0)return raw.toLowerCase();var n=raw.normalize('NFC').toLowerCase();if(n==='developer'||n==='разработчик')return 'volchonok16161@gmail.com';if(['admin','oogo-baza','ооого','ооого-база','ооого (база)','база'].indexOf(n)>=0)return 'oogo-baza@accounts.invalid';if(n==='цгиспл-карасук')return 'cgspl-karasuk@accounts.invalid';if(n==='цгиспл-тимашевск')return 'cgspl-timashevsk@accounts.invalid';var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));var h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');return 'u'+h.slice(0,63)+'@accounts.invalid';}
+async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
+function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}}
+async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
+function updateUserUI() {
             const info = document.getElementById('userInfo');
             const name = document.getElementById('userName');
             const role = document.getElementById('userRole');
@@ -6886,29 +6764,7 @@ function getMileageFromData(type,number){if(!type||!number)return null;if(typeof
 function isValidMileage(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return false;var t=getMileageFromData(type,number);if(t!==null)return val>=t;return val>0;}
 function getMileageError(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return 'Введите корректное число (≥ 0)';var t=getMileageFromData(type,number);if(t!==null){if(val<t)return 'Пробег должен быть ≥ '+t+' км (по данным завода)';return null;}if(val<=0)return 'Пробег должен быть больше 0 (данные отсутствуют)';return null;}
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
-var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+/* ===== Права разработчика определяются только профилем Supabase ===== */
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -8424,21 +8280,21 @@ function saveState(silent){
             else showToast('Переход к последнему незаполненному полю');
         }
 
-        function init() {
-            const hasAuth = checkAuth();
+        async function init() {
+            const hasAuth = await checkAuth();
             if (!hasAuth) {
                 document.getElementById('loginModal').style.display = 'flex';
             } else {
                 showContinueDialogOrStart();
             }
 
-            document.getElementById('loginBtn').onclick = function() {
+            document.getElementById('loginBtn').onclick = async function() {
                 const login = document.getElementById('loginInput').value.trim();
                 const password = document.getElementById('passwordInput').value.trim();
                 const error = document.getElementById('loginError');
                 if (!login || !password) { error.textContent = 'Заполните все поля';
                     error.classList.add('show'); return; }
-                if (doLogin(login, password)) {
+                if (await doLogin(login, password)) {
                     error.classList.remove('show');
                     showContinueDialogOrStart();
                 } else {
@@ -8507,7 +8363,7 @@ const EMBED_HYDRO_HTML=`<!DOCTYPE html>
 <meta name="theme-color" content="#0a5eb0">
 <meta name="format-detection" content="telephone=no">
 <title>Чек-лист гидродемпферов — ТР-50</title>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"><\/script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>
 <script>
 (function(){
   try{
@@ -9255,12 +9111,12 @@ html[data-theme="dark"] .frow.unfilled-highlight,html[data-theme="dark"] .field.
   <div class="modal">
     <h2>🔐 Авторизация</h2>
     <p>Введите логин и пароль для доступа к чек-листу</p>
-    <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+    <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин или email"></div>
     <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
     <div class="error" id="loginError">Неверный логин или пароль</div>
     <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
     <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
-      <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+      <div style="margin-top:4px;">Доступ выдаёт администратор. Войдите по логину и паролю.</div>
     </div>
   </div>
 </div>
@@ -9280,63 +9136,13 @@ html[data-theme="dark"] .frow.unfilled-highlight,html[data-theme="dark"] .field.
 /* ========================================================================
    АВТОРИЗАЦИЯ
    ======================================================================== */
-const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-let currentUser = null;
-
-function checkAuth() {
-  const saved = localStorage.getItem('checklist_user');
-  if (saved) {
-    try {
-      const data = JSON.parse(saved);
-      currentUser = (data.role === 'admin') ? 'admin' : 'user';
-      updateUserUI();
-      return true;
-    } catch(e) { return false; }
-  }
-  return false;
-}
-
-function doLogin(login, password) {
-  if (login === ADMIN_CREDENTIALS.login && __adminPassOk(password)) {
-    currentUser = 'admin';
-    localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'admin' }));
-    updateUserUI();
-    document.getElementById('loginModal').style.display = 'none';
-    showToast('✅ Вход выполнен как Администратор');
-    return true;
-  } else if (login && password && login !== ADMIN_CREDENTIALS.login) {
-    currentUser = 'user';
-    localStorage.setItem('checklist_user', JSON.stringify({ login, role: 'user' }));
-    updateUserUI();
-    document.getElementById('loginModal').style.display = 'none';
-    showToast('✅ Вход выполнен как Пользователь');
-    return true;
-  }
-  return false;
-}
-
-function doLogout() {
-  currentUser = null;
-  localStorage.removeItem('checklist_user');
-  updateUserUI();
-  document.getElementById('loginModal').style.display = 'flex';
-  showToast('👋 Вы вышли из системы');
-}
-
+var __sb = window.__TMH_SUPABASE__ || (window.__TMH_SUPABASE__ = window.supabase.createClient('https://ykxowcpaukjyelndrweg.supabase.co','sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})); var currentUser=null,currentRole=null,currentProfile=null;
+async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim();if(raw.indexOf('@')>=0)return raw.toLowerCase();var n=raw.normalize('NFC').toLowerCase();if(n==='developer'||n==='разработчик')return 'volchonok16161@gmail.com';if(['admin','oogo-baza','ооого','ооого-база','ооого (база)','база'].indexOf(n)>=0)return 'oogo-baza@accounts.invalid';if(n==='цгиспл-карасук')return 'cgspl-karasuk@accounts.invalid';if(n==='цгиспл-тимашевск')return 'cgspl-timashevsk@accounts.invalid';var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));var h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');return 'u'+h.slice(0,63)+'@accounts.invalid';}
+async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
+function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}}
+async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
 function updateUserUI() {
   const info = document.getElementById('userInfo');
   const name = document.getElementById('userName');
@@ -11219,29 +11025,7 @@ function __regHint(){
   }catch(e){return base;}
 }
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
-var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+/* ===== Права разработчика определяются только профилем Supabase ===== */
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -13205,20 +12989,20 @@ function findAndScrollToUnfilled() {
   else showToast('Переход к последнему незаполненному полю');
 }
 
-function init() {
-  const hasAuth = checkAuth();
+async function init() {
+  const hasAuth = await checkAuth();
   if (!hasAuth) {
     document.getElementById('loginModal').style.display = 'flex';
   } else {
     showContinueDialogOrStart();
   }
 
-  document.getElementById('loginBtn').onclick = function() {
+  document.getElementById('loginBtn').onclick = async function() {
     const login = document.getElementById('loginInput').value.trim();
     const password = document.getElementById('passwordInput').value.trim();
     const error = document.getElementById('loginError');
     if (!login || !password) { error.textContent = 'Заполните все поля'; error.classList.add('show'); return; }
-    if (doLogin(login, password)) {
+    if (await doLogin(login, password)) {
       error.classList.remove('show');
       showContinueDialogOrStart();
     } else {
@@ -13291,7 +13075,7 @@ const EMBED_CHECKLIST_HTML=`<!DOCTYPE html>
 <meta name="theme-color" content="#0a5eb0">
 <meta name="format-detection" content="telephone=no">
 <title>Чек-лист — Комплексный / Кожуха</title>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"><\/script><script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"><\/script>
 <script>
 /* Режим передаётся родителем: window.parent.__EMBEDDED_MODE__ */
 (function(){
@@ -13729,12 +13513,12 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
     <div class="modal">
         <h2>🔐 Авторизация</h2>
         <p>Введите логин и пароль для доступа к чек-листу</p>
-        <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+        <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин или email"></div>
         <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
         <div class="error" id="loginError">Неверный логин или пароль</div>
         <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
-            <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+            <div style="margin-top:4px;">Доступ выдаёт администратор. Войдите по логину и паролю.</div>
         </div>
     </div>
 </div>
@@ -13755,25 +13539,13 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
 /* ========================================================================
    АВТОРИЗАЦИЯ
    ======================================================================== */
-const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-let currentUser=null;
-function checkAuth(){const saved=localStorage.getItem('checklist_user');if(saved){try{const data=JSON.parse(saved);currentUser=(data.role==='admin')?'admin':'user';updateUserUI();return true;}catch(e){return false;}}return false;}
-function doLogin(login,password){if(login===ADMIN_CREDENTIALS.login&&__adminPassOk(password)){currentUser='admin';localStorage.setItem('checklist_user',JSON.stringify({login,role:'admin'}));updateUserUI();document.getElementById('loginModal').style.display='none';showToast('✅ Вход выполнен как Администратор');return true;}else if(login&&password&&login!==ADMIN_CREDENTIALS.login){currentUser='user';localStorage.setItem('checklist_user',JSON.stringify({login,role:'user'}));updateUserUI();document.getElementById('loginModal').style.display='none';showToast('✅ Вход выполнен как Пользователь');return true;}return false;}
-function doLogout(){currentUser=null;localStorage.removeItem('checklist_user');updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
+var __sb = window.__TMH_SUPABASE__ || (window.__TMH_SUPABASE__ = window.supabase.createClient('https://ykxowcpaukjyelndrweg.supabase.co','sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})); var currentUser=null,currentRole=null,currentProfile=null;
+async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim();if(raw.indexOf('@')>=0)return raw.toLowerCase();var n=raw.normalize('NFC').toLowerCase();if(n==='developer'||n==='разработчик')return 'volchonok16161@gmail.com';if(['admin','oogo-baza','ооого','ооого-база','ооого (база)','база'].indexOf(n)>=0)return 'oogo-baza@accounts.invalid';if(n==='цгиспл-карасук')return 'cgspl-karasuk@accounts.invalid';if(n==='цгиспл-тимашевск')return 'cgspl-timashevsk@accounts.invalid';var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));var h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');return 'u'+h.slice(0,63)+'@accounts.invalid';}
+async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
+function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}}
+async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
 function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){name.textContent='Администратор';role.textContent='(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
@@ -13903,29 +13675,7 @@ function __regHint(){
   }catch(e){return base;}
 }
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
-var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+/* ===== Права разработчика определяются только профилем Supabase ===== */
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -14900,7 +14650,7 @@ if(typeof EMBED_TT_HTML==='undefined')return '';if(mode==='tt')return EMBED_TT_H
 function showEmbeddedApp(mode){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');const label=document.getElementById('iframeModeLabel');if(!host||!frame)return;if(nativeApp)nativeApp.style.display='none';document.title='Чек-лист — '+MODE_NAMES[mode];if(label)label.textContent=MODE_NAMES[mode];frame.srcdoc=getEmbeddedSource(mode);host.style.display='flex';}
 function hideEmbeddedApp(){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');if(host)host.style.display='none';if(frame)frame.srcdoc='about:blank';if(nativeApp)nativeApp.style.display='';}
 
-function selectModeAndStart(mode){
+async function selectModeAndStart(mode){
     // Если MODE уже был установлен и он совпадает — это не первый запуск
     if(MODE && mode===MODE){
         showToast('Этот чек-лист уже открыт');
@@ -14924,7 +14674,7 @@ function selectModeAndStart(mode){
     LS_KEY=(mode==='housings')?LS_KEY_HOUSINGS:LS_KEY_COMPLEX;
     updateModeTitle();
     updateModePicker();
-    const hasAuth=checkAuth();
+    const hasAuth = await checkAuth();
     if(!hasAuth)document.getElementById('loginModal').style.display='flex';
     else showContinueDialogOrStart();
 }
@@ -15023,12 +14773,12 @@ function initThemeSwitch(){document.querySelectorAll('#themeSwitch button').forE
 window.addEventListener('storage',function(e){if(e.key===THEME_KEY&&THEME_VALUES.includes(e.newValue)){document.documentElement.setAttribute('data-theme',e.newValue);document.querySelectorAll('#themeSwitch button').forEach(b=>{b.classList.toggle('active',b.dataset.themeValue===e.newValue);});}});
 
 function setupCommonHandlers(){
-    document.getElementById('loginBtn').onclick=function(){
+    document.getElementById('loginBtn').onclick = async function() {
         const l=document.getElementById('loginInput').value.trim();
         const p=document.getElementById('passwordInput').value.trim();
         const err=document.getElementById('loginError');
         if(!l||!p){err.textContent='Заполните все поля';err.classList.add('show');return;}
-        if(doLogin(l,p)){err.classList.remove('show');showContinueDialogOrStart();}
+        if (await doLogin(l, p)){err.classList.remove('show');showContinueDialogOrStart();}
         else{err.textContent='Неверный логин или пароль';err.classList.add('show');}
     };
     document.getElementById('loginInput').onkeypress=function(e){if(e.key==='Enter')document.getElementById('loginBtn').click();};
@@ -15165,10 +14915,10 @@ function saveState(silent){
   return true;
 }
 
-function init(){
+async function init() {
     initPhotoModal();
     updateModeTitle();
-    const hasAuth=checkAuth();
+    const hasAuth = await checkAuth();
     if(!hasAuth)document.getElementById('loginModal').style.display='flex';
     else showContinueDialogOrStart();
     setupCommonHandlers();
@@ -15676,26 +15426,13 @@ init();
 /* ========================================================================
    АВТОРИЗАЦИЯ
    ======================================================================== */
-const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-let currentUser=null;
-function checkAuth(){const saved=localStorage.getItem('checklist_user');if(saved){try{const data=JSON.parse(saved);currentUser=(data.role==='admin')?'admin':'user';updateUserUI();return true;}catch(e){return false;}}return false;}
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-function doLogin(login,password){if(login===DEV_CREDENTIALS.login){if(__devPassOk(password)){currentUser='admin';localStorage.setItem('checklist_user',JSON.stringify({login,role:'admin',dev:true}));updateUserUI();document.getElementById('loginModal').style.display='none';showToast('✅ Вход выполнен как Разработчик');if(window.__devRefresh)window.__devRefresh();return true;}return false;}if(login===ADMIN_CREDENTIALS.login&&__adminPassOk(password)){currentUser='admin';localStorage.setItem('checklist_user',JSON.stringify({login,role:'admin'}));updateUserUI();document.getElementById('loginModal').style.display='none';showToast('✅ Вход выполнен как Администратор');return true;}else if(login&&password&&login!==ADMIN_CREDENTIALS.login){currentUser='user';localStorage.setItem('checklist_user',JSON.stringify({login,role:'user'}));updateUserUI();document.getElementById('loginModal').style.display='none';showToast('✅ Вход выполнен как Пользователь');return true;}return false;}
-function doLogout(){currentUser=null;localStorage.removeItem('checklist_user');updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
+var __sb = window.__TMH_SUPABASE__ || (window.__TMH_SUPABASE__ = window.supabase.createClient('https://ykxowcpaukjyelndrweg.supabase.co','sb_publishable_qY09ExvWLh4DDR2Y0aO3sA_kJJEfk7N',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})); var currentUser=null,currentRole=null,currentProfile=null;
+async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim();if(raw.indexOf('@')>=0)return raw.toLowerCase();var n=raw.normalize('NFC').toLowerCase();if(n==='developer'||n==='разработчик')return 'volchonok16161@gmail.com';if(['admin','oogo-baza','ооого','ооого-база','ооого (база)','база'].indexOf(n)>=0)return 'oogo-baza@accounts.invalid';if(n==='цгиспл-карасук')return 'cgspl-karasuk@accounts.invalid';if(n==='цгиспл-тимашевск')return 'cgspl-timashevsk@accounts.invalid';var d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(n));var h=Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,'0')).join('');return 'u'+h.slice(0,63)+'@accounts.invalid';}
+async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
+function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}}
+async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
 function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const __d=(function(){try{return JSON.parse(localStorage.getItem('checklist_user')).dev===true;}catch(e){return false;}})();name.textContent=__d?'Разработчик':'Администратор';role.textContent=__d?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
@@ -16708,7 +16445,7 @@ function getEmbeddedSource(mode){
 function showEmbeddedApp(mode){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');const label=document.getElementById('iframeModeLabel');if(!host||!frame)return;if(nativeApp)nativeApp.style.display='none';document.title='Чек-лист — '+MODE_NAMES[mode];if(label)label.textContent=MODE_NAMES[mode];host.style.display='flex';var __go=function(){if(host.style.display==='none')return;frame.srcdoc=getEmbeddedSource(mode);};if(window.__RISK_CORE__)window.__RISK_CORE__.ready(2500).then(__go,__go);else __go();}
 function hideEmbeddedApp(){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');if(host)host.style.display='none';if(frame)frame.srcdoc='about:blank';if(nativeApp)nativeApp.style.display='';}
 
-function selectModeAndStart(mode){
+async function selectModeAndStart(mode){
     // Если MODE уже был установлен и он совпадает — это не первый запуск
     if(MODE && mode===MODE){
         showToast('Этот чек-лист уже открыт');
@@ -16732,7 +16469,7 @@ function selectModeAndStart(mode){
     LS_KEY=(mode==='housings')?LS_KEY_HOUSINGS:LS_KEY_COMPLEX;
     updateModeTitle();
     updateModePicker();
-    const hasAuth=checkAuth();
+    const hasAuth = await checkAuth();
     if(!hasAuth)document.getElementById('loginModal').style.display='flex';
     else showContinueDialogOrStart();
 }
@@ -16831,12 +16568,12 @@ function initThemeSwitch(){document.querySelectorAll('#themeSwitch button').forE
 window.addEventListener('storage',function(e){if(e.key===THEME_KEY&&THEME_VALUES.includes(e.newValue)){document.documentElement.setAttribute('data-theme',e.newValue);document.querySelectorAll('#themeSwitch button').forEach(b=>{b.classList.toggle('active',b.dataset.themeValue===e.newValue);});}});
 
 function setupCommonHandlers(){
-    document.getElementById('loginBtn').onclick=function(){
+    document.getElementById('loginBtn').onclick = async function() {
         const l=document.getElementById('loginInput').value.trim();
         const p=document.getElementById('passwordInput').value.trim();
         const err=document.getElementById('loginError');
         if(!l||!p){err.textContent='Заполните все поля';err.classList.add('show');return;}
-        if(doLogin(l,p)){err.classList.remove('show');showContinueDialogOrStart();}
+        if (await doLogin(l, p)){err.classList.remove('show');showContinueDialogOrStart();}
         else{err.textContent='Неверный логин или пароль';err.classList.add('show');}
     };
     document.getElementById('loginInput').onkeypress=function(e){if(e.key==='Enter')document.getElementById('loginBtn').click();};
@@ -16886,7 +16623,7 @@ function saveState(silent){
     }
     if(!silent)showToast('Сохранено в браузере');
 }
-function init(){
+async function init() {
     initPhotoModal();
     updateModePicker();
 
@@ -16921,7 +16658,7 @@ function init(){
 
     updateModeTitle();
     updateModePicker();
-    const hasAuth=checkAuth();
+    const hasAuth = await checkAuth();
     if(!hasAuth)document.getElementById('loginModal').style.display='flex';
     else showContinueDialogOrStart();
     setupCommonHandlers();
