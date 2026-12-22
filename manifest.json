@@ -1,9 +1,9 @@
 {
-  "id": "./prototype/checklist/",
+  "id": "./",
   "name": "Чек-лист ТМХ/НЭВЗ",
   "short_name": "Чек-лист",
   "description": "Чек-лист проверки локомотивов при ТР-50, ТР-250, ТР-500",
-  "start_url": "./prototype/checklist/?source=pwa",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
