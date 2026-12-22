@@ -13595,7 +13595,7 @@ function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProf
 async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
 async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
 async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
-function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){name.textContent='Администратор';role.textContent='(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
+function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(!info||!name||!role)return;if(currentUser){info.style.display='flex';var __saved=null;try{__saved=JSON.parse(localStorage.getItem('checklist_user')||'null');}catch(e){}var __developer=currentRole==='developer'||window.__TMH_AUTH_ROLE==='developer'||!!(__saved&&__saved.dev===true);if(__developer){name.textContent='Разработчик';role.textContent='(developer)';role.classList.remove('dim');}else if(currentRole==='admin'||currentUser==='admin'){name.textContent='Администратор';role.textContent='(admin)';role.classList.remove('dim');}else{name.textContent=(currentProfile&&currentProfile.display_name)||'Пользователь';role.textContent='('+(currentRole||'user')+')';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ
@@ -16491,7 +16491,29 @@ function getEmbeddedSource(mode){
     // справочник локомотивов/приписок/мест осмотра берём из zona_riska.xlsx (если файл прочитан)
     return (window.__RISK_CORE__ ? window.__RISK_CORE__.applyRegistry(html, mode) : html);
 }
-function showEmbeddedApp(mode){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');const label=document.getElementById('iframeModeLabel');if(!host||!frame)return;if(nativeApp)nativeApp.style.display='none';document.title='Чек-лист — '+MODE_NAMES[mode];if(label)label.textContent=MODE_NAMES[mode];host.style.display='flex';var __go=function(){if(host.style.display==='none')return;frame.srcdoc=getEmbeddedSource(mode);};if(window.__RISK_CORE__)window.__RISK_CORE__.ready(2500).then(__go,__go);else __go();}
+function showEmbeddedApp(mode){
+ const nativeApp=document.getElementById('nativeApp'),host=document.getElementById('iframeHost'),frame=document.getElementById('embeddedFrame'),label=document.getElementById('iframeModeLabel');
+ if(!host||!frame)return;
+ if(nativeApp)nativeApp.style.display='none';
+ document.title='Чек-лист — '+(MODE_NAMES[mode]||mode);
+ if(label)label.textContent=MODE_NAMES[mode]||mode;
+ host.style.display='flex';
+ var __go=function(){
+  if(host.style.display==='none')return;
+  try{
+   var html=getEmbeddedSource(mode);
+   if(typeof html!=='string'||!html.trim()||!/<html[\\s>]/i.test(html))throw new Error('Не удалось получить HTML-шаблон режима «'+mode+'».');
+   var diagnostic='<script>(function(){function report(message){function put(){var box=document.getElementById("__tmhRuntimeError");if(!box){box=document.createElement("div");box.id="__tmhRuntimeError";box.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:12px 14px;border-radius:10px;background:#8b1e1e;color:#fff;font:14px/1.45 system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 4px 18px #0005";(document.body||document.documentElement).appendChild(box);}box.textContent="Ошибка загрузки чек-листа\\n"+String(message||"Неизвестная ошибка");}if(document.body)put();else document.addEventListener("DOMContentLoaded",put,{once:true});}window.addEventListener("error",function(e){report((e.message||"Ошибка JavaScript")+(e.filename?"\\n"+e.filename+":"+e.lineno:""));});window.addEventListener("unhandledrejection",function(e){var r=e.reason;report(r&&r.message?r.message:String(r||"Ошибка асинхронной операции"));});})();<\\/script>';
+   if(html.indexOf('</head>')>=0)html=html.replace('</head>',diagnostic+'</head>');
+   frame.srcdoc=html;
+  }catch(e){
+   frame.srcdoc='<!doctype html><html lang="ru"><meta charset="utf-8"><body style="font:16px system-ui;padding:24px;color:#8b1e1e"><h2>Не удалось открыть чек-лист</h2><p>Шаблон не удалось подготовить. Вернитесь назад и попробуйте ещё раз.</p></body></html>';
+   if(typeof showToast==='function')showToast('Ошибка открытия чек-листа: '+(e&&e.message?e.message:String(e)));
+   console.error('[checklist bootstrap]',e);
+  }
+ };
+ if(window.__RISK_CORE__)window.__RISK_CORE__.ready(2500).then(__go,__go);else __go();
+}
 function hideEmbeddedApp(){const nativeApp=document.getElementById('nativeApp');const host=document.getElementById('iframeHost');const frame=document.getElementById('embeddedFrame');if(host)host.style.display='none';if(frame)frame.srcdoc='about:blank';if(nativeApp)nativeApp.style.display='';}
 
 async function selectModeAndStart(mode){
@@ -20763,6 +20785,7 @@ html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a}html[data-theme="d
 #tmhCabinet .cab-status{padding:10px 12px;border-radius:9px;background:var(--panel2,#f2f7fc);margin:10px 0;white-space:pre-wrap}
 @media(max-width:600px){#tmhCabinet .cab-wrap{padding:10px}#tmhCabinet .cab-head{padding:12px}}
 </style>
+<button id="tmhDeveloperCabinetBtn" type="button" aria-label="Личный кабинет разработчика" style="display:none;position:fixed;right:14px;bottom:76px;z-index:4999;border:0;border-radius:12px;padding:11px 14px;background:#0a5eb0;color:#fff;font:600 14px system-ui,sans-serif;box-shadow:0 4px 14px #0003;cursor:pointer">👤 Кабинет разработчика</button>
 <div id="tmhCabinet" role="dialog" aria-modal="true" aria-label="Личный кабинет разработчика">
  <div class="cab-head"><strong>👤 Личный кабинет разработчика</strong><span id="tmhCabinetIdentity">Разработчик</span><button type="button" id="tmhCabinetClose">Закрыть ✕</button></div>
  <div class="cab-wrap">
@@ -20837,7 +20860,7 @@ html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a}html[data-theme="d
  root.querySelectorAll('[data-tab]').forEach(function(b){b.addEventListener('click',function(){showTab(b.getAttribute('data-tab'));});});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
  function syncButton(){var b=$('tmhDeveloperCabinetBtn');if(b)b.style.display=isDeveloper()?'inline-block':'none';}
- var b=$('tmhDeveloperCabinetBtn');if(b)b.addEventListener('click',open);
+ var b=$('tmhDeveloperCabinetBtn');if(b&&!b.__tmhCabinetBound){b.__tmhCabinetBound=true;b.addEventListener('click',open);}
  syncButton();setInterval(syncButton,700);
  window.__TMH_DEVELOPER_CABINET__={open:open,refresh:loadData};
 })();
