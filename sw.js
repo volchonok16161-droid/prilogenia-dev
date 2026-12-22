@@ -1,6 +1,8 @@
 // Версия кэша — увеличивайте при каждом обновлении файлов приложения,
 // чтобы пользователи получили свежую версию.
-const CACHE_VERSION = 'checklist-cache-v298-navigation-save-guard';
+const CACHE_VERSION = 'checklist-cache-v299-legacy-root-entry';
+const CHECKLIST_ROUTE_PATH = new URL('./prototype/checklist/', self.registration.scope).pathname;
+const CHECKLIST_ROUTE_PATH_NO_SLASH = CHECKLIST_ROUTE_PATH.replace(/\/$/, '');
 
 // Основные файлы приложения ("оболочка"), которые должны быть доступны
 // сразу после установки — без них приложение не откроется офлайн.
@@ -550,7 +552,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   const isChecklistRoute = isSameOrigin &&
-    (url.pathname === '/prototype/checklist/' || url.pathname === '/prototype/checklist');
+    (url.pathname === CHECKLIST_ROUTE_PATH || url.pathname === CHECKLIST_ROUTE_PATH_NO_SLASH);
   const cacheRequest = isChecklistRoute
     ? new Request(new URL('./prototype/checklist/index.html', self.location.href))
     : isSameOrigin
@@ -663,7 +665,7 @@ self.addEventListener('fetch', (event) => {
           if (req.mode === 'navigate') {
             // Keep the unified checklist route on its own cached entry point.
             // Falling back to the legacy root page would silently reopen the old iframe app.
-            if (url.pathname === '/prototype/checklist/' || url.pathname === '/prototype/checklist') {
+            if (url.pathname === CHECKLIST_ROUTE_PATH || url.pathname === CHECKLIST_ROUTE_PATH_NO_SLASH) {
               return (await caches.match('./prototype/checklist/index.html')) ||
                 caches.match('./index.html');
             }
