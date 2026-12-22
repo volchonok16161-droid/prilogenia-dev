@@ -127,65 +127,6 @@
     addStat(stats, enabled, "ГЦ с включённым планом");
     body.appendChild(stats);
 
-    function addProvisionForm(title, action, fields, successText) {
-      var form = node("form", "oogo-admin-center");
-      form.style.display = "grid";
-      form.style.gap = "9px";
-      form.style.marginBottom = "14px";
-      var heading = node("h3", "", title);
-      form.appendChild(heading);
-      var inputs = {};
-      fields.forEach(function (field) {
-        var label = node("label", "oogo-admin-muted", field.label);
-        label.style.display = "grid";
-        label.style.gap = "4px";
-        var input = node("input");
-        input.type = field.type || "text";
-        input.autocomplete = field.type === "password" ? "new-password" : "off";
-        input.required = true;
-        input.minLength = field.type === "password" ? 10 : 2;
-        input.maxLength = field.type === "password" ? 128 : 120;
-        input.placeholder = field.placeholder;
-        input.style.cssText = "width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line,#cfe0f0);border-radius:8px;background:var(--panel,#fff);color:inherit;font:14px system-ui";
-        label.appendChild(input);
-        form.appendChild(label);
-        inputs[field.key] = input;
-      });
-      var submit = node("button", "", action === "create-center" ? "Создать ГЦ" : "Создать аккаунт ООГО");
-      submit.type = "submit";
-      submit.style.cssText = "border:0;border-radius:8px;padding:10px 14px;background:#124f83;color:white;font:600 14px system-ui;cursor:pointer";
-      form.appendChild(submit);
-      form.addEventListener("submit", async function (event) {
-        event.preventDefault();
-        if (submit.disabled) return;
-        submit.disabled = true;
-        submit.textContent = "Создание…";
-        try {
-          var auth = authApi();
-          var result = await auth.client.functions.invoke("create-center", {
-            body: {
-              action: action,
-              name: inputs.name ? inputs.name.value.trim() : undefined,
-              password: inputs.password.value
-            }
-          });
-          if (result.error) {
-            var detail = result.data && result.data.error ? result.data.error : result.error.message;
-            throw new Error(detail || "Ошибка создания аккаунта");
-          }
-          if (result.data && result.data.error) throw new Error(result.data.error);
-          form.replaceChildren(node("h3", "", successText));
-          await refresh();
-        } catch (error) {
-          statusNode.textContent = "Не удалось выполнить операцию: " + (error.message || "ошибка");
-        } finally {
-          submit.disabled = false;
-          submit.textContent = action === "create-center" ? "Создать ГЦ" : "Создать аккаунт ООГО";
-        }
-      });
-      body.appendChild(form);
-    }
-
     // Provision an account for one of the centers already imported into this project.
     var accountForm = node("form", "oogo-admin-center");
     accountForm.style.display = "grid";
@@ -244,17 +185,6 @@
       }
     });
     body.appendChild(accountForm);
-
-    addProvisionForm("Добавить новый ГЦ", "create-center", [
-      { key: "name", label: "Название ГЦ (это будет логин)", placeholder: "Например, ГЦ Новосибирск" },
-      { key: "password", label: "Первоначальный пароль (не менее 10 символов)", type: "password", placeholder: "Задайте пароль для ГЦ" }
-    ], "ГЦ успешно создан");
-
-    if (authApi() && authApi().profile && authApi().profile.role === "developer") {
-      addProvisionForm("Создать отдельный аккаунт ООГО (База)", "create-admin", [
-        { key: "password", label: "Первоначальный пароль ООГО (не менее 10 символов)", type: "password", placeholder: "Задайте пароль администратора" }
-      ], "Аккаунт ООГО успешно создан");
-    }
 
     body.appendChild(node("h3", "", "Список ГЦ и закреплённые аккаунты"));
     var cards = node("div", "oogo-admin-centers");
