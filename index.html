@@ -1169,6 +1169,24 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
         </div>
     </div>
 </div>
+<!-- Личный кабинет после авторизации -->
+<div class="modal-overlay" id="tmhPersonalCabinet" style="display:none;z-index:4900;">
+ <div class="modal" style="max-width:620px;width:calc(100% - 28px);">
+  <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+   <div><div style="font-size:12px;color:var(--ink-dim);font-weight:700;letter-spacing:.08em;text-transform:uppercase;">Личный кабинет</div><h2 id="tmhPersonalTitle" style="margin:5px 0 4px;">Добро пожаловать</h2><p id="tmhPersonalSubtitle" style="margin:0;">Вы вошли в систему.</p></div>
+   <div style="font-size:30px;">👤</div>
+  </div>
+  <div id="tmhPersonalRoleCard" style="margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);">
+   <div style="font-size:12px;color:var(--ink-dim);">Ваша роль</div><strong id="tmhPersonalRole" style="font-size:18px;">Пользователь</strong>
+   <div id="tmhPersonalCenter" style="margin-top:8px;font-size:13px;color:var(--ink-dim);"></div>
+  </div>
+  <div id="tmhPersonalActions" style="display:grid;gap:10px;margin-top:18px;">
+   <button class="btn primary" id="tmhPersonalOpenChecklists" type="button">📋 Перейти к чек-листам</button>
+   <button class="btn" id="tmhPersonalOpenDeveloper" type="button" style="display:none;">⚙️ Управление приложением</button>
+   <button class="btn" id="tmhPersonalLogout" type="button">Выйти из аккаунта</button>
+  </div>
+ </div>
+</div>
 <!-- Модалка Продолжить / Новый -->
 <div class="modal-overlay" id="continueDialog" style="display:none;">
     <div class="modal">
@@ -2640,8 +2658,12 @@ async function __tmhLoginEmail(identifier){var raw=String(identifier||'').trim()
 async function __tmhProfileFor(user){var r=await __sb.from('profiles').select('role, display_name, center_id, is_active').eq('id',user.id).maybeSingle();if(r.error)throw r.error;var p=r.data;if(!p||p.is_active!==true||['developer','admin','employee','assistant'].indexOf(p.role)<0)throw new Error('Учетная запись не активна или не имеет профиля доступа.');return p;}
 function __tmhApplyAuth(user,profile,login){currentRole=profile.role;currentProfile=profile;window.__TMH_AUTH_ROLE=profile.role;currentUser=(profile.role==='developer'||profile.role==='admin')?'admin':'user';try{localStorage.setItem('checklist_user',JSON.stringify({login:login||user.email||'',role:currentUser,supabase:true,dev:profile.role==='developer'}));}catch(e){}updateUserUI();if(profile.role==='developer'){try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}try{if(window.__devRefresh)window.__devRefresh();}catch(e){}}__tmhToggleProvisionButton(profile.role==='developer');}
 async function checkAuth(){try{var a=await __sb.auth.getUser();if(a.error||!a.data||!a.data.user){currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();return false;}var p=await __tmhProfileFor(a.data.user);__tmhApplyAuth(a.data.user,p,a.data.user.email);return true;}catch(e){console.warn('Supabase session check failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(_){}updateUserUI();return false;}}
-async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
+async function doLogin(login,password){try{var email=await __tmhLoginEmail(login);var r=await __sb.auth.signInWithPassword({email:email,password:password});if(r.error||!r.data||!r.data.user)return false;var p=await __tmhProfileFor(r.data.user);__tmhApplyAuth(r.data.user,p,login);document.getElementById('loginModal').style.display='none';__tmhOpenPersonalCabinet();var label=p.role==='developer'?'Разработчик':p.role==='admin'?'Администратор ООГО':(p.display_name||'Пользователь');showToast('✅ Вход выполнен: '+label);return true;}catch(e){console.warn('Supabase login failed:',e&&e.message?e.message:e);try{await __sb.auth.signOut();}catch(_){}return false;}}
 
+function __tmhOpenPersonalCabinet(){var p=currentProfile;if(!p)return;var modal=document.getElementById('tmhPersonalCabinet');if(!modal)return;var title=document.getElementById('tmhPersonalTitle'),sub=document.getElementById('tmhPersonalSubtitle'),role=document.getElementById('tmhPersonalRole'),center=document.getElementById('tmhPersonalCenter'),dev=document.getElementById('tmhPersonalOpenDeveloper');var name=p.display_name||'Пользователь';if(p.role==='developer'){title.textContent='Добро пожаловать, разработчик';sub.textContent='Полный доступ к настройкам и управлению приложением.';role.textContent='Разработчик';center.textContent='Аккаунт: volchonok16161@gmail.com';dev.style.display='';}else if(p.role==='admin'){title.textContent='Личный кабинет ООГО';sub.textContent='Административный доступ к системе гарантийных центров.';role.textContent='Администратор';center.textContent='Организация: ООГО';dev.style.display='none';}else{title.textContent='Личный кабинет ГЦ';sub.textContent='Добро пожаловать в рабочее пространство гарантийного центра.';role.textContent='Пользователь ГЦ';center.textContent='Гарантийный центр: '+name;dev.style.display='none';}modal.style.display='flex';window.__TMH_PERSONAL_CABINET_SHOWN=true;}
+function __tmhClosePersonalCabinet(){var m=document.getElementById('tmhPersonalCabinet');if(m)m.style.display='none';}
+function __tmhInitPersonalCabinet(){var go=document.getElementById('tmhPersonalOpenChecklists'),dev=document.getElementById('tmhPersonalOpenDeveloper'),out=document.getElementById('tmhPersonalLogout');if(go&&!go.__bound){go.__bound=true;go.addEventListener('click',function(){__tmhClosePersonalCabinet();openModeModal(false);});}if(dev&&!dev.__bound){dev.__bound=true;dev.addEventListener('click',function(){__tmhClosePersonalCabinet();var api=window.__TMH_DEVELOPER_CABINET__;if(api&&api.open)api.open();});}if(out&&!out.__bound){out.__bound=true;out.addEventListener('click',function(){__tmhClosePersonalCabinet();doLogout();});}}
+document.addEventListener('DOMContentLoaded',__tmhInitPersonalCabinet);setTimeout(__tmhInitPersonalCabinet,0);
 function __tmhToggleProvisionButton(show){var old=document.getElementById('tmhProvisionCentersBtn');if(old)old.remove();var b=document.getElementById('tmhDeveloperCabinetBtn');if(b)b.style.display=show?'inline-block':'none';}
 async function __tmhProvisionAllCenters(){if(currentRole!=='developer'){alert('Операция доступна только разработчику.');return;}if(!confirm('Настроить вход для всех 15 гарантийных центров и обновить пароль ООГО?'))return;var cp=prompt('Введите общий пароль для всех 15 гарантийных центров (не менее 8 символов):');if(cp===null)return;var op=prompt('Введите пароль для ООГО (не менее 8 символов):');if(op===null)return;if(cp.length<8||op.length<8){alert('Оба пароля должны содержать не менее 8 символов.');return;}var b=document.getElementById('tmhProvisionCentersBtn');if(b){b.disabled=true;b.textContent='Настройка…';}try{var r=await __sb.functions.invoke('provision-center-logins',{body:{centerPassword:cp,oogoPassword:op}});if(r.error)throw r.error;var d=r.data||{};var lines=(d.results||[]).map(function(x){return x.name+': '+x.status;});alert('Готово: '+(d.centers_ready||0)+' из '+(d.centers_total||0)+' центров.\nПароль ООГО: '+(d.oogo_password_updated?'обновлён':'не подтверждён')+(lines.length?'\n\n'+lines.join('\n'):'') );}catch(e){console.error('Provision centers failed',e);alert('Не удалось завершить настройку: '+(e&&e.message?e.message:String(e)));}finally{if(b){b.disabled=false;b.textContent='Настроить входы ГЦ';}}}
 async function doLogout(){try{await __sb.auth.signOut();}catch(e){console.warn('Supabase sign out failed:',e);}currentUser=null;currentRole=null;currentProfile=null;try{localStorage.removeItem('checklist_user');}catch(e){}updateUserUI();__tmhToggleProvisionButton(false);document.getElementById('loginModal').style.display='flex';showToast('👋 Вы вышли из системы');}
@@ -2651,17 +2673,17 @@ function updateUserUI() {
             const role = document.getElementById('userRole');
             if (currentUser) {
                 info.style.display = 'flex';
-                if (currentRole === 'developer' || window.__TMH_AUTH_ROLE === 'developer') {
+                if (currentRole === 'developer') {
                     name.textContent = 'Разработчик';
                     role.textContent = '(developer)';
                     role.classList.remove('dim');
-                } else if (currentRole === 'admin' || currentUser === 'admin') {
-                    name.textContent = 'Администратор';
+                } else if (currentRole === 'admin') {
+                    name.textContent = 'ООГО';
                     role.textContent = '(admin)';
                     role.classList.remove('dim');
                 } else {
-                    name.textContent = 'Пользователь';
-                    role.textContent = currentRole ? '(' + currentRole + ')' : '(user)';
+                    name.textContent = (currentProfile && currentProfile.display_name) || 'ГЦ';
+                    role.textContent = currentRole === 'employee' ? '(ГЦ)' : '(' + (currentRole || 'user') + ')';
                     role.classList.add('dim');
                 }
             } else {
