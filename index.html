@@ -16527,7 +16527,7 @@ function showEmbeddedApp(mode){
   if(host.style.display==='none')return;
   try{
    var html=getEmbeddedSource(mode);
-   if(typeof html!=='string'||!html.trim()||!/<html[\\s>]/i.test(html))throw new Error('Не удалось получить HTML-шаблон режима «'+mode+'».');
+   if(typeof html!=='string'||!html.trim()||!/<html[\s>]/i.test(html))throw new Error('Не удалось получить HTML-шаблон режима «'+mode+'».');
    var diagnostic='<script>(function(){function report(message){function put(){var box=document.getElementById("__tmhRuntimeError");if(!box){box=document.createElement("div");box.id="__tmhRuntimeError";box.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;padding:12px 14px;border-radius:10px;background:#8b1e1e;color:#fff;font:14px/1.45 system-ui,sans-serif;white-space:pre-wrap;box-shadow:0 4px 18px #0005";(document.body||document.documentElement).appendChild(box);}box.textContent="Ошибка загрузки чек-листа\\n"+String(message||"Неизвестная ошибка");}if(document.body)put();else document.addEventListener("DOMContentLoaded",put,{once:true});}window.addEventListener("error",function(e){report((e.message||"Ошибка JavaScript")+(e.filename?"\\n"+e.filename+":"+e.lineno:""));});window.addEventListener("unhandledrejection",function(e){var r=e.reason;report(r&&r.message?r.message:String(r||"Ошибка асинхронной операции"));});})();<\\/script>';
    if(html.indexOf('</head>')>=0)html=html.replace('</head>',diagnostic+'</head>');
    frame.srcdoc=html;
