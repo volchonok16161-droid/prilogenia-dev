@@ -1064,6 +1064,7 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
     <div class="user-info" id="userInfo" style="display:none;">
         <span>👤 <span id="userName">Пользователь</span></span>
         <span class="role" id="userRole">(user)</span>
+        <button class="logout-btn" id="tmhPersonalCabinetBtn" type="button" style="display:none;">Личный кабинет</button>
         <button class="logout-btn" id="tmhDeveloperCabinetBtn" type="button" style="display:none;">Личный кабинет</button><button class="logout-btn" id="logoutBtn">Выход</button>
     </div>
 </div>
@@ -2662,7 +2663,7 @@ async function doLogin(login,password){try{var email=await __tmhLoginEmail(login
 
 function __tmhOpenPersonalCabinet(){var p=currentProfile;if(!p)return;var modal=document.getElementById('tmhPersonalCabinet');if(!modal)return;var title=document.getElementById('tmhPersonalTitle'),sub=document.getElementById('tmhPersonalSubtitle'),role=document.getElementById('tmhPersonalRole'),center=document.getElementById('tmhPersonalCenter'),dev=document.getElementById('tmhPersonalOpenDeveloper');var name=p.display_name||'Пользователь';if(p.role==='developer'){title.textContent='Добро пожаловать, разработчик';sub.textContent='Полный доступ к настройкам и управлению приложением.';role.textContent='Разработчик';center.textContent='Аккаунт: volchonok16161@gmail.com';dev.style.display='';}else if(p.role==='admin'){title.textContent='Личный кабинет ООГО';sub.textContent='Административный доступ к системе гарантийных центров.';role.textContent='Администратор';center.textContent='Организация: ООГО';dev.style.display='none';}else{title.textContent='Личный кабинет ГЦ';sub.textContent='Добро пожаловать в рабочее пространство гарантийного центра.';role.textContent='Пользователь ГЦ';center.textContent='Гарантийный центр: '+name;dev.style.display='none';}modal.style.display='flex';window.__TMH_PERSONAL_CABINET_SHOWN=true;}
 function __tmhClosePersonalCabinet(){var m=document.getElementById('tmhPersonalCabinet');if(m)m.style.display='none';}
-function __tmhInitPersonalCabinet(){var go=document.getElementById('tmhPersonalOpenChecklists'),dev=document.getElementById('tmhPersonalOpenDeveloper'),out=document.getElementById('tmhPersonalLogout');if(go&&!go.__bound){go.__bound=true;go.addEventListener('click',function(){__tmhClosePersonalCabinet();openModeModal(false);});}if(dev&&!dev.__bound){dev.__bound=true;dev.addEventListener('click',function(){__tmhClosePersonalCabinet();var api=window.__TMH_DEVELOPER_CABINET__;if(api&&api.open)api.open();});}if(out&&!out.__bound){out.__bound=true;out.addEventListener('click',function(){__tmhClosePersonalCabinet();doLogout();});}}
+function __tmhInitPersonalCabinet(){var go=document.getElementById('tmhPersonalOpenChecklists'),dev=document.getElementById('tmhPersonalOpenDeveloper'),out=document.getElementById('tmhPersonalLogout'),head=document.getElementById('tmhPersonalCabinetBtn');if(go&&!go.__bound){go.__bound=true;go.addEventListener('click',function(){__tmhClosePersonalCabinet();openModeModal(false);});}if(dev&&!dev.__bound){dev.__bound=true;dev.addEventListener('click',function(){__tmhClosePersonalCabinet();var api=window.__TMH_DEVELOPER_CABINET__;if(api&&api.open)api.open();});}if(out&&!out.__bound){out.__bound=true;out.addEventListener('click',function(){__tmhClosePersonalCabinet();doLogout();});}if(head&&!head.__bound){head.__bound=true;head.addEventListener('click',__tmhOpenPersonalCabinet);}}
 document.addEventListener('DOMContentLoaded',__tmhInitPersonalCabinet);setTimeout(__tmhInitPersonalCabinet,0);
 function __tmhToggleProvisionButton(show){var old=document.getElementById('tmhProvisionCentersBtn');if(old)old.remove();var b=document.getElementById('tmhDeveloperCabinetBtn');if(b)b.style.display=show?'inline-block':'none';}
 async function __tmhProvisionAllCenters(){if(currentRole!=='developer'){alert('Операция доступна только разработчику.');return;}if(!confirm('Настроить вход для всех 15 гарантийных центров и обновить пароль ООГО?'))return;var cp=prompt('Введите общий пароль для всех 15 гарантийных центров (не менее 8 символов):');if(cp===null)return;var op=prompt('Введите пароль для ООГО (не менее 8 символов):');if(op===null)return;if(cp.length<8||op.length<8){alert('Оба пароля должны содержать не менее 8 символов.');return;}var b=document.getElementById('tmhProvisionCentersBtn');if(b){b.disabled=true;b.textContent='Настройка…';}try{var r=await __sb.functions.invoke('provision-center-logins',{body:{centerPassword:cp,oogoPassword:op}});if(r.error)throw r.error;var d=r.data||{};var lines=(d.results||[]).map(function(x){return x.name+': '+x.status;});alert('Готово: '+(d.centers_ready||0)+' из '+(d.centers_total||0)+' центров.\nПароль ООГО: '+(d.oogo_password_updated?'обновлён':'не подтверждён')+(lines.length?'\n\n'+lines.join('\n'):'') );}catch(e){console.error('Provision centers failed',e);alert('Не удалось завершить настройку: '+(e&&e.message?e.message:String(e)));}finally{if(b){b.disabled=false;b.textContent='Настроить входы ГЦ';}}}
@@ -2673,6 +2674,8 @@ function updateUserUI() {
             const role = document.getElementById('userRole');
             if (currentUser) {
                 info.style.display = 'flex';
+                const personalButton = document.getElementById('tmhPersonalCabinetBtn');
+                if (personalButton) personalButton.style.display = 'inline-block';
                 if (currentRole === 'developer') {
                     name.textContent = 'Разработчик';
                     role.textContent = '(developer)';
@@ -2688,6 +2691,8 @@ function updateUserUI() {
                 }
             } else {
                 info.style.display = 'none';
+                const personalButton = document.getElementById('tmhPersonalCabinetBtn');
+                if (personalButton) personalButton.style.display = 'none';
             }
             updateStats();
         }
