@@ -1181,7 +1181,7 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
     </div>
 </div>
 <script>
-const EMBED_TT_HTML=`<!DOCTYPE html>
+window.__TMH_EMBEDDED_TEMPLATES__ = window.__TMH_EMBEDDED_TEMPLATES__ || {}; window.__TMH_EMBEDDED_TEMPLATES__.tt = `<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -4706,7 +4706,7 @@ function saveState(silent){
     <\/script>
 </body>
 </html>`;
-const EMBED_BI_HTML=`<!DOCTYPE html>
+window.__TMH_EMBEDDED_TEMPLATES__.bi = `<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -8401,7 +8401,7 @@ function saveState(silent){
     <\/script>
 </body>
 </html>`;
-const EMBED_HYDRO_HTML=`<!DOCTYPE html>
+window.__TMH_EMBEDDED_TEMPLATES__.hydro = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -13113,7 +13113,7 @@ init();
 </body>
 </html>`;
 
-const EMBED_CHECKLIST_HTML=`<!DOCTYPE html>
+window.__TMH_EMBEDDED_TEMPLATES__.checklist = `<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -15470,7 +15470,7 @@ init();
 <\/script>
 </body>
 </html>`;
-window.__TMH_EMBEDDED_TEMPLATES__ = {tt:EMBED_TT_HTML,bi:EMBED_BI_HTML,hydro:EMBED_HYDRO_HTML,checklist:EMBED_CHECKLIST_HTML};
+/* templates are exported as each embedded HTML string is initialized above */
 </script>
 <script>
 /* ========================================================================
