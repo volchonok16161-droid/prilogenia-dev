@@ -1365,7 +1365,7 @@ function __psOverflow(silent){
   return __PS.chain;
 }
 function saveState(silent){
-  if(!STATE||!STATE.general)return false;try{var __qfn=window.__queueCloudState;if(__qfn)__qfn(LS_KEY,STATE,__psLight(),__psCollect());}catch(__qe){console.warn('Очередь синхронизации недоступна',__qe);}
+  if(!STATE||!STATE.general)return false;try{var __qfn=window.__queueCloudState;if(__qfn)__qfn(LS_KEY,STATE,__psLight(),__psCollect(),__psSync);}catch(__qe){console.warn('Очередь синхронизации недоступна',__qe);}
   if(__psFlagOn()){
     try{localStorage.setItem(LS_KEY,JSON.stringify(__psLight()));}
     catch(e){__psWarn('Данные НЕ сохранены: память браузера переполнена. Сделайте «Экспорт JSON» (с фото).');return false;}
