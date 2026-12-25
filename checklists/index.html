@@ -16731,6 +16731,7 @@ function setupCommonHandlers(){
 
 function saveState(silent){
     if(!STATE || !STATE.general) return; // safety
+    try{var __qfn=window.__queueCloudState||(window.parent&&window.parent.__queueCloudState);if(__qfn)__qfn(LS_KEY,STATE);}catch(__qe){}
     const writeLight=function(){
         try{
             const light={general:STATE.general,values:{},selectedSections:STATE.selectedSections,selected:STATE.selected,changeLog:Array.isArray(STATE.changeLog)?STATE.changeLog.slice(-500):[]};
