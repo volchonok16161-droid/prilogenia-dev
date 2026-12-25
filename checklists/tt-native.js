@@ -1815,7 +1815,7 @@ function saveState(silent){
 
         function applyTheme(theme) {
             const t = THEME_VALUES.includes(theme) ? theme : 'tmh';
-            document.documentElement.setAttribute('data-theme', t);
+            const root=document.getElementById('ttChecklistRoot');if(root)root.setAttribute('data-theme',t);
             document.querySelectorAll('#themeSwitch button').forEach(b => {
                 b.classList.toggle('active', b.dataset.themeValue === t);
             });
