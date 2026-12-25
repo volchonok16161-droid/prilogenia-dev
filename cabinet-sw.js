@@ -1,5 +1,9 @@
 const CACHE_VERSION="cabinet-offline-v1";
-const CDN_LIBS=[\n "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",\n "https://esm.sh/@supabase/supabase-js@2"\n];\nconst SHELL=[
+const CDN_LIBS=[
+ "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
+ "https://esm.sh/@supabase/supabase-js@2"
+];
+const SHELL=[
  "./","./index.html","./checklists/index.html","./checklists/instruction.html",
  "./checklists/manifest.json","./checklists/examples.json","./checklists/oborudovanie.json",
  "./checklists/zona_riska.xlsx","./checklists/icon-192.png","./checklists/icon-512.png",
@@ -7,7 +11,14 @@ const CDN_LIBS=[\n "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",\
  "./checklists/img/manufacturer_pcp.jpg","./checklists/img/manufacturer_nika.jpg"
 ];
 self.addEventListener("install",event=>{
- event.waitUntil((async()=>{const cache=await caches.open(CACHE_VERSION);await cache.addAll(SHELL);await Promise.all(CDN_LIBS.map(async url=>{try{const response=await fetch(url,{mode:"cors"});if(response&&response.ok)await cache.put(url,response);}catch(error){}});})());
+ event.waitUntil((async()=>{
+  const cache=await caches.open(CACHE_VERSION);
+  await cache.addAll(SHELL);
+  await Promise.all(CDN_LIBS.map(async url=>{
+   try{const response=await fetch(url,{mode:"cors"});if(response&&response.ok)await cache.put(url,response);}
+   catch(error){}
+  }));
+ })());
  self.skipWaiting();
 });
 self.addEventListener("activate",event=>{
