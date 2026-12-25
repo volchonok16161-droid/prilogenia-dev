@@ -52,6 +52,7 @@
   <div class="side-label">Рабочее пространство</div>
   <button class="nav-btn active" data-view="home"><span class="nav-icon">▦</span>Обзор</button>
   <button class="nav-btn" data-view="plan" id="planNav"><span class="nav-icon">☷</span>Мой план</button>
+  <button class="nav-btn" data-view="checklists" id="checklistsNav"><span class="nav-icon">✓</span>Чек-листы</button>
   <button class="nav-btn hidden" data-view="centers" id="centersNav"><span class="nav-icon">⌂</span>Гарантийные центры</button>
   <button class="nav-btn hidden" data-view="progress" id="progressNav"><span class="nav-icon">◷</span>Прогресс чек-листов</button>
  </aside>
@@ -106,7 +107,7 @@ async function loadContext(){
   const [planResult,progressResult,checkResult]=await Promise.all([
    db.rpc("tmh_test_center_plan_my_plan"),
    db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100),
-   db.from("checklists").select("id,title,equipment_type,revision,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10)
+   db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10)
   ]);
   if(planResult.error)throw planResult.error;
   if(progressResult.error)throw progressResult.error;
@@ -182,11 +183,55 @@ function bindActions(){
  const refresh=$("refreshBtn");if(refresh)refresh.addEventListener("click",()=>refreshData(refresh));
  document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
 }
+async function checklistStableId(key){
+ const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session.user.id+"|"+key)));
+ bytes[6]=(bytes[6]&15)|80;bytes[8]=(bytes[8]&63)|128;
+ const h=Array.from(bytes.slice(0,16),b=>b.toString(16).padStart(2,"0")).join("");
+ return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20,32);
+}
+const CHECKLIST_QUEUE_PREFIX="__cabinet_checklist_pending__";
+async function flushChecklistQueue(){
+ if(!session?.user?.id||!navigator.onLine)return;
+ const entries=[];
+ for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(CHECKLIST_QUEUE_PREFIX))entries.push(key);}
+ for(const queueKey of entries){
+  let record;try{record=JSON.parse(localStorage.getItem(queueKey)||"null");}catch(e){continue;}
+  if(!record?.key||!record.payload)continue;
+  try{
+   const id=await checklistStableId(record.key);
+   const {data:existing,error:readError}=await db.from("checklists").select("revision").eq("id",id).maybeSingle();
+   if(readError)throw readError;
+   const title=[record.payload.general?.type,record.payload.general?.number].filter(Boolean).join(" № ")||"Чек-лист";
+   const row={id,owner_id:session.user.id,title,equipment_type:record.key,payload:record.payload,revision:(existing?.revision||0)+1,updated_at:new Date().toISOString()};
+   const {error}=await db.from("checklists").upsert(row,{onConflict:"id"});
+   if(error)throw error;
+   const current=JSON.parse(localStorage.getItem(queueKey)||"null");
+   if(current?.updatedAt===record.updatedAt)localStorage.removeItem(queueKey);
+  }catch(error){console.warn("Синхронизация чек-листа отложена:",error.message||error);return;}
+ }
+}
+function renderChecklists(){
+ const html=header("Чек-листы","Заполнение документов с сохранением на устройстве и синхронизацией с облаком.")+
+ '<section class="panel" style="padding:0;overflow:hidden"><iframe id="checklistsFrame" title="Чек-листы" src="./checklists/index.html" style="display:block;width:100%;height:calc(100vh - 190px);min-height:680px;border:0;background:#f0f6fc"></iframe></section>';
+ $("content").innerHTML=html;
+ const frame=$("checklistsFrame");
+ frame.addEventListener("load",()=>{
+  frame.contentWindow.postMessage({type:"cabinet-auth",auth:{userId:session.user.id,role:profile.role,displayName:profile.display_name,centerName:profile.center_name},documents:checklists||[]},location.origin);
+  flushChecklistQueue();
+ });
+}
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==$("checklistsFrame")?.contentWindow||event.data?.type!=="cabinet-checklist-save")return;
+ const record=event.data.record;if(!record?.key||!record.payload)return;
+ try{localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));}catch(e){}
+ flushChecklistQueue();
+});
+window.addEventListener("online",flushChecklistQueue);
 function navigate(view){
  if(view==="plan"&&!isEmployee())view="home";
  if(["centers","progress"].includes(view)&&!isStaff())view="home";
  activeView=view;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- ({home:renderHome,plan:renderPlan,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
+ ({home:renderHome,plan:renderPlan,checklists:renderChecklists,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
 }
 async function refreshData(button){
  if(loading)return;loading=true;setBusy(button,true,"Обновляем…");
@@ -202,7 +247,7 @@ function enterApp(){
   try{
    await loadContext();
    if(session?.user?.id!==enteringUserId)return;
-   showApp();navigate("home");
+   showApp();navigate("home");flushChecklistQueue();
   }catch(e){
    showLogin(e.message||"Не удалось загрузить профиль");
    await db.auth.signOut();
