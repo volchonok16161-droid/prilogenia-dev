@@ -4490,7 +4490,7 @@ function saveState(silent){
   db.auth.onAuthStateChange((event,next)=>{if(!next){location.replace("../index.html");}});
  }catch(error){console.error("Не удалось подключить чек-листы к кабинету:",error);status("Не удалось проверить вход или загрузить данные. Вернитесь в кабинет и обновите страницу.");}
 })();
-</script>
+<\/script>
 </body>';
                 const bodyCloseIndex = newHtml.indexOf(bodyCloseTag);
                 if (bodyCloseIndex !== -1) {
