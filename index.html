@@ -167,7 +167,7 @@ function applyCabinetTheme(theme){
  applyCabinetTheme(saved);
  document.addEventListener("click",e=>{const b=e.target.closest("[data-global-theme]");if(b)applyCabinetTheme(b.dataset.globalTheme);});
 })();
-\nfunction header(title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">Гарантийные центры / кабинет</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'<button class="btn btn-light" id="refreshBtn">↻ Обновить данные</button>')+'</div></div>';}
+function header(title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">Гарантийные центры / кабинет</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'<button class="btn btn-light" id="refreshBtn">↻ Обновить данные</button>')+'</div></div>';}
 function stat(label,value,note,icon){return '<div class="stat"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></div>';}
 function empty(title,desc){return '<div class="empty"><strong>'+title+'</strong>'+desc+'</div>';}
 function renderHome(){
