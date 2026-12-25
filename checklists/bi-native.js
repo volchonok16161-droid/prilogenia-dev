@@ -1962,7 +1962,7 @@ function saveState(silent){
                 const typeVal = STATE.general.type || 'без_серии';
                 const numberVal = STATE.general.number || 'без_номера';
                 const baseName = `${date}_${typeVal}_${numberVal}_Чек-лист_МСУД-015`;
-                const safeBase = baseName.replace(/[/\\:*?"<>|]/g, '_');
+                const safeBase = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
                 a.download = `${safeBase}.xlsx`;
 
                 a.href = url;
@@ -2003,7 +2003,7 @@ function saveState(silent){
             const typeVal = STATE.general.type || 'без_серии';
             const numberVal = STATE.general.number || 'без_номера';
             const baseName = `${date}_${typeVal}_${numberVal}_Чек-лист_МСУД-015`;
-            const safeBase = baseName.replace(/[/\\:*?"<>|]/g, '_');
+            const safeBase = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
             a.download = `${safeBase}.html`;
 
             a.href = url;
@@ -2109,7 +2109,7 @@ function saveState(silent){
             const tv = STATE.general.type || 'без_серии';
             const nv = STATE.general.number || '';
             const baseName = tv + (nv ? '_' + nv : '') + '_БИ' + (includePhotos ? '_с_фото' : '_без_фото');
-            const sb = baseName.replace(/[/\\:*?"<>|]/g, '_');
+            const sb = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
             a.download = `${sb}.json`;
             a.href = url; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             showToast('✅ JSON экспортирован' + (includePhotos ? ' (с фото)' : ' (компактный)'));
