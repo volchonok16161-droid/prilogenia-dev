@@ -1207,3 +1207,32 @@
 #biChecklistRoot #btnSaveHtml{display:none!important}
 #biChecklistRoot #btnSave{font-size:0}
 #biChecklistRoot #btnSave:after{content:"Сохранить";font-size:12px}
+
+
+/* Keep checklist completion statistics pinned below the cabinet header while scrolling. */
+#biChecklistRoot .stat-bar{
+  position:sticky!important;
+  top:68px!important;
+  z-index:9!important;
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  margin:0 0 16px;
+  background:rgba(255,255,255,.97)!important;
+  border:1px solid #e4eaf1!important;
+  border-radius:0 0 14px 14px;
+  box-shadow:0 5px 16px rgba(20,46,73,.12)!important;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+#biChecklistRoot .mini-progress{display:block!important}
+@media(max-width:720px){
+  #biChecklistRoot .stat-bar{
+    top:68px!important;
+    padding:9px 5px!important;
+    margin-bottom:12px;
+    border-radius:0 0 12px 12px;
+  }
+}
+@media(prefers-reduced-motion:no-preference){
+  #biChecklistRoot .stat-bar{transition:box-shadow .18s ease}
+}
