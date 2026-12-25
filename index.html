@@ -103,18 +103,25 @@ async function loadContext(){
  profile={user_id:data.id,display_name:data.display_name,role:data.role,center_name:null};
  if(!profile||!profile.user_id)throw new Error("Для этой учётной записи не найден профиль доступа. Обратитесь к администратору.");
  if(isEmployee()){
-  const {data:myPlan,error:planError}=await db.rpc("tmh_test_center_plan_my_plan");
-  if(planError)throw planError;
-  plan=myPlan||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
-  const {data:p,error:progressError}=await db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100);
-  if(progressError)throw progressError;progress=p||[];
-  const {data:c,error:checkError}=await db.from("checklists").select("id,title,equipment_type,revision,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10);
-  if(checkError)throw checkError;checklists=c||[];
+  const [planResult,progressResult,checkResult]=await Promise.all([
+   db.rpc("tmh_test_center_plan_my_plan"),
+   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100),
+   db.from("checklists").select("id,title,equipment_type,revision,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10)
+  ]);
+  if(planResult.error)throw planResult.error;
+  if(progressResult.error)throw progressResult.error;
+  if(checkResult.error)throw checkResult.error;
+  plan=planResult.data||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
+  progress=progressResult.data||[];checklists=checkResult.data||[];
  }else if(isStaff()){
-  const {data:membership,error:membershipError}=await db.rpc("tmh_test_center_plan_membership_overview");
-  if(membershipError)throw membershipError;centers=Array.isArray(membership)?membership:[];
-  const {data:p,error:progressError}=await db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500);
-  if(progressError)throw progressError;progress=p||[];
+  const [membershipResult,progressResult]=await Promise.all([
+   db.rpc("tmh_test_center_plan_membership_overview"),
+   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500)
+  ]);
+  if(membershipResult.error)throw membershipResult.error;
+  if(progressResult.error)throw progressResult.error;
+  centers=Array.isArray(membershipResult.data)?membershipResult.data:[];
+  progress=progressResult.data||[];
  }else{throw new Error("Для роли «"+profile.role+"» кабинет пока не настроен. Обратитесь к разработчику.");}
 }
 function header(title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">Гарантийные центры / кабинет</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'<button class="btn btn-light" id="refreshBtn">↻ Обновить данные</button>')+'</div></div>';}
@@ -186,12 +193,22 @@ async function refreshData(button){
  try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
  finally{loading=false;setBusy(button,false);}
 }
-let enteringApp=false;
-async function enterApp(){
- if(enteringApp)return;enteringApp=true;
- try{await loadContext();showApp();navigate("home");}
- catch(e){showLogin(e.message||"Не удалось загрузить профиль");await db.auth.signOut();}
- finally{enteringApp=false;}
+let enteringAppPromise=null;
+function enterApp(){
+ if(enteringAppPromise)return enteringAppPromise;
+ const enteringUserId=session?.user?.id;
+ if(!enteringUserId)return Promise.resolve();
+ enteringAppPromise=(async()=>{
+  try{
+   await loadContext();
+   if(session?.user?.id!==enteringUserId)return;
+   showApp();navigate("home");
+  }catch(e){
+   showLogin(e.message||"Не удалось загрузить профиль");
+   await db.auth.signOut();
+  }
+ })().finally(()=>{enteringAppPromise=null;});
+ return enteringAppPromise;
 }
 $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();$("loginError").classList.add("hidden");const button=$("loginBtn");setBusy(button,true,"Проверяем данные…");
@@ -216,7 +233,14 @@ $("loginForm").addEventListener("submit",async event=>{
 });
 $("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();session=null;profile=null;plan=null;progress=[];centers=[];showLogin();});
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
-db.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(newSession){if(!$("appShell").classList.contains("hidden"))return;setTimeout(()=>enterApp(),0);}else{profile=null;showLogin();}});
+db.auth.onAuthStateChange((event,newSession)=>{
+ session=newSession;
+ if(newSession){
+  if(event==="SIGNED_IN"&&$("appShell").classList.contains("hidden"))setTimeout(()=>enterApp(),0);
+ }else{
+  profile=null;plan=null;centers=[];progress=[];checklists=[];showLogin();
+ }
+});
 const {data:initial}=await db.auth.getSession();session=initial.session;if(session)await enterApp();else showLogin();
 </script>
 </body>
