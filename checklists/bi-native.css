@@ -1255,3 +1255,49 @@
  #biChecklistRoot .mini-progress{grid-column:1/-1;margin:2px 2px 0}
 }
 @media(max-width:350px){#biChecklistRoot .mini-stat{gap:4px;padding:4px!important}#biChecklistRoot .mini-stat b{font-size:16px}#biChecklistRoot .mini-stat span{font-size:8px}}
+
+
+/* Compact legacy-style sticky statistics strip */
+#biChecklistRoot .stat-bar{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:center!important;
+ gap:0!important;
+ min-height:34px!important;
+ height:34px!important;
+ padding:3px 8px!important;
+ overflow-x:auto!important;
+ overflow-y:hidden!important;
+ white-space:nowrap!important;
+ scrollbar-width:none;
+}
+#biChecklistRoot .stat-bar::-webkit-scrollbar{display:none}
+#biChecklistRoot .mini-stat{
+ display:flex!important;
+ flex:0 0 auto!important;
+ flex-direction:row!important;
+ align-items:baseline!important;
+ justify-content:flex-start!important;
+ gap:4px!important;
+ min-height:0!important;
+ padding:2px 8px!important;
+ border-right:1px solid var(--line)!important;
+ text-align:left!important;
+ white-space:nowrap!important;
+}
+#biChecklistRoot .mini-stat b{font-size:14px!important;line-height:1.15!important}
+#biChecklistRoot .mini-stat span{
+ display:inline!important;
+ font-size:9px!important;
+ line-height:1.15!important;
+ letter-spacing:.02em!important;
+ white-space:nowrap!important;
+}
+#biChecklistRoot .mini-stat.fill{margin-left:auto!important;padding-right:4px!important}
+#biChecklistRoot .mini-progress{height:2px!important;grid-column:auto!important;margin:0!important}
+@media(max-width:520px){
+ #biChecklistRoot .stat-bar{height:32px!important;min-height:32px!important;padding:2px 5px!important}
+ #biChecklistRoot .mini-stat{padding:2px 6px!important;gap:3px!important}
+ #biChecklistRoot .mini-stat b{font-size:13px!important}
+ #biChecklistRoot .mini-stat span{font-size:8px!important}
+}
