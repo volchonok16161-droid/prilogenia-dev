@@ -23,6 +23,27 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate inline JavaScript
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, tempfile
+          files = ["index.html", "checklists/index.html"]
+          checked = 0
+          for name in files:
+              html = pathlib.Path(name).read_text(encoding="utf-8")
+              for attrs, code in re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", html, re.I | re.S):
+                  if not code.strip():
+                      continue
+                  suffix = ".mjs" if re.search(r'type=["\\']module["\\']', attrs, re.I) else ".js"
+                  with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as f:
+                      f.write(code)
+                      f.flush()
+                      subprocess.run(["node", "--check", f.name], check=True)
+                  checked += 1
+          subprocess.run(["node", "--check", "cabinet-sw.js"], check=True)
+          subprocess.run(["node", "--check", "checklists/sw.js"], check=True)
+          print(f"Validated {checked} inline script blocks and both service workers.")
+          PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
