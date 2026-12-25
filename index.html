@@ -192,33 +192,121 @@ async function checklistStableId(key){
  return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20,32);
 }
 const CHECKLIST_QUEUE_PREFIX="__cabinet_checklist_pending__";
+let checklistSyncRunning=false,checklistSyncAgain=false;
+function checklistPhotoBlob(dataUrl){
+ const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(String(dataUrl||""));
+ if(!m)throw new Error("Некорректный формат фотографии в локальном хранилище.");
+ const mime=m[1]||"image/jpeg",raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ return new Blob([bytes],{type:mime});
+}
+async function readChecklistPhoto(photoKey,checklistKey){
+ const parts=String(photoKey).split("::");
+ if(parts.length<3||parts[0]!==checklistKey)return null;
+ try{
+  const value=await new Promise(resolve=>{
+   let req;try{req=indexedDB.open("checklist_photos_db");}catch(e){resolve(null);return;}
+   req.onupgradeneeded=()=>{try{req.transaction.abort();}catch(e){}};
+   req.onsuccess=()=>{
+    const storeDb=req.result;
+    if(!storeDb.objectStoreNames.contains("photos")){storeDb.close();resolve(null);return;}
+    try{const tx=storeDb.transaction("photos","readonly"),get=tx.objectStore("photos").get(photoKey);get.onsuccess=()=>{const v=get.result;storeDb.close();resolve(v||null);};get.onerror=()=>{storeDb.close();resolve(null);};}
+    catch(e){storeDb.close();resolve(null);}
+   };
+   req.onerror=()=>resolve(null);
+  });
+  if(value)return value;
+ }catch(e){}
+ try{
+  const raw=localStorage.getItem(checklistKey);if(!raw)return null;
+  const state=JSON.parse(raw),iid=parts[1],field=parts.slice(2).join("::");
+  return state?.values?.[iid]?.[field]||null;
+ }catch(e){return null;}
+}
+async function checklistBlobToDataUrl(blob){
+ return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(blob);});
+}
+async function checklistDocsForFrame(){
+ return await Promise.all((checklists||[]).map(async doc=>{
+  const paths=doc.payload?._cloudPhotoPaths||{},photos={};
+  for(const [photoKey,path] of Object.entries(paths)){
+   try{const {data,error}=await db.storage.from("checklist-photos").download(path);if(!error&&data){const url=await checklistBlobToDataUrl(data);if(url)photos[photoKey]=url;}}
+   catch(e){}
+  }
+  return {...doc,photos};
+ }));
+}
+function notifyChecklistConflict(key){
+ try{$("checklistsFrame")?.contentWindow?.postMessage({type:"cabinet-checklist-conflict",key},location.origin);}catch(e){}
+}
 async function flushChecklistQueue(){
  if(!session?.user?.id||!navigator.onLine)return;
- const entries=[];
- for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(CHECKLIST_QUEUE_PREFIX))entries.push(key);}
- for(const queueKey of entries){
-  let record;try{record=JSON.parse(localStorage.getItem(queueKey)||"null");}catch(e){continue;}
-  if(!record?.key||!record.payload)continue;
-  try{
-   const id=await checklistStableId(record.key);
-   const {data:existing,error:readError}=await db.from("checklists").select("revision").eq("id",id).maybeSingle();
-   if(readError)throw readError;
-   const title=[record.payload.general?.type,record.payload.general?.number].filter(Boolean).join(" № ")||"Чек-лист";
-   const row={id,owner_id:session.user.id,title,equipment_type:record.key,payload:record.payload,revision:(existing?.revision||0)+1,updated_at:new Date().toISOString()};
-   const {error}=await db.from("checklists").upsert(row,{onConflict:"id"});
-   if(error)throw error;
-   const current=JSON.parse(localStorage.getItem(queueKey)||"null");
-   if(current?.updatedAt===record.updatedAt)localStorage.removeItem(queueKey);
-  }catch(error){console.warn("Синхронизация чек-листа отложена:",error.message||error);return;}
- }
+ if(checklistSyncRunning){checklistSyncAgain=true;return;}
+ checklistSyncRunning=true;
+ try{
+  do{
+   checklistSyncAgain=false;
+   const entries=[];
+   for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key&&key.startsWith(CHECKLIST_QUEUE_PREFIX))entries.push(key);}
+   for(const queueKey of entries){
+    let record;try{record=JSON.parse(localStorage.getItem(queueKey)||"null");}catch(e){continue;}
+    if(!record?.key||!record.payload)continue;
+    try{
+     const known=checklists.find(x=>x.equipment_type===record.key);
+     const id=known?.id||await checklistStableId(record.key);
+     const revisionKey="__checklist_cloud_revision__"+record.key;
+     const expected=Number(localStorage.getItem(revisionKey)||0);
+     const {data:existing,error:readError}=await db.from("checklists").select("revision").eq("id",id).maybeSingle();
+     if(readError)throw readError;
+     if(existing&&Number(existing.revision||0)!==expected){
+      localStorage.setItem("__cabinet_checklist_conflict__"+record.key,JSON.stringify({local:record,serverRevision:existing.revision,detectedAt:new Date().toISOString()}));
+      notifyChecklistConflict(record.key);continue;
+     }
+     if(!existing&&expected!==0){
+      localStorage.setItem("__cabinet_checklist_conflict__"+record.key,JSON.stringify({local:record,serverRevision:null,detectedAt:new Date().toISOString()}));
+      notifyChecklistConflict(record.key);continue;
+     }
+     const photoPaths={};
+     for(const photoKey of (record.photoKeys||[])){
+      const dataUrl=await readChecklistPhoto(photoKey,record.key);
+      if(!dataUrl)throw new Error("Не удалось прочитать локальную фотографию. Синхронизация документа отложена.");
+      const blob=checklistPhotoBlob(dataUrl),path=session.user.id+"/"+id+"/"+encodeURIComponent(photoKey);
+      const {error:photoError}=await db.storage.from("checklist-photos").upload(path,blob,{upsert:true,contentType:blob.type||"image/jpeg"});
+      if(photoError)throw photoError;
+      photoPaths[photoKey]=path;
+     }
+     const payload={...record.payload};
+     if(Object.keys(photoPaths).length)payload._cloudPhotoPaths=photoPaths;else delete payload._cloudPhotoPaths;
+     const nextRevision=expected+1;
+     const title=[payload.general?.type,payload.general?.number].filter(Boolean).join(" № ")||"Чек-лист";
+     const row={id,owner_id:session.user.id,title,equipment_type:record.key,payload,revision:nextRevision,updated_at:new Date().toISOString()};
+     let writeResult;
+     if(existing)writeResult=await db.from("checklists").update(row).eq("id",id).eq("revision",expected).select("revision").maybeSingle();
+     else writeResult=await db.from("checklists").insert(row).select("revision").single();
+     if(writeResult.error)throw writeResult.error;
+     if(!writeResult.data){
+      localStorage.setItem("__cabinet_checklist_conflict__"+record.key,JSON.stringify({local:record,serverRevision:expected+1,detectedAt:new Date().toISOString()}));
+      notifyChecklistConflict(record.key);continue;
+     }
+     localStorage.setItem(revisionKey,String(nextRevision));
+     localStorage.removeItem("__cabinet_checklist_conflict__"+record.key);
+     const current=JSON.parse(localStorage.getItem(queueKey)||"null");
+     if(current?.updatedAt===record.updatedAt)localStorage.removeItem(queueKey);
+     const summary={id,title,equipment_type:record.key,revision:nextRevision,updated_at:row.updated_at};
+     checklists=[summary,...checklists.filter(x=>x.id!==id)].slice(0,20);
+    }catch(error){console.warn("Синхронизация чек-листа отложена:",error.message||error);return;}
+   }
+  }while(checklistSyncAgain);
+ }finally{checklistSyncRunning=false;if(checklistSyncAgain)flushChecklistQueue();}
 }
 function renderChecklists(){
- const html=header("Чек-листы","Заполнение документов с сохранением на устройстве и синхронизацией с облаком.")+
+ const html=header("Чек-листы","Документы сохраняются на устройстве и синхронизируются с Supabase при появлении интернета.")+
  '<section class="panel" style="padding:0;overflow:hidden"><iframe id="checklistsFrame" title="Чек-листы" src="./checklists/index.html" style="display:block;width:100%;height:calc(100vh - 190px);min-height:680px;border:0;background:#f0f6fc"></iframe></section>';
  $("content").innerHTML=html;bindActions();
  const frame=$("checklistsFrame");
- frame.addEventListener("load",()=>{
-  frame.contentWindow.postMessage({type:"cabinet-auth",auth:{userId:session.user.id,role:profile.role,displayName:profile.display_name,centerName:profile.center_name},documents:checklists||[]},location.origin);
+ frame.addEventListener("load",async()=>{
+  const documents=await checklistDocsForFrame();
+  frame.contentWindow.postMessage({type:"cabinet-auth",auth:{userId:session.user.id,role:profile.role,displayName:profile.display_name,centerName:profile.center_name},documents},location.origin);
   flushChecklistQueue();
  });
 }
