@@ -165,9 +165,12 @@ async function refreshData(button){
  try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
  finally{loading=false;setBusy(button,false);}
 }
+let enteringApp=false;
 async function enterApp(){
+ if(enteringApp)return;enteringApp=true;
  try{await loadContext();showApp();navigate("home");}
  catch(e){showLogin(e.message||"Не удалось загрузить профиль");await db.auth.signOut();}
+ finally{enteringApp=false;}
 }
 $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();$("loginError").classList.add("hidden");const button=$("loginBtn");setBusy(button,true,"Проверяем данные…");
