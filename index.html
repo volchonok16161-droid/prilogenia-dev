@@ -215,7 +215,7 @@ async function flushChecklistQueue(){
 function renderChecklists(){
  const html=header("Чек-листы","Заполнение документов с сохранением на устройстве и синхронизацией с облаком.")+
  '<section class="panel" style="padding:0;overflow:hidden"><iframe id="checklistsFrame" title="Чек-листы" src="./checklists/index.html" style="display:block;width:100%;height:calc(100vh - 190px);min-height:680px;border:0;background:#f0f6fc"></iframe></section>';
- $("content").innerHTML=html;
+ $("content").innerHTML=html;bindActions();
  const frame=$("checklistsFrame");
  frame.addEventListener("load",()=>{
   frame.contentWindow.postMessage({type:"cabinet-auth",auth:{userId:session.user.id,role:profile.role,displayName:profile.display_name,centerName:profile.center_name},documents:checklists||[]},location.origin);
