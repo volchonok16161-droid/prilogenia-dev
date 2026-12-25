@@ -60,7 +60,28 @@
  </main>
 </div>
 <script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+let createClient;
+try {
+ const supabaseModule = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+ createClient = supabaseModule.createClient;
+} catch (primaryError) {
+ try {
+  const supabaseModule = await import("https://esm.sh/@supabase/supabase-js@2");
+  createClient = supabaseModule.createClient;
+ } catch (fallbackError) {
+  const errorBox = document.getElementById("loginError");
+  if (errorBox) {
+   errorBox.textContent = "Не удалось загрузить модуль авторизации. Проверьте подключение к интернету и обновите страницу. Подробности: " + (fallbackError.message || primaryError.message || "ошибка загрузки");
+   errorBox.classList.remove("hidden");
+  }
+  throw fallbackError;
+ }
+}
+if (typeof createClient !== "function") {
+ const errorBox = document.getElementById("loginError");
+ if (errorBox) { errorBox.textContent = "Модуль авторизации загрузился некорректно. Обновите страницу."; errorBox.classList.remove("hidden"); }
+ throw new Error("Supabase createClient export missing");
+}
 const SUPABASE_URL="https://fecigiwjtbtabnsfsdym.supabase.co";
 const SUPABASE_KEY="sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
