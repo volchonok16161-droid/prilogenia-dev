@@ -5,34 +5,27 @@
            ======================================================================== */
         const ADMIN_CREDENTIALS = null;
 function __sha256(){return '';}
+let currentUser=null;
+function checkAuth(){
+ const auth=window.__CABINET_AUTH__;
+ if(!auth||!auth.userId||!auth.role)return false;
+ currentUser=(auth.role==="admin"||auth.role==="developer")?"admin":"user";
+ updateUserUI();return true;
+}
+function doLogin(){return false;}
+function doLogout(){return false;}
+function updateUserUI(){
+ const info=document.getElementById('userInfo'),name=document.getElementById('userName'),role=document.getElementById('userRole');
+ if(!info)return;
+ info.style.display=currentUser?'flex':'none';
+ if(name)name.textContent=currentUser==='admin'?'Администратор':'Пользователь';
+ if(role)role.textContent=currentUser==='admin'?'(admin)':'(user)';
+}
 
 /* ===== Проверка пробега по таблице (как в комплексном чек-листе) ===== */
 function getMileageFromData(type,number){if(!type||!number)return null;if(typeof MILEAGE_DATA==='undefined')return null;return MILEAGE_DATA[type+'_'+number]||null;}
 function isValidMileage(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return false;var t=getMileageFromData(type,number);if(t!==null)return val>=t;return val>0;}
 function getMileageError(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return 'Введите корректное число (≥ 0)';var t=getMileageFromData(type,number);if(t!==null){if(val<t)return 'Пробег должен быть ≥ '+t+' км (по данным завода)';return null;}if(val<=0)return 'Пробег должен быть больше 0 (данные отсутствуют)';return null;}
-
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
-var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
 
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
