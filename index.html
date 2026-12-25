@@ -410,14 +410,14 @@ async function renderNativeChecklist(mode){
  $("content").innerHTML=header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>';
  $("nativeBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
- window.__queueCloudState=(key,state,payloadOverride,photoMapOverride)=>{
+ window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
    const payload=payloadOverride||(window.__psLight?window.__psLight():state);
    const photoMap=photoMapOverride||(window.__psCollect?window.__psCollect():{});
    const record={key:String(key),payload,photoKeys:Object.keys(photoMap||{}),updatedAt:new Date().toISOString()};
    localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
    localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));
-   if(navigator.onLine){const photoSave=window.__psSync?window.__psSync():Promise.resolve(true);Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
+   if(navigator.onLine){const photoSave=syncOverride?syncOverride():(window.__psSync?window.__psSync():Promise.resolve(true));Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
   }catch(error){console.warn("Не удалось поставить чек-лист в очередь синхронизации:",error);}
  };
  try{
@@ -463,14 +463,14 @@ async function renderBiChecklist(){
  $("content").innerHTML=header("БИ · ПО МСУД-015","Рабочая форма проверки оборудования.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
  $("biBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
- window.__queueCloudState=(key,state,payloadOverride,photoMapOverride)=>{
+ window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
    const payload=payloadOverride||(window.__psLight?window.__psLight():state);
    const photoMap=photoMapOverride||(window.__psCollect?window.__psCollect():{});
    const record={key:String(key),payload,photoKeys:Object.keys(photoMap||{}),updatedAt:new Date().toISOString()};
    localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
    localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));
-   if(navigator.onLine){const photoSave=window.__psSync?window.__psSync():Promise.resolve(true);Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
+   if(navigator.onLine){const photoSave=syncOverride?syncOverride():(window.__psSync?window.__psSync():Promise.resolve(true));Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
   }catch(error){console.warn("Не удалось поставить чек-лист в очередь синхронизации:",error);}
  };
  try{
