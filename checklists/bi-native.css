@@ -1,5 +1,4 @@
-#biChecklistRoot 
-        :root{
+#biChecklistRoot{
             --bg: #eef4fb;
             --panel: #ffffff;
             --panel2: #f2f7fc;
@@ -666,8 +665,7 @@
             opacity: 0.55;
             cursor: not-allowed;
             background: var(--line);
-        }#biChecklistRoot 
-        .frow-ok select{
+        }#biChecklistRoot .frow-ok select{
             border-color: var(--ok) !important;
             background: #e1f7ea;
         }#biChecklistRoot .frow-bad select{
