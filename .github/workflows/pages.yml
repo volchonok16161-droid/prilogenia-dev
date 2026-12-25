@@ -61,6 +61,7 @@ jobs:
                           print(f"JavaScript syntax error: {name}, script block {number}, attrs={attrs}")
                           raise
                   checked += 1
+          subprocess.run(["node", "--check", "checklists/bi-native.js"], check=True)
           subprocess.run(["node", "--check", "cabinet-sw.js"], check=True)
           subprocess.run(["node", "--check", "checklists/sw.js"], check=True)
           print(f"Validated {checked} inline script blocks and both service workers.")
