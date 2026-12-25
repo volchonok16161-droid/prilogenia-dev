@@ -342,7 +342,7 @@ function loadChecklistScript(src){
 async function renderBiChecklist(){
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
- $("content").innerHTML=header("БИ · ПО МСУД-015","Форма открыта внутри личного кабинета.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
+ $("content").innerHTML=header("БИ · ПО МСУД-015","Рабочая форма проверки оборудования.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
  $("biBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state)=>{
