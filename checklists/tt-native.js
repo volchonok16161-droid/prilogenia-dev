@@ -1,3 +1,4 @@
+(function(){
 
         /* ========================================================================
            АВТОРИЗАЦИЯ
@@ -2059,4 +2060,15 @@ function saveState(silent){
         }
 
         init();
+window.__checklistActivate=window.__checklistActivate||{};
+window.__checklistActivate.tt=function(){
+ window.saveState=saveState;
+ window.__psLight=__psLight;
+ window.__psCollect=__psCollect;
+ window.__psSync=__psSync;
+ window.__psReady=__psReady;
+};
+window.__checklistActivate.tt();
+
     
+})();
