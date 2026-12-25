@@ -358,22 +358,22 @@ async function flushChecklistQueue(){
 
 let biChecklistNode=null,biChecklistLoading=null,biChecklistScriptLoaded=false;
 let nativeChecklistNode=null;
-const nativeChecklistNodes={tt:null,hydro:null};
-const nativeChecklistScripts={tt:false,hydro:false};
-const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1"};
+const nativeChecklistNodes={tt:null,hydro:null,complex:null,housings:null};
+const nativeChecklistScripts={tt:false,hydro:false,complex:false,housings:false};
+const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1",complex:"checklist_2es5k_v1",housings:"checklist_housings_v4"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
 function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
-  {id:"complex",title:"Комплексный чек-лист",desc:"Будет перенесён после проверки БИ",icon:"▦"},
-  {id:"housings",title:"КМБ · Кожуха",desc:"Будет перенесён после проверки БИ",icon:"▧"},
+  {id:"complex",title:"Комплексный чек-лист",desc:"Полный осмотр оборудования электровоза",icon:"▦",ready:true},
+  {id:"housings",title:"КМБ · Кожуха",desc:"Осмотр кожухов оборудования электровоза",icon:"▧",ready:true},
   {id:"tt",title:"Тяговый трансформатор",desc:"Осмотр тягового трансформатора при ТР-50",icon:"ϟ",ready:true},
   {id:"hydro",title:"Гидродемпферы",desc:"Осмотр гидродемпферов при ТР-50/ТР-250",icon:"⌁",ready:true}
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
  html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
  $("content").innerHTML=html;
- $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(mode==="tt"||mode==="hydro")renderNativeChecklist(mode);}));
+ $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode)nativeChecklistNode.remove();
 }
@@ -399,13 +399,13 @@ function observeChecklistHeader(){
  window.addEventListener("resize",syncChecklistStickyOffset,{passive:true});
 }
 async function renderNativeChecklist(mode){
- if(!["tt","hydro"].includes(mode))return;
+ if(!["tt","hydro","complex","housings"].includes(mode))return;
  try{if(typeof saveState==="function")saveState(true);}catch(e){}
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode)nativeChecklistNode.remove();
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
- const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"]};
+ const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
  const [title,subtitle]=titles[mode];
  $("content").innerHTML=header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>';
  $("nativeBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
@@ -444,6 +444,7 @@ async function renderNativeChecklist(mode){
   if(!document.getElementById(mode+"NativeCss")){
    const css=document.createElement("link");css.id=mode+"NativeCss";css.rel="stylesheet";css.href="./checklists/"+mode+"-native.css";document.head.appendChild(css);
   }
+  window.__MODE__=mode;
   if(!nativeChecklistScripts[mode]){
    if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
    await loadChecklistScript("./checklists/"+mode+"-native.js");
@@ -456,6 +457,7 @@ async function renderNativeChecklist(mode){
 }
 
 async function renderBiChecklist(){
+ if(nativeChecklistNode)nativeChecklistNode.remove();
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  $("content").innerHTML=header("БИ · ПО МСУД-015","Рабочая форма проверки оборудования.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
