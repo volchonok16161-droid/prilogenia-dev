@@ -86,6 +86,10 @@ if (typeof createClient !== "function") {
 const SUPABASE_URL="https://fecigiwjtbtabnsfsdym.supabase.co";
 const SUPABASE_KEY="sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+if("serviceWorker" in navigator){
+ const registerCabinetSW=()=>navigator.serviceWorker.register("./cabinet-sw.js").catch(error=>console.warn("Не удалось включить офлайн-режим кабинета:",error));
+ if(document.readyState==="complete")registerCabinetSW();else window.addEventListener("load",registerCabinetSW,{once:true});
+}
 const $=id=>document.getElementById(id);
 let session=null,profile=null,plan=null,centers=[],progress=[],checklists=[],activeView="home",loading=false;
 const isStaff=()=>profile&&["admin","developer"].includes(profile.role);
