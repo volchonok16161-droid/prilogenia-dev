@@ -3770,7 +3770,7 @@ const THEME_KEY = 'checklist_theme_v1';
 const THEME_VALUES = ['tmh','standard','dark'];
 function applyTheme(theme) {
   const t = THEME_VALUES.includes(theme) ? theme : 'tmh';
-  document.documentElement.setAttribute('data-theme', t);
+  const root=document.getElementById('hydroChecklistRoot');if(root)root.setAttribute('data-theme',t);
   document.querySelectorAll('#themeSwitch button').forEach(b => {
     b.classList.toggle('active', b.dataset.themeValue === t);
   });
