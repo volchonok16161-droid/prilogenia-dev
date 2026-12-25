@@ -1,4 +1,4 @@
-#biChecklistRoot /* ===== СТИЛИ (полный набор) ===== */
+#biChecklistRoot 
         :root{
             --bg: #eef4fb;
             --panel: #ffffff;
@@ -666,7 +666,7 @@
             opacity: 0.55;
             cursor: not-allowed;
             background: var(--line);
-        }#biChecklistRoot /* Подсветка выбора */
+        }#biChecklistRoot 
         .frow-ok select{
             border-color: var(--ok) !important;
             background: #e1f7ea;
