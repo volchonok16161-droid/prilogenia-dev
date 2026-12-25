@@ -1,3 +1,4 @@
+(function(){
 
 /* ========================================================================
    АВТОРИЗАЦИЯ
@@ -3964,3 +3965,15 @@ function init() {
 }
 
 init();
+window.__checklistActivate=window.__checklistActivate||{};
+window.__checklistActivate.hydro=function(){
+ window.saveState=saveState;
+ window.__psLight=__psLight;
+ window.__psCollect=__psCollect;
+ window.__psSync=__psSync;
+ window.__psReady=__psReady;
+};
+window.__checklistActivate.hydro();
+
+
+})();
