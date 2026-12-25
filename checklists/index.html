@@ -15486,10 +15486,10 @@ function checkAuth() {
  try{localStorage.removeItem("checklist_user");}catch(e){}
  updateUserUI();return true;
 }
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
+const DEV_CREDENTIALS=null;function __devPassOk(){return false;}
 function doLogin(){return false;}
 function doLogout(){return false;}
-function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const __d=(function(){try{return JSON.parse(localStorage.getItem('checklist_user')).dev===true;}catch(e){return false;}})();name.textContent=__d?'Разработчик':'Администратор';role.textContent=__d?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
+function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);const dev=!!a&&a.role==='developer';name.textContent=dev?'Разработчик':'Администратор';role.textContent=dev?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ
@@ -17705,7 +17705,7 @@ if ('serviceWorker' in navigator) {
   var EDITOR = { login: '', passHash: '' };
   // Учётная запись «Помощник»: только предлагает фото (без токена), разработчик принимает и публикует.
   // Задаётся скриптом tools/make_contributor.py.
-  var CONTRIB = { login: 'user', passHash: 'deb30a44339ba9195a981e3b76b10c52dd94c88b2a2cc36b342d008f93d60b3a' };
+  var CONTRIB = { login: '', passHash: '' };
   try {
     var c = JSON.parse(localStorage.getItem(LS_CACHE) || 'null');
     if (c && c.items) DATA.items = c.items;
