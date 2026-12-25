@@ -16729,12 +16729,14 @@ window.__queueCloudState=function(key,state){
   var photoMap=(typeof __psCollect==="function")?__psCollect():{};var record={key:String(key),payload:payload,photoKeys:Object.keys(photoMap),updatedAt:new Date().toISOString()};
   localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
   localStorage.setItem("__cabinet_checklist_pending__"+record.key,JSON.stringify(record));
+  try{if(typeof showToast==="function")showToast(navigator.onLine?"Сохранено · отправляем в облако":"Сохранено на устройстве · ждёт интернет");}catch(e){}
   window.parent.postMessage({type:"cabinet-checklist-save",record:record},location.origin);
  }catch(e){console.warn("Не удалось поставить чек-лист в очередь синхронизации",e);}
 };
 window.addEventListener("message",function(event){
  if(event.origin!==location.origin||!event.data)return;
  if(event.data.type==="cabinet-checklist-conflict"){try{showToast("⚠️ Есть изменения на другом устройстве. Ваш черновик сохранён на телефоне; проверьте конфликт перед повторной отправкой.");}catch(e){}return;}
+ if(event.data.type==="cabinet-checklist-synced"){try{showToast("✓ Чек-лист синхронизирован с облаком");}catch(e){}return;}
  if(event.data.type!=="cabinet-auth")return;
  var auth=event.data.auth||{};
  if(!auth.userId||!auth.role)return;
