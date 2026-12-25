@@ -20301,8 +20301,8 @@ html[data-theme="dark"] .rz-card.hit{background:#14283d}
 
   /* ---------- GitHub ---------- */
   function ghCfg(){
-    var d={owner:'volchonok16161-droid',repo:'prilogenia',branch:'main',path:'oborudovanie.json',pathXlsx:'zona_riska.xlsx'};
-    try{var s=JSON.parse(localStorage.getItem(LS_GH)||'{}');for(var k in s)if(s[k])d[k]=s[k];}catch(e){}
+    var d={owner:'volchonok16161-droid',repo:'prilogenia-dev',branch:'main',path:'checklists/oborudovanie.json',pathXlsx:'checklists/zona_riska.xlsx'};
+    try{var s=JSON.parse(localStorage.getItem(LS_GH)||'{}');if(s.repo==='prilogenia'){s.repo='prilogenia-dev';s.path='checklists/oborudovanie.json';s.pathXlsx='checklists/zona_riska.xlsx';try{localStorage.setItem(LS_GH,JSON.stringify(s));}catch(e){}}for(var k in s)if(s[k])d[k]=s[k];}catch(e){}
     return d;
   }
   function ghToken(){try{return sessionStorage.getItem(SS_TOKEN)||localStorage.getItem(LS_TOKEN)||'';}catch(e){return '';}}
