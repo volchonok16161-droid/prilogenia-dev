@@ -1888,7 +1888,7 @@ function saveState(silent){
                             if (photoData && photoData.startsWith('data:image')) {
                                 const colIndex = 13 + 2 * i + 1;
                                 const base64Data = photoData.split(',')[1];
-                                const mime = photoData.match(/data:(image\\/\\w+);/)?.[1] || 'image/png';
+                                const mime = photoData.match(/data:(image/\w+);/)?.[1] || 'image/png';
                                 const extension = mime.split('/')[1] || 'png';
                                 const imageId = workbook.addImage({
                                     base64: base64Data,
@@ -1962,7 +1962,7 @@ function saveState(silent){
                 const typeVal = STATE.general.type || 'без_серии';
                 const numberVal = STATE.general.number || 'без_номера';
                 const baseName = `${date}_${typeVal}_${numberVal}_Чек-лист_МСУД-015`;
-                const safeBase = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
+                const safeBase = baseName.replace(/[/\\:*?"<>|]/g, '_');
                 a.download = `${safeBase}.xlsx`;
 
                 a.href = url;
@@ -1982,7 +1982,7 @@ function saveState(silent){
             saveState(true);
             const htmlContent = document.documentElement.outerHTML;
             const stateJson = JSON.stringify(STATE);
-            const embeddedScript = `<script>\\nconst __EMBEDDED_STATE = ${stateJson};\\n<\\/script>\\n`;
+            const embeddedScript = `<script>\nconst __EMBEDDED_STATE = ${stateJson};\n</script>\n`;
             let newHtml = htmlContent;
             const headCloseTag = '</head>';
             const headCloseIndex = newHtml.indexOf(headCloseTag);
@@ -2003,7 +2003,7 @@ function saveState(silent){
             const typeVal = STATE.general.type || 'без_серии';
             const numberVal = STATE.general.number || 'без_номера';
             const baseName = `${date}_${typeVal}_${numberVal}_Чек-лист_МСУД-015`;
-            const safeBase = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
+            const safeBase = baseName.replace(/[/\\:*?"<>|]/g, '_');
             a.download = `${safeBase}.html`;
 
             a.href = url;
@@ -2096,7 +2096,7 @@ function saveState(silent){
             const data = JSON.parse(JSON.stringify(STATE));
             let includePhotos = false;
             if (typeof hasAnyPhotos === 'function' && hasAnyPhotos()) {
-                includePhotos = confirm('📷 Обнаружены фотографии.\\n\\nВключить их в JSON-файл?\\n\\n• ОК — с фото (большой файл, только для личного архива)\\n• Отмена — без фото (компактный файл, подходит для передачи разработчику)');
+                includePhotos = confirm('📷 Обнаружены фотографии.\n\nВключить их в JSON-файл?\n\n• ОК — с фото (большой файл, только для личного архива)\n• Отмена — без фото (компактный файл, подходит для передачи разработчику)');
                 if (!includePhotos) {
                     for (const iid in data.values) { if (data.values[iid]) { for (const k in data.values[iid]) { if (k.endsWith('_photo')) delete data.values[iid][k]; } } }
                 }
@@ -2109,7 +2109,7 @@ function saveState(silent){
             const tv = STATE.general.type || 'без_серии';
             const nv = STATE.general.number || '';
             const baseName = tv + (nv ? '_' + nv : '') + '_БИ' + (includePhotos ? '_с_фото' : '_без_фото');
-            const sb = baseName.replace(/[\\/\\\\:*?"<>|]/g, '_');
+            const sb = baseName.replace(/[/\\:*?"<>|]/g, '_');
             a.download = `${sb}.json`;
             a.href = url; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
             showToast('✅ JSON экспортирован' + (includePhotos ? ' (с фото)' : ' (компактный)'));
