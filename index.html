@@ -375,7 +375,7 @@ function renderChecklists(){
  $("content").innerHTML=html;
  $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
- if(nativeChecklistNode)nativeChecklistNode.remove();
+ if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
 }
 function loadChecklistScript(src){
  return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить модуль чек-листа: "+src));document.body.appendChild(script);});
@@ -383,7 +383,7 @@ function loadChecklistScript(src){
 let cabinetHeaderResizeObserver=null;
 function syncChecklistStickyOffset(){
  const header=document.querySelector(".topbar");
- const node=nativeChecklistNode||biChecklistNode;
+ const node=activeView==="checklists"?(nativeChecklistNode||biChecklistNode):null;
  if(!header||!node)return;
  node.style.setProperty("--cabinet-sticky-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
 }
@@ -457,7 +457,7 @@ async function renderNativeChecklist(mode){
 }
 
 async function renderBiChecklist(){
- if(nativeChecklistNode)nativeChecklistNode.remove();
+ if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  $("content").innerHTML=header("БИ · ПО МСУД-015","Рабочая форма проверки оборудования.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
