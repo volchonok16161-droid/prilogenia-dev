@@ -358,6 +358,7 @@ async function flushChecklistQueue(){
 
 let biChecklistNode=null,biChecklistLoading=null,biChecklistScriptLoaded=false;
 let nativeChecklistNode=null;
+const nativeChecklistNodes={tt:null,hydro:null};
 const nativeChecklistScripts={tt:false,hydro:false};
 const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
@@ -430,12 +431,13 @@ async function renderNativeChecklist(mode){
    }
   }
   await checklistDocsForFrame();
-  if(!nativeChecklistNode){
+  if(!nativeChecklistNodes[mode]){
    const response=await fetch("./checklists/"+mode+"-native.html");
    if(!response.ok)throw new Error("Не удалось получить разметку чек-листа ("+response.status+").");
    const holder=document.createElement("div");holder.innerHTML=await response.text();
-   nativeChecklistNode=holder.firstElementChild;
+   nativeChecklistNodes[mode]=holder.firstElementChild;
   }
+  nativeChecklistNode=nativeChecklistNodes[mode];
   $("content").querySelector(".loading")?.remove();
   $("content").appendChild(nativeChecklistNode);
   observeChecklistHeader();
@@ -447,6 +449,7 @@ async function renderNativeChecklist(mode){
    await loadChecklistScript("./checklists/"+mode+"-native.js");
    nativeChecklistScripts[mode]=true;
   }
+  if(window.__checklistActivate?.[mode])window.__checklistActivate[mode]();
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть чек-лист")+'</div>');
  }
