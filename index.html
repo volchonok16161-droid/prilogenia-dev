@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a5eb0">
+<title>Личный кабинет · Гарантийные центры</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#17283d;background:#f3f6fa;font-synthesis:none;text-rendering:optimizeLegibility;--blue:#0a5eb0;--navy:#102f50;--muted:#718096;--line:#e4eaf1;--green:#16845b;--amber:#b7791f;--red:#c24141}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#f3f6fa}button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.topbar{height:68px;background:linear-gradient(110deg,#0d3154,#0a5eb0);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);box-shadow:0 4px 18px #173a5b24;position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.01em}.brand-mark{width:36px;height:36px;border-radius:11px;background:#ffffff1c;display:grid;place-items:center;border:1px solid #ffffff3b;font-size:19px}.brand small{display:block;font-size:10px;font-weight:600;opacity:.72;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
+.top-actions{display:flex;align-items:center;gap:12px}.user-chip{display:flex;align-items:center;gap:9px;font-size:13px}.avatar{width:34px;height:34px;border-radius:50%;background:#ffffff24;display:grid;place-items:center;font-weight:750}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;font-size:13px;transition:.18s}.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 8px #0a5eb02c}.btn-primary:hover{background:#084e95;transform:translateY(-1px)}.btn-ghost{background:#ffffff1a;color:#fff;border:1px solid #ffffff30}.btn-light{background:#edf4fb;color:#16578e}.btn:disabled{opacity:.55;cursor:wait}
+.shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 48px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
+.sidebar{align-self:start;position:sticky;top:92px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 26px #1e3a5a08}.side-label{font-size:10px;font-weight:750;letter-spacing:.13em;color:#9aa8b8;text-transform:uppercase;padding:10px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#53657a;text-align:left;font-weight:650;font-size:13px;margin:2px 0}.nav-btn:hover,.nav-btn.active{background:#eaf3fc;color:#075aa7}.nav-icon{width:20px;text-align:center;font-size:16px}
+.main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:2px 0 22px}.eyebrow{font-size:11px;color:var(--blue);font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}.page-head h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;margin:0;color:#142e49}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px}.head-actions{display:flex;gap:8px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 7px 22px #1e3a5a06;min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center;color:#718096;font-size:12px;font-weight:650}.stat-icon{width:32px;height:32px;border-radius:10px;background:#edf5fd;color:#0a5eb0;display:grid;place-items:center;font-size:16px}.stat-value{font-size:27px;font-weight:780;letter-spacing:-.04em;margin:10px 0 3px;color:#18324e}.stat-note{font-size:11px;color:#94a1b0}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 7px 22px #1e3a5a06;margin-bottom:17px;overflow:hidden}.panel-head{padding:17px 20px;border-bottom:1px solid #edf1f5;display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:15px;margin:0;color:#1b3550}.panel-head p{font-size:11px;color:var(--muted);margin:4px 0 0}.panel-body{padding:18px 20px}
+.center-banner{background:linear-gradient(115deg,#0f3558,#1266b5);color:white;border-radius:16px;padding:22px 24px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:16px;box-shadow:0 10px 25px #0c477e20}.center-banner .kicker{font-size:10px;letter-spacing:.13em;text-transform:uppercase;opacity:.7;font-weight:750}.center-banner h2{font-size:21px;margin:6px 0 4px;letter-spacing:-.02em}.center-banner p{font-size:12px;margin:0;opacity:.78}.banner-mark{width:54px;height:54px;border-radius:16px;background:#ffffff20;border:1px solid #ffffff35;display:grid;place-items:center;font-size:26px;flex-shrink:0}
+.progress-line{height:8px;background:#edf1f6;border-radius:30px;overflow:hidden}.progress-line span{height:100%;display:block;background:linear-gradient(90deg,#0a5eb0,#39a0e8);border-radius:30px}.progress-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 8px;font-size:12px}.progress-row b{color:#25415f}.progress-row span{color:#748397;font-variant-numeric:tabular-nums}
+.work-card{border:1px solid var(--line);border-radius:13px;padding:15px 16px;margin-bottom:10px}.work-card:last-child{margin-bottom:0}.work-top{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.work-title{font-size:14px;font-weight:750;color:#203a56}.work-sub{font-size:11px;color:#8391a1;margin-top:5px}.status{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:30px;font-size:10px;font-weight:750;white-space:nowrap;background:#f0f3f7;color:#627286}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.status.done{background:#e8f7ef;color:#16845b}.status.working{background:#eaf3fc;color:#1768ad}.status.paperwork{background:#fff5e5;color:#ad7418}.status.review{background:#fff0ef;color:#bd4747}
+.task-list{display:grid;gap:8px;margin-top:13px}.task{display:grid;grid-template-columns:minmax(0,1fr) 100px auto;align-items:center;gap:12px;padding:9px 10px;border-radius:9px;background:#f7f9fc}.task-name{font-size:12px;font-weight:650;color:#42566e}.task-meta{font-size:10px;color:#8b98a8;margin-top:3px}.task .progress-line{height:6px}.task-percent{font-size:11px;font-weight:750;color:#52677f;text-align:right;font-variant-numeric:tabular-nums}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:600px}th{text-align:left;padding:11px 16px;background:#f8fafc;color:#8b98a8;font-size:10px;text-transform:uppercase;letter-spacing:.08em;font-weight:750}td{padding:13px 16px;border-top:1px solid #edf1f5;font-size:12px;color:#42566e}td strong{color:#233d58}.center-name{font-weight:750;color:#24425f}.subtext{font-size:10px;color:#94a0ae;margin-top:3px}.empty{padding:34px 18px;text-align:center;color:#8b98a8;font-size:13px}.empty strong{display:block;color:#4c6076;margin-bottom:6px;font-size:14px}
+.notice{padding:12px 14px;border-radius:11px;background:#fff8e9;border:1px solid #f3e1b8;color:#805d20;font-size:12px;line-height:1.5;margin-bottom:16px}.error{background:#fff0ef;border-color:#f0d0ce;color:#a33c38}.muted{color:var(--muted)}.loading{padding:45px 20px;text-align:center;color:#7b8b9e;font-size:13px}.spinner{width:24px;height:24px;border:3px solid #dce8f4;border-top-color:var(--blue);border-radius:50%;margin:0 auto 12px;animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.login-wrap{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:26px;background:radial-gradient(circle at 20% 20%,#e0edf9 0,transparent 34%),#f3f6fa}.login-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:34px;box-shadow:0 18px 55px #183a5d14}.login-emblem{width:48px;height:48px;border-radius:14px;background:#eaf3fc;color:var(--blue);display:grid;place-items:center;font-size:23px;margin-bottom:21px}.login-card h1{font-size:24px;letter-spacing:-.03em;margin:0 0 8px;color:#16324f}.login-card p{font-size:13px;color:#758599;line-height:1.5;margin:0 0 25px}.field{display:block;margin-bottom:15px}.field span{display:block;font-size:11px;font-weight:750;color:#53677e;margin-bottom:7px}.field input{width:100%;border:1px solid #dce4ed;border-radius:10px;padding:12px 13px;font-size:14px;outline:none;color:#203a56;background:#fbfcfe}.field input:focus{border-color:#6aa6db;box-shadow:0 0 0 3px #0a5eb014}.login-card .btn{width:100%;padding:13px;font-size:14px;margin-top:4px}.login-foot{font-size:10px;color:#9aa6b4;text-align:center;margin-top:18px}
+.footer{font-size:10px;color:#9aa6b4;text-align:center;padding:8px}
+@media(max-width:980px){.shell{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:5px;padding:8px}.side-label{display:none}.nav-btn{white-space:nowrap;width:auto;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.topbar{height:60px;padding:0 13px}.brand{font-size:13px}.brand small{font-size:8px}.user-chip .user-name{display:none}.shell{padding:18px 12px 32px;gap:12px}.page-head{flex-direction:column}.head-actions{width:100%}.head-actions .btn{flex:1}.grid{gap:9px}.stat{padding:13px}.stat-value{font-size:23px}.stat-note{font-size:10px}.center-banner{padding:18px}.center-banner h2{font-size:18px}.panel-head,.panel-body{padding:15px}.task{grid-template-columns:minmax(0,1fr) 74px auto;gap:8px}.login-card{padding:26px 22px}.top-actions{gap:7px}.btn-ghost{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">✓</div><div>Гарантийные центры<small>личный кабинет</small></div></div>
+ <div class="top-actions" id="topActions"><div class="user-chip"><div class="avatar" id="avatar">ГЦ</div><span class="user-name" id="topName">Не авторизован</span></div><button class="btn btn-ghost hidden" id="logoutBtn">Выйти</button></div>
+</header>
+<section id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="login-emblem">⌁</div>
+  <h1>Вход в личный кабинет</h1>
+  <p>Используйте существующую учётную запись гарантийного центра. Новые аккаунты здесь не создаются.</p>
+  <form id="loginForm">
+   <label class="field"><span>Электронная почта или телефон</span><input id="loginId" autocomplete="username" required placeholder="Введите логин"></label>
+   <label class="field"><span>Пароль</span><input id="password" type="password" autocomplete="current-password" required placeholder="Введите пароль"></label>
+   <div id="loginError" class="notice error hidden" role="alert"></div>
+   <button class="btn btn-primary" id="loginBtn" type="submit">Войти в кабинет</button>
+  </form>
+  <div class="login-foot">Защищённый вход · данные доступны согласно вашей роли</div>
+ </div>
+</section>
+<div id="appShell" class="shell hidden">
+ <aside class="sidebar">
+  <div class="side-label">Рабочее пространство</div>
+  <button class="nav-btn active" data-view="home"><span class="nav-icon">▦</span>Обзор</button>
+  <button class="nav-btn" data-view="plan" id="planNav"><span class="nav-icon">☷</span>Мой план</button>
+  <button class="nav-btn hidden" data-view="centers" id="centersNav"><span class="nav-icon">⌂</span>Гарантийные центры</button>
+  <button class="nav-btn hidden" data-view="progress" id="progressNav"><span class="nav-icon">◷</span>Прогресс чек-листов</button>
+ </aside>
+ <main class="main">
+  <div id="content"><div class="loading"><div class="spinner"></div>Загружаем данные кабинета…</div></div>
+ </main>
+</div>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
+const SUPABASE_URL="https://fecigiwjtbtabnsfsdym.supabase.co";
+const SUPABASE_KEY="sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
+const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+let session=null,profile=null,plan=null,centers=[],progress=[],checklists=[],activeView="home",loading=false;
+const isStaff=()=>profile&&["admin","developer"].includes(profile.role);
+const isEmployee=()=>profile&&["employee","assistant"].includes(profile.role);
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const date=value=>value?new Date(value).toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
+const statusLabel=status=>({done:"Завершён",working:"В работе",paperwork:"Оформление",review:"Требует проверки",started:"Начат",todo:"Не начат"}[status]||"Не начат");
+const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",review:"review",started:"working"}[status]||"");
+const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
+function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
+function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("planNav").classList.toggle("hidden",!isEmployee());$("centersNav").classList.toggle("hidden",!isStaff());$("progressNav").classList.toggle("hidden",!isStaff());}
+async function loadContext(){
+ const {data,error}=await db.rpc("current_user_auth_context");
+ if(error)throw error;
+ profile=Array.isArray(data)?data[0]:data;
+ if(!profile||!profile.user_id)throw new Error("Для этой учётной записи не найден профиль доступа. Обратитесь к администратору.");
+ if(isEmployee()){
+  const {data:myPlan,error:planError}=await db.rpc("tmh_test_center_plan_my_plan");
+  if(planError)throw planError;
+  plan=myPlan||{linked:false,enabled:false,rows:[],locations:[]};
+  const {data:p,error:progressError}=await db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100);
+  if(progressError)throw progressError;progress=p||[];
+  const {data:c,error:checkError}=await db.from("checklists").select("id,title,equipment_type,revision,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10);
+  if(checkError)throw checkError;checklists=c||[];
+ }else if(isStaff()){
+  const {data:membership,error:membershipError}=await db.rpc("tmh_test_center_plan_membership_overview");
+  if(membershipError)throw membershipError;centers=Array.isArray(membership)?membership:[];
+  const {data:p,error:progressError}=await db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500);
+  if(progressError)throw progressError;progress=p||[];
+ }else{throw new Error("Для роли «"+profile.role+"» кабинет пока не настроен. Обратитесь к разработчику.");}
+}
+function header(title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">Гарантийные центры / кабинет</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'<button class="btn btn-light" id="refreshBtn">↻ Обновить данные</button>')+'</div></div>';}
+function stat(label,value,note,icon){return '<div class="stat"><div class="stat-top"><span>'+label+'</span><span class="stat-icon">'+icon+'</span></div><div class="stat-value">'+value+'</div><div class="stat-note">'+note+'</div></div>';}
+function empty(title,desc){return '<div class="empty"><strong>'+title+'</strong>'+desc+'</div>';}
+function renderHome(){
+ const done=progress.filter(x=>percent(x.percent)>=100).length,active=progress.filter(x=>percent(x.percent)>0&&percent(x.percent)<100).length,avg=progress.length?Math.round(progress.reduce((s,x)=>s+percent(x.percent),0)/progress.length):0;
+ let html=header("Обзор","Сводка по работе и выполнению чек-листов.");
+ if(isEmployee()){
+  html+='<div class="center-banner"><div><div class="kicker">Ваш гарантийный центр</div><h2>'+esc(profile.center_name||"Центр не привязан")+'</h2><p>'+esc(profile.display_name)+' · сотрудник</p></div><div class="banner-mark">⌂</div></div>';
+  html+='<div class="grid">'+stat("Задач в плане",plan?.rows?.length||0,"Назначено вашему центру","▤")+stat("Чек-листы",checklists.length,"Сохранено в облаке","☁")+stat("В работе",active,"Есть текущий прогресс","◷")+stat("Завершено",done,"По сохранённому прогрессу","✓")+'</div>';
+  html+='<section class="panel"><div class="panel-head"><div><h2>Последние чек-листы</h2><p>Ваши сохранённые документы</p></div><button class="btn btn-light" data-go="plan">Открыть план</button></div><div class="panel-body">';
+  html+=checklists.length?checklists.slice(0,5).map(c=>'<div class="progress-row"><b>'+esc(c.title||c.equipment_type||"Чек-лист")+'</b><span>Ред. '+esc(c.revision)+' · '+date(c.updated_at)+'</span></div>').join(""):empty("Пока нет сохранённых чек-листов","Созданные вами документы появятся здесь.");
+  html+='</div></section>';
+ }else{
+  const accountCount=centers.reduce((n,c)=>n+(c.accounts||[]).length,0);
+  html+='<div class="grid">'+stat("Гарантийные центры",centers.length,"В справочнике","⌂")+stat("Учётные записи",accountCount,"Привязано к центрам","♙")+stat("Чек-листы в работе",active,"Есть активный прогресс","◷")+stat("Средний прогресс",avg+"%","По сохранённым чек-листам","▥")+'</div>';
+  html+='<section class="panel"><div class="panel-head"><div><h2>Состояние центров</h2><p>Сводка по привязкам и доступности плана</p></div><button class="btn btn-light" data-go="centers">Все центры</button></div><div class="table-wrap"><table><thead><tr><th>Гарантийный центр</th><th>Сотрудники</th><th>План</th></tr></thead><tbody>';
+  html+=centers.slice(0,8).map(c=>'<tr><td class="center-name">'+esc(c.center)+'</td><td>'+((c.accounts||[]).length)+'</td><td><span class="status '+(c.enabled?"done":"paperwork")+'">'+(c.enabled?"Активен":"Отключён")+'</span></td></tr>').join("");
+  html+='</tbody></table></div></section>';
+ }
+ html+='<div class="footer">Доступ к информации определяется вашей учётной записью и политиками безопасности базы данных.</div>';
+ $("content").innerHTML=html;bindActions();
+}
+function renderPlan(){
+ let html=header("Мой план","Назначенные работы и статусы выполнения.");
+ if(!plan||!plan.linked){html+='<section class="panel">'+empty("Аккаунт не привязан к гарантийному центру","Попросите администратора проверить привязку вашей учётной записи.")+'</section>';$("content").innerHTML=html;bindActions();return;}
+ if(!plan.enabled){html+='<section class="panel">'+empty("План пока не активирован","Для вашего центра план работ ещё не включён.")+'</section>';$("content").innerHTML=html;bindActions();return;}
+ html+='<div class="center-banner"><div><div class="kicker">План работ</div><h2>'+esc(plan.center||profile.center_name||"Ваш центр")+'</h2><p>Данные актуальны на '+date(plan.sourceDate)+'</p></div><div class="banner-mark">☷</div></div>';
+ const rows=plan.rows||[];
+ html+='<div class="grid">'+stat("Объекты",rows.length,"В текущем плане","▤")+stat("Точки",(plan.locations||[]).length,"Места выполнения","⌖")+stat("Требуют проверки",rows.filter(r=>r.needsReview).length,"Обратите внимание","!")+stat("Назначения",rows.reduce((n,r)=>n+(r.tasks||[]).length,0),"Всего задач","✓")+'</div>';
+ if(!rows.length)html+='<section class="panel">'+empty("Активных работ нет","Когда для центра появятся назначения, они отобразятся в этом разделе.")+'</section>';
+ rows.forEach(row=>{
+  html+='<article class="work-card"><div class="work-top"><div><div class="work-title">'+esc(row.series||"")+' · № '+esc(row.number||"—")+'</div><div class="work-sub">'+esc(row.location||"Место не указано")+' · '+esc(row.repair||"Ремонт не указан")+(row.depot?" · "+esc(row.depot):"")+'</div></div>'+(row.needsReview?'<span class="status review">Проверить</span>':'<span class="status working">В плане</span>')+'</div>';
+  if((row.tasks||[]).length){html+='<div class="task-list">'+row.tasks.map(t=>{const ex=t.execution||{},p=percent(ex.percent);return '<div class="task"><div><div class="task-name">'+esc(t.title||t.code||"Задача")+'</div><div class="task-meta">'+esc(t.mode||"")+(t.linked?" · чек-лист привязан":" · чек-лист не начат")+'</div></div><div class="progress-line"><span style="width:'+p+'%"></span></div><div class="task-percent">'+p+'%<div class="subtext">'+statusLabel(ex.status)+'</div></div></div>';}).join("")+'</div>';}else html+='<div class="work-sub" style="margin-top:12px">Назначения по объекту пока отсутствуют.</div>';
+  html+='</article>';
+ });
+ $("content").innerHTML=html;bindActions();
+}
+function renderCenters(){
+ let html=header("Гарантийные центры","Управление обзором доступов и статуса плана.");
+ html+='<section class="panel"><div class="table-wrap"><table><thead><tr><th>Центр</th><th>Сотрудники</th><th>Состояние плана</th></tr></thead><tbody>';
+ html+=centers.map(c=>'<tr><td><div class="center-name">'+esc(c.center)+'</div><div class="subtext">ID '+esc(c.centerId)+'</div></td><td>'+((c.accounts||[]).map(a=>'<div>'+esc(a.displayName||"Сотрудник")+'</div><div class="subtext">'+esc(a.role)+'</div>').join("")||"—")+'</td><td><span class="status '+(c.enabled?"done":"paperwork")+'">'+(c.enabled?"Активен":"Отключён")+'</span></td></tr>').join("");
+ html+='</tbody></table></div></section>';
+ $("content").innerHTML=html;bindActions();
+}
+function renderProgress(){
+ const map=new Map();centers.forEach(c=>(c.accounts||[]).forEach(a=>map.set(a.userId,{name:a.displayName,center:c.center})));
+ let html=header("Прогресс чек-листов","Последние сохранённые показатели по всем доступным центрам.");
+ html+='<section class="panel"><div class="panel-head"><div><h2>Сохранённый прогресс</h2><p>Записи из журнала прогресса чек-листов</p></div><span class="status working">'+progress.length+' записей</span></div>';
+ html+='<div class="table-wrap"><table><thead><tr><th>Сотрудник / центр</th><th>Объект</th><th>Режим</th><th>Прогресс</th><th>Обновлено</th></tr></thead><tbody>';
+ html+=progress.map(p=>{const person=map.get(p.owner_id)||{};const value=percent(p.percent);return '<tr><td><strong>'+esc(person.name||"Пользователь")+'</strong><div class="subtext">'+esc(person.center||"Центр не определён")+'</div></td><td>'+esc(p.series||"")+' · № '+esc(p.loco_number||"—")+'</td><td>'+esc(p.mode||"—")+'</td><td style="min-width:130px"><div class="progress-row"><b>'+value+'%</b><span>'+Math.round((Number(p.active_seconds)||0)/60)+' мин</span></div><div class="progress-line"><span style="width:'+value+'%"></span></div></td><td>'+date(p.updated_at)+'</td></tr>';}).join("");
+ html+='</tbody></table></div>';
+ if(!progress.length)html+=empty("Пока нет сохранённого прогресса","После сохранения сотрудниками прогресс появится в этом списке.");
+ html+='</section>';$("content").innerHTML=html;bindActions();
+}
+function bindActions(){
+ const refresh=$("refreshBtn");if(refresh)refresh.addEventListener("click",()=>refreshData(refresh));
+ document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.go)));
+}
+function navigate(view){
+ if(view==="plan"&&!isEmployee())view="home";
+ if(["centers","progress"].includes(view)&&!isStaff())view="home";
+ activeView=view;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ ({home:renderHome,plan:renderPlan,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
+}
+async function refreshData(button){
+ if(loading)return;loading=true;setBusy(button,true,"Обновляем…");
+ try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
+ finally{loading=false;setBusy(button,false);}
+}
+async function enterApp(){
+ try{await loadContext();showApp();navigate("home");}
+ catch(e){showLogin(e.message||"Не удалось загрузить профиль");await db.auth.signOut();}
+}
+$("loginForm").addEventListener("submit",async event=>{
+ event.preventDefault();$("loginError").classList.add("hidden");const button=$("loginBtn");setBusy(button,true,"Проверяем данные…");
+ const identity=$("loginId").value.trim(),password=$("password").value;
+ try{
+  const credentials=identity.includes("@")?{email:identity,password}:{phone:identity,password};
+  const {data,error}=await db.auth.signInWithPassword(credentials);
+  if(error)throw error;session=data.session;await enterApp();
+ }catch(e){showLogin(e.message==="Invalid login credentials"?"Неверный логин или пароль. Проверьте раскладку и попробуйте ещё раз.":e.message||"Не удалось выполнить вход.");}
+ finally{setBusy(button,false);}
+});
+$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();session=null;profile=null;plan=null;progress=[];centers=[];showLogin();});
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+db.auth.onAuthStateChange((_event,newSession)=>{session=newSession;if(newSession){if(!$("appShell").classList.contains("hidden"))return;setTimeout(()=>enterApp(),0);}else{profile=null;showLogin();}});
+const {data:initial}=await db.auth.getSession();session=initial.session;if(session)await enterApp();else showLogin();
+</script>
+</body>
+</html>
