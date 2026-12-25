@@ -352,7 +352,7 @@ async function renderBiChecklist(){
    const record={key:String(key),payload,photoKeys:Object.keys(photoMap||{}),updatedAt:new Date().toISOString()};
    localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
    localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));
-   if(navigator.onLine)flushChecklistQueue();
+   if(navigator.onLine){const photoSave=window.__psSync?window.__psSync():Promise.resolve(true);Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
   }catch(error){console.warn("Не удалось поставить чек-лист в очередь синхронизации:",error);}
  };
  try{
