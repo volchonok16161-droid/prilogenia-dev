@@ -441,6 +441,7 @@ async function renderNativeChecklist(mode){
   nativeChecklistNode=nativeChecklistNodes[mode];
   $("content").querySelector(".loading")?.remove();
   $("content").appendChild(nativeChecklistNode);
+  applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
   observeChecklistHeader();
   if(!document.getElementById(mode+"NativeCss")){
    const css=document.createElement("link");css.id=mode+"NativeCss";css.rel="stylesheet";css.href="./checklists/"+mode+"-native.css";document.head.appendChild(css);
@@ -492,11 +493,13 @@ async function renderBiChecklist(){
    biChecklistNode=holder.firstElementChild;
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
+   applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
    observeChecklistHeader();
    const css=document.createElement("link");css.rel="stylesheet";css.href="./checklists/bi-native.css";document.head.appendChild(css);
   }else{
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
+   applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
    observeChecklistHeader();
   }
   if(!biChecklistScriptLoaded){
