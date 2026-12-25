@@ -1,7 +1,5 @@
 (function(){
 
-</script>
-<script>
 /* ========================================================================
    АВТОРИЗАЦИЯ
    ======================================================================== */
@@ -1088,9 +1086,9 @@ function saveAsHtmlFile(){loadState();const type=STATE.general.type||'';const nu
 const htmlContent='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 const stateJson=JSON.stringify(STATE).replace(/<\//g,'<\\/');
 const modeJson=JSON.stringify(MODE||'complex').replace(/<\//g,'<\\/');
-const embeddedScript=`<script id="__embedded_mode">\nwindow.__EMBEDDED_MODE = ${modeJson};\n</script>\n<script id="__embedded_state">\nwindow.__EMBEDDED_STATE = ${stateJson};\n</script>\n`;
+const embeddedScript=`<script id="__embedded_mode">\nwindow.__EMBEDDED_MODE = ${modeJson};\n<\/script>\n<script id="__embedded_state">\nwindow.__EMBEDDED_STATE = ${stateJson};\n<\/script>\n`;
 let newHtml=htmlContent;
-newHtml=newHtml.replace(/<script[^>]*>\s*(?:const\s+|var\s+|window\.)__EMBEDDED_(?:MODE|STATE)[\s\S]*?</script>\s*/g,'');
+newHtml=newHtml.replace(/<script[^>]*>\s*(?:const\s+|var\s+|window\.)__EMBEDDED_(?:MODE|STATE)[\s\S]*?<\/script>\s*/g,'');
 const headClose='</head>';const hi=newHtml.indexOf(headClose);
 if(hi!==-1)newHtml=newHtml.slice(0,hi)+embeddedScript+newHtml.slice(hi);
 else{const bc='</body>';const bi=newHtml.indexOf(bc);if(bi!==-1)newHtml=newHtml.slice(0,bi)+embeddedScript+newHtml.slice(bi);}
