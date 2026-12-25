@@ -57,7 +57,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key !== CACHE_VERSION)
+          .filter((key) => key.startsWith("checklist-") && key !== CACHE_VERSION)
           .map((key) => caches.delete(key))
       )
     )
