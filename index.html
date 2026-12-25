@@ -319,25 +319,10 @@ async function flushChecklistQueue(){
   }while(checklistSyncAgain);
  }finally{checklistSyncRunning=false;if(checklistSyncAgain)flushChecklistQueue();}
 }
-function renderChecklists(){
- const html=header("Чек-листы","Документы сохраняются на устройстве и синхронизируются с Supabase при появлении интернета.")+
- '<section class="panel" style="padding:0;overflow:hidden"><iframe id="checklistsFrame" title="Чек-листы" src="./checklists/index.html" style="display:block;width:100%;height:calc(100vh - 190px);min-height:680px;border:0;background:#f0f6fc"></iframe></section>';
- $("content").innerHTML=html;bindActions();
- const frame=$("checklistsFrame");
- frame.addEventListener("load",async()=>{
-  const documents=await checklistDocsForFrame();
-  frame.contentWindow.postMessage({type:"cabinet-auth",auth:{userId:session.user.id,role:profile.role,displayName:profile.display_name,centerName:profile.center_name},documents},location.origin);
-  flushChecklistQueue();
- });
-}
-window.addEventListener("message",event=>{
- if(event.origin!==location.origin||event.source!==$("checklistsFrame")?.contentWindow||event.data?.type!=="cabinet-checklist-save")return;
- const record=event.data.record;if(!record?.key||!record.payload)return;
- try{localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));}catch(e){}
- flushChecklistQueue();
-});
-window.addEventListener("online",flushChecklistQueue);
+function renderChecklists(){location.href="./checklists/index.html";}
+
 function navigate(view){
+ if(view==="checklists"){location.href="./checklists/index.html";return;}
  if(view==="plan"&&!isEmployee())view="home";
  if(["centers","progress"].includes(view)&&!isStaff())view="home";
  activeView=view;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
