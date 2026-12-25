@@ -375,6 +375,23 @@ function renderChecklists(){
 function loadChecklistScript(src){
  return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить модуль чек-листа: "+src));document.body.appendChild(script);});
 }
+let cabinetHeaderResizeObserver=null;
+function syncChecklistStickyOffset(){
+ const header=document.querySelector(".topbar");
+ if(!header||!biChecklistNode)return;
+ biChecklistNode.style.setProperty("--cabinet-sticky-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
+}
+function observeChecklistHeader(){
+ syncChecklistStickyOffset();
+ const header=document.querySelector(".topbar");
+ if(!header)return;
+ if(cabinetHeaderResizeObserver)cabinetHeaderResizeObserver.disconnect();
+ if("ResizeObserver" in window){
+  cabinetHeaderResizeObserver=new ResizeObserver(syncChecklistStickyOffset);
+  cabinetHeaderResizeObserver.observe(header);
+ }
+ window.addEventListener("resize",syncChecklistStickyOffset,{passive:true});
+}
 async function renderBiChecklist(){
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
@@ -409,10 +426,12 @@ async function renderBiChecklist(){
    biChecklistNode=holder.firstElementChild;
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
+   observeChecklistHeader();
    const css=document.createElement("link");css.rel="stylesheet";css.href="./checklists/bi-native.css";document.head.appendChild(css);
   }else{
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
+   observeChecklistHeader();
   }
   if(!biChecklistScriptLoaded){
    if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
