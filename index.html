@@ -230,14 +230,28 @@ async function readChecklistPhoto(photoKey,checklistKey){
 async function checklistBlobToDataUrl(blob){
  return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(blob);});
 }
+async function writeChecklistPhoto(photoKey,dataUrl){
+ const photoDb=await new Promise((resolve,reject)=>{
+  const request=indexedDB.open("checklist_photos_db",1);
+  request.onupgradeneeded=()=>{const value=request.result;if(!value.objectStoreNames.contains("photos"))value.createObjectStore("photos");};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ });
+ await new Promise((resolve,reject)=>{
+  const tx=photoDb.transaction("photos","readwrite");
+  tx.objectStore("photos").put(dataUrl,photoKey);
+  tx.oncomplete=()=>{photoDb.close();resolve(true);};
+  tx.onerror=()=>{photoDb.close();reject(tx.error);};
+  tx.onabort=()=>{photoDb.close();reject(tx.error);};
+ });
+}
 async function checklistDocsForFrame(){
  return await Promise.all((checklists||[]).map(async doc=>{
-  const paths=doc.payload?._cloudPhotoPaths||{},photos={};
+  const paths=doc.payload?._cloudPhotoPaths||{};
   for(const [photoKey,path] of Object.entries(paths)){
-   try{const {data,error}=await db.storage.from("checklist-photos").download(path);if(!error&&data){const url=await checklistBlobToDataUrl(data);if(url)photos[photoKey]=url;}}
-   catch(e){}
+   try{const {data,error}=await db.storage.from("checklist-photos").download(path);if(!error&&data){const url=await checklistBlobToDataUrl(data);if(url)await writeChecklistPhoto(photoKey,url);}}
+   catch(e){console.warn("Не удалось восстановить фото чек-листа:",e.message||e);}
   }
-  return {...doc,photos};
+  return doc;
  }));
 }
 function notifyChecklistConflict(key){
