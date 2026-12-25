@@ -292,7 +292,7 @@ async function flushChecklistQueue(){
      localStorage.removeItem("__cabinet_checklist_conflict__"+record.key);
      const current=JSON.parse(localStorage.getItem(queueKey)||"null");
      if(current?.updatedAt===record.updatedAt)localStorage.removeItem(queueKey);
-     const summary={id,title,equipment_type:record.key,revision:nextRevision,updated_at:row.updated_at};
+     const summary={id,title,equipment_type:record.key,payload,revision:nextRevision,updated_at:row.updated_at};
      checklists=[summary,...checklists.filter(x=>x.id!==id)].slice(0,20);
     }catch(error){console.warn("Синхронизация чек-листа отложена:",error.message||error);return;}
    }
