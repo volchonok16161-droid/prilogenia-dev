@@ -159,6 +159,7 @@ async function loadContext(){
 function applyCabinetTheme(theme){
  const allowed=["tmh","light","dark"],value=allowed.includes(theme)?theme:"tmh";
  document.documentElement.dataset.theme=value;
+ document.querySelectorAll("[id$=\"ChecklistRoot\"]").forEach(root=>root.setAttribute("data-theme",value==="light"?"standard":value));
  try{localStorage.setItem("cabinet_theme_v1",value);localStorage.setItem("checklist_theme_v1",value==="light"?"standard":value);}catch(e){}
  document.querySelectorAll("[data-global-theme]").forEach(b=>b.classList.toggle("active",b.dataset.globalTheme===value));
 }
