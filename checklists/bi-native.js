@@ -1888,7 +1888,7 @@ function saveState(silent){
                             if (photoData && photoData.startsWith('data:image')) {
                                 const colIndex = 13 + 2 * i + 1;
                                 const base64Data = photoData.split(',')[1];
-                                const mime = photoData.match(/data:(image/\w+);/)?.[1] || 'image/png';
+                                const mime = photoData.match(/data:(image\/\w+);/)?.[1] || 'image/png';
                                 const extension = mime.split('/')[1] || 'png';
                                 const imageId = workbook.addImage({
                                     base64: base64Data,
