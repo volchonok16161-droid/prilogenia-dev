@@ -2071,6 +2071,8 @@ function saveState(silent){
         function applyTheme(theme) {
             const t = THEME_VALUES.includes(theme) ? theme : 'tmh';
             document.documentElement.setAttribute('data-theme', t);
+            const biRoot = document.getElementById('biChecklistRoot');
+            if (biRoot) biRoot.setAttribute('data-theme', t);
             document.querySelectorAll('#themeSwitch button').forEach(b => {
                 b.classList.toggle('active', b.dataset.themeValue === t);
             });
