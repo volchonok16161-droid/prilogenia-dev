@@ -39,7 +39,7 @@
   <h1>Вход в личный кабинет</h1>
   <p>Используйте существующую учётную запись гарантийного центра. Новые аккаунты здесь не создаются.</p>
   <form id="loginForm">
-   <label class="field"><span>Электронная почта или телефон</span><input id="loginId" autocomplete="username" required placeholder="Введите логин"></label>
+   <label class="field"><span>Название гарантийного центра</span><input id="loginId" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="Например, Абакан"></label>
    <label class="field"><span>Пароль</span><input id="password" type="password" autocomplete="current-password" required placeholder="Введите пароль"></label>
    <div id="loginError" class="notice error hidden" role="alert"></div>
    <button class="btn btn-primary" id="loginBtn" type="submit">Войти в кабинет</button>
@@ -197,7 +197,18 @@ $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();$("loginError").classList.add("hidden");const button=$("loginBtn");setBusy(button,true,"Проверяем данные…");
  const identity=$("loginId").value.trim(),password=$("password").value;
  try{
-  const credentials=identity.includes("@")?{email:identity,password}:{phone:identity,password};
+  let credentials;
+  if(identity.includes("@")){
+   credentials={email:identity,password};
+  }else{
+   const normalized=identity.trim().normalize("NFC").toLowerCase();
+   if(!normalized)throw new Error("Введите название гарантийного центра.");
+   const aliases={"дальневосточное":"хабаровск"};
+   const centerLogin=aliases[normalized]||normalized;
+   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(centerLogin));
+   const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+   credentials={email:"u"+hash.slice(0,63)+"@accounts.invalid",password};
+  }
   const {data,error}=await db.auth.signInWithPassword(credentials);
   if(error)throw error;session=data.session;await enterApp();
  }catch(e){showLogin(e.message==="Invalid login credentials"?"Неверный логин или пароль. Проверьте раскладку и попробуйте ещё раз.":e.message||"Не удалось выполнить вход.");}
