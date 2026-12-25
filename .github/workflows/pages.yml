@@ -31,10 +31,11 @@ jobs:
           checked = 0
           for name in files:
               html = pathlib.Path(name).read_text(encoding="utf-8")
-              for attrs, code in re.findall(r"<script\\b([^>]*)>(.*?)</script\\s*>", html, re.I | re.S):
+              for attrs, code in re.findall(r"<script\b([^>]*)>(.*?)</script\s*>", html, re.I | re.S):
                   if not code.strip():
                       continue
-                  suffix = ".mjs" if re.search(r'type=["\\']module["\\']', attrs, re.I) else ".js"
+                  module = 'type="module"' in attrs.lower() or "type='module'" in attrs.lower()
+                  suffix = ".mjs" if module else ".js"
                   with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as f:
                       f.write(code)
                       f.flush()
