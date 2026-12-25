@@ -231,6 +231,7 @@ async function checklistBlobToDataUrl(blob){
  return await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(blob);});
 }
 async function writeChecklistPhoto(photoKey,dataUrl){
+ const namespace=String(photoKey).split("::")[0];try{localStorage.setItem(namespace+"__photos_idb","1");}catch(e){}
  const photoDb=await new Promise((resolve,reject)=>{
   const request=indexedDB.open("checklist_photos_db",1);
   request.onupgradeneeded=()=>{const value=request.result;if(!value.objectStoreNames.contains("photos"))value.createObjectStore("photos");};
