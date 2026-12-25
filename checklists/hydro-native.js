@@ -14,25 +14,7 @@ function doLogin(){return false;}
 
 function doLogout(){return false;}
 
-function updateUserUI() {
-  const info = document.getElementById('userInfo');
-  const name = document.getElementById('userName');
-  const role = document.getElementById('userRole');
-  if (currentUser) {
-    info.style.display = 'flex';
-    if (currentUser === 'admin') {
-      name.textContent = 'Администратор';
-      role.textContent = '(admin)';
-      role.classList.remove('dim');
-    } else {
-      name.textContent = 'Пользователь';
-      role.textContent = '(user)';
-      role.classList.add('dim');
-    }
-  } else {
-    info.style.display = 'none';
-  }
-}
+function updateUserUI(){const info=document.getElementById('userInfo');if(info)info.style.display='none';}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ (ПОЛНЫЕ) — ОБНОВЛЕНЫ ПО EXCEL
