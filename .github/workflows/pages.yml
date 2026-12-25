@@ -26,20 +26,40 @@ jobs:
       - name: Validate inline JavaScript
         run: |
           python3 - <<'PY'
+          from html.parser import HTMLParser
           import pathlib, re, subprocess, tempfile
-          files = ["index.html", "checklists/index.html"]
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.current = None
+                  self.blocks = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.current = (dict(attrs), [])
+              def handle_data(self, data):
+                  if self.current is not None:
+                      self.current[1].append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.current is not None:
+                      self.blocks.append((self.current[0], "".join(self.current[1])))
+                      self.current = None
           checked = 0
-          for name in files:
-              html = pathlib.Path(name).read_text(encoding="utf-8")
-              for attrs, code in re.findall(r"<script\b([^>]*)>(.*?)</script\s*>", html, re.I | re.S):
+          for name in ["index.html", "checklists/index.html"]:
+              parser = Scripts()
+              parser.feed(pathlib.Path(name).read_text(encoding="utf-8"))
+              for number, (attrs, code) in enumerate(parser.blocks, 1):
                   if not code.strip():
                       continue
-                  module = 'type="module"' in attrs.lower() or "type='module'" in attrs.lower()
+                  module = attrs.get("type", "").lower() == "module"
                   suffix = ".mjs" if module else ".js"
                   with tempfile.NamedTemporaryFile("w", suffix=suffix, encoding="utf-8") as f:
                       f.write(code)
                       f.flush()
-                      subprocess.run(["node", "--check", f.name], check=True)
+                      try:
+                          subprocess.run(["node", "--check", f.name], check=True)
+                      except subprocess.CalledProcessError:
+                          print(f"JavaScript syntax error: {name}, script block {number}, attrs={attrs}")
+                          raise
                   checked += 1
           subprocess.run(["node", "--check", "cabinet-sw.js"], check=True)
           subprocess.run(["node", "--check", "checklists/sw.js"], check=True)
