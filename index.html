@@ -371,13 +371,16 @@ async function renderBiChecklist(){
    const markup=await response.text();
    const holder=document.createElement("div");holder.innerHTML=markup;
    biChecklistNode=holder.firstElementChild;
+   $("content").querySelector(".loading")?.remove();
+   $("content").appendChild(biChecklistNode);
    const css=document.createElement("link");css.rel="stylesheet";css.href="./checklists/bi-native.css";document.head.appendChild(css);
    if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
    await loadChecklistScript("./checklists/bi-native.js");
    biChecklistScriptLoaded=true;
+  }else{
+   $("content").querySelector(".loading")?.remove();
+   $("content").appendChild(biChecklistNode);
   }
-  $("content").querySelector(".loading")?.remove();
-  $("content").appendChild(biChecklistNode);
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть форму БИ")+'</div>');
  }
