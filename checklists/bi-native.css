@@ -1103,3 +1103,102 @@
  #biChecklistRoot .topbar .brand .title-block h1{font-size:11px}
  #biChecklistRoot .mini-stat span{font-size:7px}
 }
+
+
+/* === Native cabinet integration: checklist is a workspace section, not a second app === */
+#biChecklistRoot{
+  --bg:transparent;--panel:#fff;--panel2:#f6f9fc;--line:#e4eaf1;
+  --ink:#172f49;--ink-dim:#718096;--amber:#0a5eb0;--amber-dim:#084e95;
+  width:100%;max-width:100%;min-height:0;padding:0 0 28px!important;
+  margin:0;background:transparent!important;color:#172f49;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  overflow:visible;
+}
+/* The cabinet owns the identity, navigation, user menu and page title. */
+#biChecklistRoot>.topbar{display:none!important}
+#biChecklistRoot #loginModal,#biChecklistRoot #continueDialog{display:none!important}
+#biChecklistRoot .user-info,#biChecklistRoot #themeSwitch{display:none!important}
+#biChecklistRoot .stat-bar{
+  position:static!important;top:auto!important;z-index:auto!important;
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:0;margin:0 0 16px;padding:13px 15px;
+  color:#53677e;background:#fff;border:1px solid #e4eaf1;border-radius:14px;
+  box-shadow:0 7px 22px #1e3a5a06;min-height:0;
+}
+#biChecklistRoot .mini-stat{
+  display:flex;align-items:baseline;justify-content:center;gap:7px;
+  padding:2px 8px;border:0!important;border-right:1px solid #e8edf3!important;
+  color:#718096;font-size:11px;white-space:nowrap;
+}
+#biChecklistRoot .mini-stat:last-of-type{border-right:0!important}
+#biChecklistRoot .mini-stat b{font-size:20px;line-height:1.2;color:#18324e;font-weight:750}
+#biChecklistRoot .mini-stat.ok b{color:#16845b}
+#biChecklistRoot .mini-stat.bad b{color:#c24141}
+#biChecklistRoot .mini-stat span{font-size:10px;text-transform:uppercase;letter-spacing:.025em}
+#biChecklistRoot .mini-progress{grid-column:1/-1;height:4px;margin:10px 0 0;background:#edf1f6;border-radius:20px}
+#biChecklistRoot .mini-progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#0a5eb0,#39a0e8)}
+#biChecklistRoot .wrap{width:100%;max-width:none;margin:0;padding:0}
+#biChecklistRoot .section-title{
+  display:flex;align-items:center;gap:12px;margin:20px 2px 10px;
+  color:#245b8b;font-size:12px;font-weight:750;letter-spacing:.12em;
+  text-transform:uppercase;
+}
+#biChecklistRoot .section-title:after{content:"";height:1px;flex:1;background:#e1e9f1}
+#biChecklistRoot .card{
+  margin:0 0 14px;padding:18px 20px;background:#fff;
+  border:1px solid #e4eaf1!important;border-radius:15px;
+  box-shadow:0 7px 22px #1e3a5a06!important;
+}
+#biChecklistRoot .field label,
+#biChecklistRoot .field>label{color:#53677e;font-weight:650}
+#biChecklistRoot .field input,#biChecklistRoot .field select,
+#biChecklistRoot .frow input[type=text],#biChecklistRoot .frow select{
+  border:1px solid #dce5ee;border-radius:10px;background:#fbfcfe;
+  color:#203a56;box-shadow:none;
+}
+#biChecklistRoot .field input:focus,#biChecklistRoot .field select:focus,
+#biChecklistRoot .frow input:focus,#biChecklistRoot .frow select:focus{
+  outline:none;border-color:#78aede;box-shadow:0 0 0 3px #0a5eb014;
+}
+#biChecklistRoot .equip{
+  margin:0 0 14px;border:1px solid #e1e8f0!important;border-radius:14px;
+  overflow:hidden;box-shadow:0 7px 22px #1e3a5a06!important;
+}
+#biChecklistRoot .equip>.eh{
+  background:#f4f8fc!important;border-bottom:1px solid #e1e8f0!important;
+  color:#18324e;padding:14px 16px;
+}
+#biChecklistRoot .equip>.eh h2{color:#18324e!important}
+#biChecklistRoot .inst{background:#f8fafc!important;border-color:#e4eaf1!important}
+#biChecklistRoot .footbar{
+  position:static!important;bottom:auto!important;z-index:auto!important;
+  display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:12px 0 0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+#biChecklistRoot .footbar .btn{
+  min-height:42px;border:1px solid #dce5ee!important;border-radius:10px;
+  background:#fff;color:#35536f;padding:9px 13px;font-size:12px;
+}
+#biChecklistRoot .footbar .btn.primary{
+  color:#fff;background:#0a5eb0;border-color:#0a5eb0!important;
+}
+#biChecklistRoot .footbar .btn.danger{color:#b43e3e;background:#fff}
+#biChecklistRoot .toast{z-index:100}
+#biChecklistRoot .scroll-top-btn{z-index:20}
+@media(max-width:640px){
+  #biChecklistRoot{padding-bottom:18px!important}
+  #biChecklistRoot .stat-bar{padding:10px 5px;margin-bottom:12px;border-radius:12px}
+  #biChecklistRoot .mini-stat{gap:3px;padding:3px 2px;flex-direction:column;align-items:center;white-space:normal;text-align:center}
+  #biChecklistRoot .mini-stat b{font-size:17px}
+  #biChecklistRoot .mini-stat span{font-size:8px;line-height:1.2}
+  #biChecklistRoot .wrap{padding:0}
+  #biChecklistRoot .section-title{margin:17px 2px 9px;font-size:11px}
+  #biChecklistRoot .card{padding:13px;border-radius:12px;margin-bottom:12px}
+  #biChecklistRoot .field{margin-bottom:13px}
+  #biChecklistRoot .field input,#biChecklistRoot .field select,
+  #biChecklistRoot .frow input[type=text],#biChecklistRoot .frow select{
+    width:100%;min-width:0;min-height:46px;font-size:16px
+  }
+  #biChecklistRoot .footbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:14px}
+  #biChecklistRoot .footbar .btn{width:100%;min-width:0;white-space:normal;padding:9px 7px;font-size:11px}
+}
