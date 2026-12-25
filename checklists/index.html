@@ -15486,7 +15486,7 @@ function checkAuth() {
  try{localStorage.removeItem("checklist_user");}catch(e){}
  updateUserUI();return true;
 }
-const DEV_CREDENTIALS=null;function __devPassOk(){return false;}
+
 function doLogin(){return false;}
 function doLogout(){return false;}
 function updateUserUI(){const info=document.getElementById('userInfo');const name=document.getElementById('userName');const role=document.getElementById('userRole');if(currentUser){info.style.display='flex';if(currentUser==='admin'){const a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);const dev=!!a&&a.role==='developer';name.textContent=dev?'Разработчик':'Администратор';role.textContent=dev?'(developer)':'(admin)';role.classList.remove('dim');}else{name.textContent='Пользователь';role.textContent='(user)';role.classList.add('dim');}}else{info.style.display='none';}}
@@ -16725,7 +16725,7 @@ function init(){
 window.__queueCloudState=function(key,state){
  try{
   var payload=(typeof __psLight==="function")?__psLight():state;
-  var record={key:String(key),payload:payload,updatedAt:new Date().toISOString()};
+  var photoMap=(typeof __psCollect==="function")?__psCollect():{};var record={key:String(key),payload:payload,photoKeys:Object.keys(photoMap),updatedAt:new Date().toISOString()};
   localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
   localStorage.setItem("__cabinet_checklist_pending__"+record.key,JSON.stringify(record));
   window.parent.postMessage({type:"cabinet-checklist-save",record:record},location.origin);
@@ -16733,6 +16733,7 @@ window.__queueCloudState=function(key,state){
 };
 window.addEventListener("message",function(event){
  if(event.origin!==location.origin||!event.data)return;
+ if(event.data.type==="cabinet-checklist-conflict"){try{showToast("⚠️ Есть изменения на другом устройстве. Ваш черновик сохранён на телефоне; проверьте конфликт перед повторной отправкой.");}catch(e){}return;}
  if(event.data.type!=="cabinet-auth")return;
  var auth=event.data.auth||{};
  if(!auth.userId||!auth.role)return;
@@ -16745,13 +16746,28 @@ window.addEventListener("message",function(event){
   try{
    var key=String(doc.equipment_type||"");
    if(!key||!doc.payload)return;
+   var payload=JSON.parse(JSON.stringify(doc.payload));
+   var photos=doc.photos||{};
+   Object.keys(photos).forEach(function(photoKey){
+    var parts=photoKey.split("::");if(parts.length<3||parts[0]!==key)return;
+    var iid=parts[1],field=parts.slice(2).join("::");
+    if(!payload.values)payload.values={};if(!payload.values[iid])payload.values[iid]={};
+    payload.values[iid][field]=photos[photoKey];
+   });
+   delete payload._cloudPhotoPaths;
+   localStorage.setItem("__checklist_cloud_revision__"+key,String(doc.revision||0));
    var local=localStorage.getItem(key);
    var localAt=Date.parse(localStorage.getItem("__checklist_local_updated__"+key)||"");
    var remoteAt=Date.parse(doc.updated_at||doc.created_at||"");
-   if(!local||(!localAt||remoteAt>localAt))localStorage.setItem(key,JSON.stringify(doc.payload));
+   if(!local||(!localAt||remoteAt>localAt))localStorage.setItem(key,JSON.stringify(payload));
   }catch(e){}
  });
- try{if(typeof loadState==="function"){loadState();if(typeof renderGeneral==="function")renderGeneral();if(typeof renderEquip==="function")renderEquip();if(typeof updateStats==="function")updateStats();}}catch(e){}
+ try{
+  if(typeof MODE!=="undefined"&&MODE){
+   if(typeof EMBEDDED_MODES!=="undefined"&&EMBEDDED_MODES.indexOf(MODE)!==-1){showEmbeddedApp(MODE);if(typeof updateModePicker==="function")updateModePicker();}
+   else if(typeof showContinueDialogOrStart==="function")showContinueDialogOrStart();
+  }
+ }catch(e){}
  if(window.__devRefresh)window.__devRefresh();
 });
 
