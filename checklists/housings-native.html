@@ -1,0 +1,96 @@
+<div id="housingsChecklistRoot" data-theme="tmh">
+<div id="nativeApp">
+<div class="topbar">
+    <div class="brand">
+        <div class="logo-block">
+            <div class="tmh-logo"><span class="tmh">ТМХ</span><span class="tmh-sub">трансмашхолдинг</span></div>
+            <div class="divider"></div>
+            <div class="nevz-logo"><span class="nevz">НЭВЗ</span><span class="nevz-sub">новочеркасский<br>электровозостроительный<br>завод</span></div>
+        </div>
+        <span class="tag" id="locomotiveTypeTag">—</span>
+        <div class="title-block">
+            <h1 id="modeTitle">Чек-лист проверки при выполнении ТР-50, ТР-250, ТР-500</h1>
+            <small id="modeSubtitle">Осмотр производится по локомотивам с пробегом до ТР-500</small>
+        </div>
+    </div>
+     <div class="theme-switch" id="themeSwitch">
+        <button type="button" data-theme-value="tmh">ТМХ</button>
+        <button type="button" class="active" data-theme-value="standard">Светлая</button>
+        <button type="button" data-theme-value="dark">Тёмная</button>
+    </div>
+    <div class="user-info" id="userInfo" style="display:none;">
+        <span>👤 <span id="userName">Пользователь</span></span>
+        <span class="role" id="userRole">(user)</span>
+        <button class="logout-btn" id="logoutBtn">Выход</button>
+    </div>
+</div>
+<div class="stat-bar" id="statBar">
+    <div class="mini-stat"><b id="statTotal">0</b><span>Поз.</span></div>
+    <div class="mini-stat ok"><b id="statOk">0</b><span>Без замеч.</span></div>
+    <div class="mini-stat bad"><b id="statBad">0</b><span>Несоотв.</span></div>
+    <div class="mini-stat fill"><b id="statFilled">0%</b><span>Заполнено</span></div>
+    <div class="mini-progress"><div class="mini-progress-fill" id="statProgressFill"></div></div>
+</div>
+<div class="wrap">
+    <div class="section-title">Общие данные</div>
+    <div class="card"><div class="grid" id="generalGrid"></div></div>
+    <div class="section-title">Выбор секций</div>
+    <div class="card"><div id="sectionsSelection" style="margin-top:0;"></div></div>
+    <div class="section-title">Выбор чек‑листа</div>
+    <div class="card picker-wrap"><div class="picker" id="picker"></div></div>
+    <div style="margin-top:20px;">
+        <button class="nav-btn" id="toggleNavBtn">
+            🔍 Показать позиции, требующие уведомления
+            <span class="badge" id="noticeCount">0</span>
+        </button>
+    </div>
+    <div class="notice-list" id="noticeList">
+        <div class="empty" id="emptyMsg">Нет позиций, требующих уведомления</div>
+    </div>
+    <div id="equipRoot"></div>
+</div>
+<div class="footbar">
+    <button class="btn primary" id="btnSave">💾 Сохранить в браузере</button>
+    <button class="btn" id="btnSaveHtml">💾 Сохранить как файл</button>
+    <button class="btn" id="btnExport" title="Экспорт доступен только при 100% заполнении (для пользователей)">📷 Экспорт Excel</button>
+    <button class="btn" id="btnExportJson">📤 Экспорт JSON</button>
+    <button class="btn" id="btnImportJson">📥 Загрузить JSON</button>
+    <input type="file" id="jsonFileInput" accept=".json" style="display:none;">
+     <button class="btn" id="btnFindUnfilled">🔍 Найти незаполненное<span class="badge-find" id="findBadge" style="display:none;">0</span></button>
+    <button class="btn danger" id="btnReset">✕ Очистить всё</button>
+</div>
+<button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх">↑</button>
+</div>
+<div class="toast" id="toast"></div>
+<div class="photo-modal-overlay" id="photoModal">
+    <div class="photo-modal">
+        <button class="photo-modal-close" id="photoModalClose">✕</button>
+        <img id="photoModalImg" src="" alt="Фото">
+    </div>
+</div>
+<!-- Модалка авторизации -->
+<div class="modal-overlay" id="loginModal">
+    <div class="modal">
+        <h2>🔐 Авторизация</h2>
+        <p>Введите логин и пароль для доступа к чек-листу</p>
+        <div class="field"><label>Логин</label><input type="text" id="loginInput" placeholder="Введите логин"></div>
+        <div class="field"><label>Пароль</label><input type="password" id="passwordInput" placeholder="Введите пароль"></div>
+        <div class="error" id="loginError">Неверный логин или пароль</div>
+        <div class="btn-row"><button class="btn primary" id="loginBtn" style="flex:1;">Войти</button></div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink-dim);text-align:center;">
+            <div style="margin-top:4px;">Пользователь: любой логин/пароль</div>
+        </div>
+    </div>
+</div>
+<!-- Модалка Продолжить / Новый -->
+<div class="modal-overlay" id="continueDialog" style="display:none;">
+    <div class="modal">
+        <h2>📋 Продолжить или начать новый?</h2>
+        <p>У вас есть сохранённый чек-лист. Что хотите сделать?</p>
+        <div class="btn-row">
+            <button class="btn primary" id="continueBtn">Продолжить заполнять</button>
+            <button class="btn danger" id="newBtn">Начать новый (очистить всё)</button>
+        </div>
+    </div>
+</div>
+</div>
