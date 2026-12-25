@@ -77,14 +77,14 @@ function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(bu
 function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
 function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("planNav").classList.toggle("hidden",!isEmployee());$("centersNav").classList.toggle("hidden",!isStaff());$("progressNav").classList.toggle("hidden",!isStaff());}
 async function loadContext(){
- const {data,error}=await db.rpc("current_user_auth_context");
+ const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
- profile=Array.isArray(data)?data[0]:data;
+ profile={user_id:data.id,display_name:data.display_name,role:data.role,center_name:null};
  if(!profile||!profile.user_id)throw new Error("Для этой учётной записи не найден профиль доступа. Обратитесь к администратору.");
  if(isEmployee()){
   const {data:myPlan,error:planError}=await db.rpc("tmh_test_center_plan_my_plan");
   if(planError)throw planError;
-  plan=myPlan||{linked:false,enabled:false,rows:[],locations:[]};
+  plan=myPlan||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
   const {data:p,error:progressError}=await db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100);
   if(progressError)throw progressError;progress=p||[];
   const {data:c,error:checkError}=await db.from("checklists").select("id,title,equipment_type,revision,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10);
