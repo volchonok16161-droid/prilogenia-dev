@@ -1037,9 +1037,10 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
 }
 </style>
 <style>#loginModal{display:none!important}</style>
-<script>if(window.top===window){window.location.replace("../index.html");}</script>
+
 </head>
 <body>
+<div id="cabinetPageBar" style="position:sticky;top:0;z-index:10000;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#0d3154;color:#fff;font:600 13px system-ui;box-shadow:0 2px 10px #102f5030"><span>Личный кабинет · Чек-листы</span><button type="button" onclick="location.href='../index.html'" style="border:1px solid #ffffff55;border-radius:9px;padding:9px 13px;background:#ffffff18;color:#fff;font:inherit;cursor:pointer">← Назад в кабинет</button></div>
 <div id="nativeApp">
 <div class="topbar">
     <div class="brand">
@@ -4379,7 +4380,98 @@ function saveState(silent){
             if (headCloseIndex !== -1) {
                 newHtml = newHtml.slice(0, headCloseIndex) + embeddedScript + newHtml.slice(headCloseIndex);
             } else {
-                const bodyCloseTag = '</body>';
+                const bodyCloseTag = '
+<script type="module">
+(async function(){
+ const status=(msg)=>{try{if(typeof showToast==="function")showToast(msg);}catch(e){}};
+ try{
+  const {createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+  const db=createClient("https://fecigiwjtbtabnsfsdym.supabase.co","sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){status("Сначала войдите в личный кабинет.");location.replace("../index.html");return;}
+  const {data:profile,error:profileError}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
+  if(profileError)throw profileError;
+  const auth={userId:session.user.id,role:profile.role,displayName:profile.display_name||session.user.email||"Пользователь",centerName:null};
+  const {data:docs,error:docsError}=await db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",session.user.id).order("updated_at",{ascending:false}).limit(20);
+  if(docsError)throw docsError;
+  for(const doc of docs||[]){
+   const paths=doc.payload?._cloudPhotoPaths||{};
+   for(const [photoKey,path] of Object.entries(paths)){
+    try{
+     const {data,error}=await db.storage.from("checklist-photos").download(path);
+     if(error||!data)continue;
+     const dataUrl=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(data);});
+     if(!dataUrl)continue;
+     const photoDb=await new Promise((resolve,reject)=>{const req=indexedDB.open("checklist_photos_db",1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("photos"))req.result.createObjectStore("photos");};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+     await new Promise((resolve,reject)=>{const tx=photoDb.transaction("photos","readwrite");tx.objectStore("photos").put(dataUrl,photoKey);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+     photoDb.close();localStorage.setItem(String(photoKey).split("::")[0]+"__photos_idb","1");
+    }catch(photoError){console.warn("Фото чек-листа не загружено:",photoError);}
+   }
+  }
+  window.postMessage({type:"cabinet-auth",auth,documents:docs||[]},location.origin);
+  const prefix="__cabinet_checklist_pending__";
+  let running=false,again=false;
+  async function photoData(photoKey,key){
+   const parts=String(photoKey).split("::");
+   if(parts.length<3||parts[0]!==key)return null;
+   try{
+    const dbp=await new Promise(resolve=>{const req=indexedDB.open("checklist_photos_db");req.onsuccess=()=>resolve(req.result);req.onerror=()=>resolve(null);});
+    if(dbp&&dbp.objectStoreNames.contains("photos")){
+     const v=await new Promise(resolve=>{const tx=dbp.transaction("photos","readonly");const req=tx.objectStore("photos").get(photoKey);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>resolve(null);});
+     dbp.close();if(v)return v;
+    }
+   }catch(e){}
+   try{const state=JSON.parse(localStorage.getItem(key)||"null");return state?.values?.[parts[1]]?.[parts.slice(2).join("::")]||null;}catch(e){return null;}
+  }
+  async function stableId(key){
+   const bytes=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(session.user.id+"|"+key)));
+   bytes[6]=(bytes[6]&15)|80;bytes[8]=(bytes[8]&63)|128;
+   const h=Array.from(bytes.slice(0,16),b=>b.toString(16).padStart(2,"0")).join("");
+   return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20,32);
+  }
+  async function flush(){
+   if(running){again=true;return;}if(!navigator.onLine)return;running=true;
+   try{do{again=false;const keys=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(prefix))keys.push(k);}
+    for(const qk of keys){
+     let rec;try{rec=JSON.parse(localStorage.getItem(qk)||"null");}catch(e){continue;}
+     if(!rec?.key||!rec.payload)continue;
+     const id=(docs||[]).find(d=>d.equipment_type===rec.key)?.id||await stableId(rec.key);
+     const revKey="__checklist_cloud_revision__"+rec.key,expected=Number(localStorage.getItem(revKey)||0);
+     const {data:existing,error:readError}=await db.from("checklists").select("revision").eq("id",id).maybeSingle();
+     if(readError)throw readError;
+     if((existing&&Number(existing.revision||0)!==expected)||(!existing&&expected!==0)){
+      localStorage.setItem("__cabinet_checklist_conflict__"+rec.key,JSON.stringify({local:rec,serverRevision:existing?.revision??null,detectedAt:new Date().toISOString()}));
+      status("Есть изменения на другом устройстве. Локальная версия сохранена, автоматическая перезапись остановлена.");continue;
+     }
+     const photoPaths={};
+     for(const photoKey of (rec.photoKeys||[])){
+      const dataUrl=await photoData(photoKey,rec.key);if(!dataUrl)throw new Error("Не удалось прочитать локальную фотографию.");
+      const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(String(dataUrl));if(!m)throw new Error("Некорректная фотография.");
+      const raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+      const blob=new Blob([bytes],{type:m[1]||"image/jpeg"}),path=session.user.id+"/"+id+"/"+encodeURIComponent(photoKey);
+      const {error}=await db.storage.from("checklist-photos").upload(path,blob,{upsert:true,contentType:blob.type});if(error)throw error;photoPaths[photoKey]=path;
+     }
+     const payload={...rec.payload};if(Object.keys(photoPaths).length)payload._cloudPhotoPaths=photoPaths;else delete payload._cloudPhotoPaths;
+     const revision=expected+1,title=[payload.general?.type,payload.general?.number].filter(Boolean).join(" № ")||"Чек-лист";
+     const row={id,owner_id:session.user.id,title,equipment_type:rec.key,payload,revision,updated_at:new Date().toISOString()};
+     const result=existing?await db.from("checklists").update(row).eq("id",id).eq("revision",expected).select("revision").maybeSingle():await db.from("checklists").insert(row).select("revision").single();
+     if(result.error)throw result.error;
+     if(!result.data){localStorage.setItem("__cabinet_checklist_conflict__"+rec.key,JSON.stringify({local:rec,serverRevision:revision,detectedAt:new Date().toISOString()}));status("Обнаружен конфликт изменений. Черновик остался на устройстве.");continue;}
+     localStorage.setItem(revKey,String(revision));localStorage.removeItem("__cabinet_checklist_conflict__"+rec.key);
+     const current=JSON.parse(localStorage.getItem(qk)||"null");if(current?.updatedAt===rec.updatedAt)localStorage.removeItem(qk);
+     status("✓ Чек-лист синхронизирован с облаком");
+    }
+   }while(again);}catch(e){console.warn("Синхронизация чек-листа отложена:",e);status("Сохранено на устройстве · синхронизация повторится при подключении.");}
+   finally{running=false;if(again)flush();}
+  }
+  window.addEventListener("message",e=>{if(e.origin!==location.origin||e.source!==window||e.data?.type!=="cabinet-checklist-save")return;const rec=e.data.record;if(!rec?.key||!rec.payload)return;try{localStorage.setItem(prefix+rec.key,JSON.stringify(rec));}catch(err){}flush();});
+  window.addEventListener("online",flush);window.addEventListener("focus",flush);flush();
+  db.auth.onAuthStateChange((event,next)=>{if(!next){location.replace("../index.html");}});
+ }catch(error){console.error("Не удалось подключить чек-листы к кабинету:",error);status("Не удалось проверить вход или загрузить данные. Вернитесь в кабинет и обновите страницу.");}
+})();
+</script>
+</body>';
                 const bodyCloseIndex = newHtml.indexOf(bodyCloseTag);
                 if (bodyCloseIndex !== -1) {
                     newHtml = newHtml.slice(0, bodyCloseIndex) + embeddedScript + newHtml.slice(bodyCloseIndex);
