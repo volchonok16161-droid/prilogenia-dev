@@ -115,14 +115,16 @@ async function loadContext(){
   plan=planResult.data||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
   progress=progressResult.data||[];checklists=checkResult.data||[];
  }else if(isStaff()){
-  const [membershipResult,progressResult]=await Promise.all([
+  const [membershipResult,progressResult,checkResult]=await Promise.all([
    db.rpc("tmh_test_center_plan_membership_overview"),
-   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500)
+   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500),
+   db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(20)
   ]);
   if(membershipResult.error)throw membershipResult.error;
   if(progressResult.error)throw progressResult.error;
+  if(checkResult.error)throw checkResult.error;
   centers=Array.isArray(membershipResult.data)?membershipResult.data:[];
-  progress=progressResult.data||[];
+  progress=progressResult.data||[];checklists=checkResult.data||[];
  }else{throw new Error("Для роли «"+profile.role+"» кабинет пока не настроен. Обратитесь к разработчику.");}
 }
 function header(title,desc,actions){return '<div class="page-head"><div><div class="eyebrow">Гарантийные центры / кабинет</div><h1>'+title+'</h1><p>'+desc+'</p></div><div class="head-actions">'+(actions||'<button class="btn btn-light" id="refreshBtn">↻ Обновить данные</button>')+'</div></div>';}
@@ -247,8 +249,18 @@ function enterApp(){
   try{
    await loadContext();
    if(session?.user?.id!==enteringUserId)return;
+   localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
    showApp();navigate("home");flushChecklistQueue();
   }catch(e){
+   if(!navigator.onLine){
+    try{
+     const cached=JSON.parse(localStorage.getItem("__cabinet_context_cache__")||"null");
+     if(cached&&cached.user_id===enteringUserId&&session?.user?.id===enteringUserId){
+      profile=cached.profile;plan=cached.plan;centers=cached.centers||[];progress=cached.progress||[];checklists=cached.checklists||[];
+      showApp();navigate("checklists");return;
+     }
+    }catch(cacheError){}
+   }
    showLogin(e.message||"Не удалось загрузить профиль");
    await db.auth.signOut();
   }
