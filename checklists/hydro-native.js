@@ -3,48 +3,8 @@
 /* ========================================================================
    АВТОРИЗАЦИЯ
    ======================================================================== */
-const ADMIN_CREDENTIALS = { login: 'admin', passHash: 'c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147' };
-function __sha256(s){var b=new TextEncoder().encode(s),i,j,K=[],H=[],p=2,n=0;
-function fr(x){return((x-Math.floor(x))*4294967296)|0;}
-while(n<64){var c=true;for(i=2;i*i<=p;i++){if(p%i===0){c=false;break;}}if(c){if(n<8)H[n]=fr(Math.pow(p,0.5));K[n]=fr(Math.pow(p,1/3));n++;}p++;}
-var l=b.length,w=new Uint32Array((((l+9+63)>>6)<<4));
-for(i=0;i<l;i++)w[i>>2]|=b[i]<<(24-(i%4)*8);
-w[l>>2]|=0x80<<(24-(l%4)*8);w[w.length-1]=l*8;
-function R(x,k){return(x>>>k)|(x<<(32-k));}
-for(var o=0;o<w.length;o+=16){var W=new Array(64),a=H.slice(0);
-for(i=0;i<64;i++){if(i<16)W[i]=w[o+i];else{var s0=R(W[i-15],7)^R(W[i-15],18)^(W[i-15]>>>3),s1=R(W[i-2],17)^R(W[i-2],19)^(W[i-2]>>>10);W[i]=(W[i-16]+s0+W[i-7]+s1)|0;}
-var S1=R(a[4],6)^R(a[4],11)^R(a[4],25),ch=(a[4]&a[5])^(~a[4]&a[6]),t1=(a[7]+S1+ch+K[i]+W[i])|0,S0=R(a[0],2)^R(a[0],13)^R(a[0],22),mj=(a[0]&a[1])^(a[0]&a[2])^(a[1]&a[2]),t2=(S0+mj)|0;
-a=[(t1+t2)|0,a[0],a[1],a[2],(a[3]+t1)|0,a[4],a[5],a[6]];}
-for(i=0;i<8;i++)H[i]=(H[i]+a[i])|0;}
-var h='';for(i=0;i<8;i++)h+=('00000000'+(H[i]>>>0).toString(16)).slice(-8);return h;}
-function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
-let currentUser = null;
-
-function checkAuth(){const auth=window.__CABINET_AUTH__;if(!auth||!auth.userId||!auth.role)return false;currentUser=(auth.role==="admin"||auth.role==="developer")?"admin":"user";try{localStorage.removeItem("checklist_user");}catch(e){}updateUserUI();return true;}
-
-function doLogin(){return false;}
-
-function doLogout(){return false;}
-
-function updateUserUI() {
-  const info = document.getElementById('userInfo');
-  const name = document.getElementById('userName');
-  const role = document.getElementById('userRole');
-  if (currentUser) {
-    info.style.display = 'flex';
-    if (currentUser === 'admin') {
-      name.textContent = 'Администратор';
-      role.textContent = '(admin)';
-      role.classList.remove('dim');
-    } else {
-      name.textContent = 'Пользователь';
-      role.textContent = '(user)';
-      role.classList.add('dim');
-    }
-  } else {
-    info.style.display = 'none';
-  }
-}
+const ADMIN_CREDENTIALS = null;
+function __sha256(){return '';}
 
 /* ========================================================================
    ДАННЫЕ ИЗ КЖЦ (ПОЛНЫЕ) — ОБНОВЛЕНЫ ПО EXCEL
