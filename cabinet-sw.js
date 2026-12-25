@@ -1,4 +1,4 @@
-const CACHE_VERSION="cabinet-offline-v4";
+const CACHE_VERSION="cabinet-offline-v5";
 const CDN_LIBS=[
  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
  "https://esm.sh/@supabase/supabase-js@2"
