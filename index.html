@@ -357,20 +357,24 @@ async function flushChecklistQueue(){
 }
 
 let biChecklistNode=null,biChecklistLoading=null,biChecklistScriptLoaded=false;
+let nativeChecklistNode=null;
+const nativeChecklistScripts={tt:false,hydro:false};
+const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
 function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
   {id:"complex",title:"Комплексный чек-лист",desc:"Будет перенесён после проверки БИ",icon:"▦"},
   {id:"housings",title:"КМБ · Кожуха",desc:"Будет перенесён после проверки БИ",icon:"▧"},
-  {id:"tt",title:"Тяговый трансформатор",desc:"Будет перенесён после проверки БИ",icon:"ϟ"},
-  {id:"hydro",title:"Гидродемпферы",desc:"Будет перенесён после проверки БИ",icon:"⌁"}
+  {id:"tt",title:"Тяговый трансформатор",desc:"Осмотр тягового трансформатора при ТР-50",icon:"ϟ",ready:true},
+  {id:"hydro",title:"Гидродемпферы",desc:"Осмотр гидродемпферов при ТР-50/ТР-250",icon:"⌁",ready:true}
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
  html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
  $("content").innerHTML=html;
- $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{if(button.dataset.nativeChecklist==="bi")renderBiChecklist();}));
+ $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(mode==="tt"||mode==="hydro")renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
+ if(nativeChecklistNode)nativeChecklistNode.remove();
 }
 function loadChecklistScript(src){
  return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить модуль чек-листа: "+src));document.body.appendChild(script);});
@@ -378,8 +382,9 @@ function loadChecklistScript(src){
 let cabinetHeaderResizeObserver=null;
 function syncChecklistStickyOffset(){
  const header=document.querySelector(".topbar");
- if(!header||!biChecklistNode)return;
- biChecklistNode.style.setProperty("--cabinet-sticky-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
+ const node=nativeChecklistNode||biChecklistNode;
+ if(!header||!node)return;
+ node.style.setProperty("--cabinet-sticky-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
 }
 function observeChecklistHeader(){
  syncChecklistStickyOffset();
@@ -392,6 +397,61 @@ function observeChecklistHeader(){
  }
  window.addEventListener("resize",syncChecklistStickyOffset,{passive:true});
 }
+async function renderNativeChecklist(mode){
+ if(!["tt","hydro"].includes(mode))return;
+ try{if(typeof saveState==="function")saveState(true);}catch(e){}
+ if(biChecklistNode)biChecklistNode.remove();
+ if(nativeChecklistNode)nativeChecklistNode.remove();
+ activeView="checklists";
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
+ const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"]};
+ const [title,subtitle]=titles[mode];
+ $("content").innerHTML=header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>';
+ $("nativeBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
+ window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
+ window.__queueCloudState=(key,state)=>{
+  try{
+   const payload=window.__psLight?window.__psLight():state;
+   const photoMap=window.__psCollect?window.__psCollect():{};
+   const record={key:String(key),payload,photoKeys:Object.keys(photoMap||{}),updatedAt:new Date().toISOString()};
+   localStorage.setItem("__checklist_local_updated__"+record.key,record.updatedAt);
+   localStorage.setItem(CHECKLIST_QUEUE_PREFIX+record.key,JSON.stringify(record));
+   if(navigator.onLine){const photoSave=window.__psSync?window.__psSync():Promise.resolve(true);Promise.resolve(photoSave).finally(()=>flushChecklistQueue());}
+  }catch(error){console.warn("Не удалось поставить чек-лист в очередь синхронизации:",error);}
+ };
+ try{
+  const key=NATIVE_CHECKLIST_KEYS[mode];
+  const cloudDoc=checklists.find(doc=>doc.equipment_type===key||doc.equipment_type===mode);
+  if(cloudDoc?.payload){
+   const local=localStorage.getItem(key);
+   if(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+key)||0)){
+    localStorage.setItem(key,JSON.stringify(cloudDoc.payload));
+    localStorage.setItem("__checklist_cloud_revision__"+key,String(cloudDoc.revision||0));
+   }
+  }
+  await checklistDocsForFrame();
+  if(!nativeChecklistNode){
+   const response=await fetch("./checklists/"+mode+"-native.html");
+   if(!response.ok)throw new Error("Не удалось получить разметку чек-листа ("+response.status+").");
+   const holder=document.createElement("div");holder.innerHTML=await response.text();
+   nativeChecklistNode=holder.firstElementChild;
+  }
+  $("content").querySelector(".loading")?.remove();
+  $("content").appendChild(nativeChecklistNode);
+  observeChecklistHeader();
+  if(!document.getElementById(mode+"NativeCss")){
+   const css=document.createElement("link");css.id=mode+"NativeCss";css.rel="stylesheet";css.href="./checklists/"+mode+"-native.css";document.head.appendChild(css);
+  }
+  if(!nativeChecklistScripts[mode]){
+   if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
+   await loadChecklistScript("./checklists/"+mode+"-native.js");
+   nativeChecklistScripts[mode]=true;
+  }
+ }catch(error){
+  $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть чек-лист")+'</div>');
+ }
+}
+
 async function renderBiChecklist(){
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
@@ -445,6 +505,7 @@ async function renderBiChecklist(){
 
 function navigate(view){
  if(biChecklistNode&&view!=="checklists")biChecklistNode.remove();
+ if(nativeChecklistNode&&view!=="checklists")nativeChecklistNode.remove();
  if(view==="plan"&&!isEmployee())view="home";
  if(["centers","progress"].includes(view)&&!isStaff())view="home";
  activeView=view;document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
