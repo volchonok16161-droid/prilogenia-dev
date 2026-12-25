@@ -5,21 +5,33 @@
    ======================================================================== */
 const ADMIN_CREDENTIALS = null;
 function __sha256(){return '';}
-let currentUser=null;
-function checkAuth(){
- const auth=window.__CABINET_AUTH__;
- if(!auth||!auth.userId||!auth.role)return false;
- currentUser=(auth.role==="admin"||auth.role==="developer")?"admin":"user";
- updateUserUI();return true;
-}
+function __adminPassOk(p){try{return __sha256('tmh-checklist-salt:'+String(p))==='c6a92f1d718a2a74fbbe448c66b70baffa1811636e527d1e3245b6c2e2285147';}catch(e){return false;}}
+let currentUser = null;
+
+function checkAuth(){const auth=window.__CABINET_AUTH__;if(!auth||!auth.userId||!auth.role)return false;currentUser=(auth.role==="admin"||auth.role==="developer")?"admin":"user";updateUserUI();return true;}
+
 function doLogin(){return false;}
+
 function doLogout(){return false;}
-function updateUserUI(){
- const info=document.getElementById('userInfo'),name=document.getElementById('userName'),role=document.getElementById('userRole');
- if(!info)return;
- info.style.display=currentUser?'flex':'none';
- if(name)name.textContent=currentUser==='admin'?'Администратор':'Пользователь';
- if(role)role.textContent=currentUser==='admin'?'(admin)':'(user)';
+
+function updateUserUI() {
+  const info = document.getElementById('userInfo');
+  const name = document.getElementById('userName');
+  const role = document.getElementById('userRole');
+  if (currentUser) {
+    info.style.display = 'flex';
+    if (currentUser === 'admin') {
+      name.textContent = 'Администратор';
+      role.textContent = '(admin)';
+      role.classList.remove('dim');
+    } else {
+      name.textContent = 'Пользователь';
+      role.textContent = '(user)';
+      role.classList.add('dim');
+    }
+  } else {
+    info.style.display = 'none';
+  }
 }
 
 /* ========================================================================
@@ -3677,8 +3689,8 @@ function saveAsHtmlFile() {
 
   let htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
   const stateJson = JSON.stringify(STATE).replace(/<\//g, '<\\/');
-  const embeddedScript = `<script id="__embedded_state">\nwindow.__EMBEDDED_STATE = ${stateJson};\n</script>\n`;
-  htmlContent = htmlContent.replace(/<script[^>]*>\s*(?:const\s+|var\s+|window\.)__EMBEDDED_STATE[\s\S]*?</script>\s*/g, '');
+  const embeddedScript = `<script id="__embedded_state">\nwindow.__EMBEDDED_STATE = ${stateJson};\n<\/script>\n`;
+  htmlContent = htmlContent.replace(/<script[^>]*>\s*(?:const\s+|var\s+|window\.)__EMBEDDED_STATE[\s\S]*?<\/script>\s*/g, '');
   const headCloseTag = '</head>';
   const headCloseIndex = htmlContent.indexOf(headCloseTag);
   if (headCloseIndex !== -1) {
@@ -3919,13 +3931,7 @@ function init() {
 
 init();
 window.__checklistActivate=window.__checklistActivate||{};
-window.__checklistActivate.hydro=function(){
- window.saveState=saveState;
- window.__psLight=__psLight;
- window.__psCollect=__psCollect;
- window.__psSync=__psSync;
- window.__psReady=__psReady;
-};
+window.__checklistActivate.hydro=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
 window.__checklistActivate.hydro();
 
 
