@@ -271,7 +271,7 @@ async function flushChecklistQueue(){
     let record;try{record=JSON.parse(localStorage.getItem(queueKey)||"null");}catch(e){continue;}
     if(!record?.key||!record.payload)continue;
     try{
-     const known=checklists.find(x=>x.equipment_type===record.key);
+     const known=checklists.find(x=>x.equipment_type===record.key||(record.key==="checklist_msud_v1"&&x.equipment_type==="bi"));
      const id=known?.id||await checklistStableId(record.key);
      const revisionKey="__checklist_cloud_revision__"+record.key;
      const expected=Number(localStorage.getItem(revisionKey)||0);
