@@ -3010,29 +3010,10 @@ function getMileageFromData(type,number){if(!type||!number)return null;if(typeof
 function isValidMileage(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return false;var t=getMileageFromData(type,number);if(t!==null)return val>=t;return val>0;}
 function getMileageError(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return 'Введите корректное число (≥ 0)';var t=getMileageFromData(type,number);if(t!==null){if(val<t)return 'Пробег должен быть ≥ '+t+' км (по данным завода)';return null;}if(val<=0)return 'Пробег должен быть больше 0 (данные отсутствуют)';return null;}
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
+/* ===== Права разработчика определяются только ролью личного кабинета ===== */
+var __cabinetRoleForChecklist=function(){var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);return a&&a.role||null;};
 var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+updateUserUI=function(){__devOrigUI.apply(this,arguments);try{if(__cabinetRoleForChecklist()==='developer'){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}};
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -6807,29 +6788,10 @@ function getMileageFromData(type,number){if(!type||!number)return null;if(typeof
 function isValidMileage(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return false;var t=getMileageFromData(type,number);if(t!==null)return val>=t;return val>0;}
 function getMileageError(mileageStr,type,number){var val=parseInt(mileageStr,10);if(isNaN(val)||val<0)return 'Введите корректное число (≥ 0)';var t=getMileageFromData(type,number);if(t!==null){if(val<t)return 'Пробег должен быть ≥ '+t+' км (по данным завода)';return null;}if(val<=0)return 'Пробег должен быть больше 0 (данные отсутствуют)';return null;}
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
+/* ===== Права разработчика определяются только ролью личного кабинета ===== */
+var __cabinetRoleForChecklist=function(){var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);return a&&a.role||null;};
 var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+updateUserUI=function(){__devOrigUI.apply(this,arguments);try{if(__cabinetRoleForChecklist()==='developer'){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}};
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -11100,29 +11062,10 @@ function __regHint(){
   }catch(e){return base;}
 }
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
+/* ===== Права разработчика определяются только ролью личного кабинета ===== */
+var __cabinetRoleForChecklist=function(){var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);return a&&a.role||null;};
 var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+updateUserUI=function(){__devOrigUI.apply(this,arguments);try{if(__cabinetRoleForChecklist()==='developer'){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}};
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -13778,29 +13721,10 @@ function __regHint(){
   }catch(e){return base;}
 }
 
-/* ===== Вход разработчика (роль dev: права администратора + кнопка конструктора) ===== */
-const DEV_CREDENTIALS={login:'developer',passHash:'04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277'};
-function __devPassOk(p){try{return __sha256('tmh-checklist-dev:'+String(p))==='04fab717765ab87625bc5d5cbf1da92c2ec5122dcfaaf45b30fe61cf489af277';}catch(e){return false;}}
-var __devOrigLogin=doLogin;
-doLogin=function(login,password){
-  if(login===DEV_CREDENTIALS.login){
-    if(!__devPassOk(password))return false;
-    currentUser='admin';
-    localStorage.setItem('checklist_user',JSON.stringify({login:login,role:'admin',dev:true}));
-    updateUserUI();document.getElementById('loginModal').style.display='none';
-    showToast('✅ Вход выполнен как Разработчик (кнопка 🛠 слева внизу)');
-    try{if(window.parent&&window.parent!==window&&window.parent.__devRefresh)window.parent.__devRefresh();}catch(e){}
-    return true;
-  }
-  return __devOrigLogin.apply(this,arguments);
-};
+/* ===== Права разработчика определяются только ролью личного кабинета ===== */
+var __cabinetRoleForChecklist=function(){var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);return a&&a.role||null;};
 var __devOrigUI=updateUserUI;
-updateUserUI=function(){
-  __devOrigUI.apply(this,arguments);
-  try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');
-    if(currentUser==='admin'&&u&&u.dev){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}
-};
-
+updateUserUI=function(){__devOrigUI.apply(this,arguments);try{if(__cabinetRoleForChecklist()==='developer'){var n=document.getElementById('userName'),r=document.getElementById('userRole');if(n)n.textContent='Разработчик';if(r)r.textContent='(developer)';}}catch(e){}};
 /* ===== Узлы осмотра по правилам из zona_riska.xlsx (лист «Узлы») ===== */
 var __NR={key:null,only:{},deny:{},matched:[],catalog:[],types:[]};
 function __nrN(s){return String(s==null?'':s).toLowerCase().split('ё').join('е').split(' ').join('').split(String.fromCharCode(160)).join('');}
@@ -18114,14 +18038,12 @@ if ('serviceWorker' in navigator) {
       if (/_hydro_/.test(k)) return 'hy';
       return 'cx';           // комплексный, КМБ и новые чек-листы из конструктора
     }
-    function role(){      // 'dev' | 'ex' (редактор с токеном) | 'ct' (помощник, только предлагает) | null
-      try {
-        var u = JSON.parse(localStorage.getItem('checklist_user') || 'null'); if (!u) return null;
-        if (u.dev === true) return 'dev';
-        var A = api(), E = A && A.editor, C = A && A.contrib;
-        if (u.ex === true && E && E.login && E.login === u.login) return 'ex';
-        if (u.ct === true && C && C.login && C.login === u.login) return 'ct';
-      } catch (e) {}
+    function role(){
+      var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);
+      if(!a||!a.role)return null;
+      if(a.role==='developer')return 'dev';
+      if(a.role==='admin')return 'ex';
+      if(a.role==='employee'||a.role==='assistant')return 'ct';
       return null;
     }
     function isDev(){ return role() !== null; }     // может видеть кнопки у всех операций
@@ -18130,60 +18052,7 @@ if ('serviceWorker' in navigator) {
     }
     /* Входы «Редактор примеров» (с токеном) и «Помощник» (только предлагает фото):
        оборачиваем doLogin и подпись пользователя в каждом документе */
-    function installAltLogins(){
-      var A = api(); if (!A) return;
-      var acc = [];
-      if (A.editor && A.editor.login && A.editor.passHash) acc.push({ c: A.editor, salt: 'tmh-checklist-ex:', flag: 'ex', name: 'Редактор примеров', tag: '(editor)' });
-      if (A.contrib && A.contrib.login && A.contrib.passHash) acc.push({ c: A.contrib, salt: 'tmh-checklist-ct:', flag: 'ct', name: 'Помощник (фото)', tag: '(helper)' });
-      if (!acc.length) return;
-      var tries = 0;
-      (function go(){
-        if (typeof window.doLogin === 'function' && !window.doLogin.__oknokEd){
-          var orig = window.doLogin;
-          var w = function(login, password){
-            for (var i = 0; i < acc.length; i++){
-              var a = acc[i];
-              if (login !== a.c.login) continue;
-              var ok = false;
-              try { ok = (typeof __sha256 === 'function') && __sha256(a.salt + String(password)) === a.c.passHash; } catch (e) {}
-              if (!ok) return false;
-              try { currentUser = 'user'; } catch (e) {}
-              var rec = { login: login, role: 'user' }; rec[a.flag] = true;
-              try { localStorage.setItem('checklist_user', JSON.stringify(rec)); } catch (e) {}
-              try { updateUserUI(); } catch (e) {}
-              var m = document.getElementById('loginModal'); if (m) m.style.display = 'none';
-              try { showToast('✅ Вход выполнен: ' + a.name); } catch (e) {}
-              return true;
-            }
-            return orig.apply(this, arguments);
-          };
-          w.__oknokEd = true;
-          try { window.doLogin = w; } catch (e) {}
-        }
-        if (typeof window.updateUserUI === 'function' && !window.updateUserUI.__oknokEd){
-          var ou = window.updateUserUI;
-          var wu = function(){
-            var r = ou.apply(this, arguments);
-            try {
-              var u = JSON.parse(localStorage.getItem('checklist_user') || 'null');
-              for (var i = 0; i < acc.length; i++){
-                if (u && u[acc[i].flag]){
-                  var n = document.getElementById('userName'), t = document.getElementById('userRole');
-                  if (n) n.textContent = acc[i].name; if (t) t.textContent = acc[i].tag;
-                }
-              }
-            } catch (e) {}
-            return r;
-          };
-          wu.__oknokEd = true;
-          try { window.updateUserUI = wu; } catch (e) {}
-        }
-        try { var cu = JSON.parse(localStorage.getItem('checklist_user') || 'null'); if (cu && (cu.ex || cu.ct) && window.updateUserUI && window.updateUserUI.__oknokEd) window.updateUserUI(); } catch (e) {}
-        var done = typeof window.doLogin === 'function' && window.doLogin.__oknokEd && typeof window.updateUserUI === 'function' && window.updateUserUI.__oknokEd;
-        if (!done && ++tries < 60) setTimeout(go, 250);
-      })();
-    }
-
+    function installAltLogins(){}
     function el(tag, cls, txt){
       var e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -18498,7 +18367,7 @@ if ('serviceWorker' in navigator) {
       bSend.addEventListener('click', function(){
         if (busy) return;
         if (!A.inboxCfg()){ openInboxCfg(A, function(){ openViewer(key, side, title); }); return; }
-        var author2 = ''; try { author2 = (JSON.parse(localStorage.getItem('checklist_user') || '{}') || {}).login || ''; } catch (e) {}
+        var __auth2=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);var author2=__auth2&&__auth2.displayName||'Сотрудник';
         busy = true; render(); say('', 'Отправляю разработчику…');
         A.exportDrafts(author2).then(function(f){ return A.inboxSend(f); }).then(function(){
           busy = false; render(); say('ok', '✅ Отправлено разработчику.');
@@ -18509,7 +18378,7 @@ if ('serviceWorker' in navigator) {
       });
       bFile.addEventListener('click', function(){
         if (busy) return;
-        var author = ''; try { author = (JSON.parse(localStorage.getItem('checklist_user') || '{}') || {}).login || ''; } catch (e) {}
+        var __auth1=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);var author=__auth1&&__auth1.displayName||'Сотрудник';
         busy = true; render(); say('', 'Готовлю файл…');
         A.exportDrafts(author).then(function(f){ return deliver(f); }).then(function(r){
           busy = false;
@@ -19220,19 +19089,7 @@ if ('serviceWorker' in navigator) {
   if (window.__EXPORT_PHOTO_GUARD_V2__) return;
   window.__EXPORT_PHOTO_GUARD_V2__ = true;
 
-  function isAdmin(){
-    try {
-      if (typeof currentUser !== 'undefined' && currentUser === 'admin') return true;
-    } catch(e){}
-    try {
-      var saved = localStorage.getItem('checklist_user');
-      if (saved){
-        var d = JSON.parse(saved);
-        return !!(d && d.role === 'admin');
-      }
-    } catch(e){}
-    return false;
-  }
+  function isAdmin(){return typeof currentUser!=='undefined'&&currentUser==='admin';}
 
   function INJECTABLE(){
     'use strict';
@@ -19427,19 +19284,7 @@ if ('serviceWorker' in navigator) {
   if (window.__ADMIN_NO_LIMITS_V1__) return;
   window.__ADMIN_NO_LIMITS_V1__ = true;
 
-  function isAdmin(){
-    try {
-      if (typeof currentUser !== 'undefined' && currentUser === 'admin') return true;
-    } catch(e){}
-    try {
-      var saved = localStorage.getItem('checklist_user');
-      if (saved){
-        var d = JSON.parse(saved);
-        return !!(d && d.role === 'admin');
-      }
-    } catch(e){}
-    return false;
-  }
+  function isAdmin(){return typeof currentUser!=='undefined'&&currentUser==='admin';}
 
   function INJECTABLE(){
     'use strict';
@@ -19509,11 +19354,7 @@ if ('serviceWorker' in navigator) {
     setInterval(unlockEverything, 5000);
 
     // При изменении пользователя (например, залогинился админ) — сразу разблокировать
-    window.addEventListener('storage', function(e){
-      if (e.key === 'checklist_user') {
-        setTimeout(unlockEverything, 100);
-      }
-    });
+    window.addEventListener('message',function(e){if(e.origin===location.origin&&e.data&&e.data.type==='cabinet-auth')setTimeout(unlockEverything,100);});
   }
 
   try { INJECTABLE.call(window); } catch(e){}
@@ -20074,7 +19915,7 @@ html[data-theme="dark"] .rz-card.hit{background:#14283d}
   var COPY_SHEETS=['ТТ','БИ','Гидродемпферы','Комплексный','КМБ'];
   var $=function(id){return document.getElementById(id);};
   var st={items:[],checks:[],copyFrom:{},view:'eq',sel:0,csel:0,published:'',msgs:[]};
-  function isDev(){try{var u=JSON.parse(localStorage.getItem('checklist_user')||'null');return !!(u&&u.dev===true);}catch(e){return false;}}
+  function isDev(){var a=window.__CABINET_AUTH__||(window.parent&&window.parent.__CABINET_AUTH__);return !!a&&a.role==='developer';}
   function h(tag,attrs,kids){
     var e=document.createElement(tag);
     if(attrs)for(var k in attrs){var v=attrs[k];
