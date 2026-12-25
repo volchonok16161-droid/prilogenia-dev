@@ -4397,13 +4397,22 @@ function saveState(silent){
   // init() основного приложения уже мог показать старое окно входа; после получения профиля
   // повторно проверяем авторизацию и запускаем штатный экран продолжения/нового чек-листа.
   window.__CABINET_AUTH__=auth;
-  if(typeof checkAuth==="function"&&checkAuth()){
-   const loginModal=document.getElementById("loginModal");if(loginModal)loginModal.style.display="none";
-   if(typeof showContinueDialogOrStart==="function")showContinueDialogOrStart();
-  }
   const {data:docs,error:docsError}=await db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",session.user.id).order("updated_at",{ascending:false}).limit(20);
   if(docsError)throw docsError;
   for(const doc of docs||[]){
+   const key=String(doc.equipment_type||"");
+   if(key&&doc.payload){
+    try{
+     const local=localStorage.getItem(key);
+     const localAt=Date.parse(localStorage.getItem("__checklist_local_updated__"+key)||"");
+     const remoteAt=Date.parse(doc.updated_at||doc.created_at||"");
+     if(!local||(!localAt||remoteAt>localAt)){
+      const payload=JSON.parse(JSON.stringify(doc.payload));delete payload._cloudPhotoPaths;
+      localStorage.setItem(key,JSON.stringify(payload));
+     }
+     localStorage.setItem("__checklist_cloud_revision__"+key,String(doc.revision||0));
+    }catch(stateError){console.warn("Не удалось восстановить чек-лист из облака:",stateError);}
+   }
    const paths=doc.payload?._cloudPhotoPaths||{};
    for(const [photoKey,path] of Object.entries(paths)){
     try{
@@ -4417,6 +4426,10 @@ function saveState(silent){
     }catch(photoError){console.warn("Фото чек-листа не загружено:",photoError);}
    }
   }
+  // Запускаем форму только после восстановления облачных документов и фотографий.
+  const loginModal=document.getElementById("loginModal");if(loginModal)loginModal.style.display="none";
+  if(typeof checkAuth==="function")checkAuth();
+  if(typeof MODE!=="undefined"&&MODE&&typeof showContinueDialogOrStart==="function"&&(!Array.isArray(EMBEDDED_MODES)||EMBEDDED_MODES.indexOf(MODE)===-1))showContinueDialogOrStart();
   const prefix="__cabinet_checklist_pending__";
   let running=false,again=false;
   async function photoData(photoKey,key){
@@ -15626,7 +15639,7 @@ function getSections(type){const count=getMaxSectionsForType(type);const s=[];fo
 const MODE_KEY='checklist_mode_v2';
 const LS_KEY_COMPLEX='checklist_2es5k_v1';
 const LS_KEY_HOUSINGS='checklist_housings_v4';
-const EMBEDDED_MODES=['complex','housings','tt','bi','hydro'].concat(window.__cmIds?window.__cmIds():[]);
+const EMBEDDED_MODES=['tt','bi','hydro'].concat(window.__cmIds?window.__cmIds():[]);
 const ALL_MODES=['complex','housings','tt','bi','hydro'].concat(window.__cmIds?window.__cmIds():[]);
 const MODE_NAMES={complex:'Чек-лист Комплексный',housings:'Чек-лист проверки КМБ',tt:'Чек-лист проверки Тяговый трансформатор "ЛЗМ"',bi:'Чек-лист проверки установленной защиты системного диска (МСУД-015)',hydro:'Чек-лист проверки Гидродемпферов'}; (window.__CUSTOM_MODES__||[]).forEach(function(m){MODE_NAMES[m.id]='Чек-лист '+m.title;});
 let MODE=null;
