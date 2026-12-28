@@ -557,8 +557,8 @@ function enterApp(){
  const requestToken={};
  enteringAppToken=requestToken;enteringAppUserId=enteringUserId;
  const task=(async()=>{
+  let profileReady=false;
   try{
-   let profileReady=false;
    await loadContext(()=>{
     if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
     profileReady=true;
