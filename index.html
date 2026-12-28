@@ -604,7 +604,7 @@ const {data:initial}=await db.auth.getSession();session=initial.session;if(sessi
     if (c && c.items) DATA.items = c.items;
   } catch (e) {}
 
-  function abs(p){ try { return new URL(p, 'https://raw.githubusercontent.com/volchonok16161-droid/prilogenia/main/').href; } catch (e) { return p; } }
+  function abs(p){ try { return new URL(p, 'https://raw.githubusercontent.com/volchonok16161-droid/prilogenia-dev/main/').href; } catch (e) { return p; } }
   function commit(){
     DATA.rev++;
     try { localStorage.setItem(LS_CACHE, JSON.stringify({ items: DATA.items })); } catch (e) {}
