@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "updated": "2026-12-03T10:01:48.479Z",
+  "items": {
+    "cx|vb8|zav": {
+      "ok": "examples/e_11hwbr_ok_mvurndpt.jpg"
+    },
+    "cx|vb8|f4": {
+      "ok": "examples/e_wiqyko_ok_mwufzgjj.jpg",
+      "nok": "examples/e_wiqyko_nok_mwufxppp.jpg"
+    },
+    "cx|bvv|f1": {
+      "ok": "examples/e_60lj59_ok_mwuiyowe.jpg",
+      "nok": "examples/e_60lj59_nok_mwuilz59.jpg"
+    },
+    "cx|nvmontazh|f3": {
+      "ok": "examples/e_8xwyuc_ok_mwuned56.jpg",
+      "nok": "examples/e_8xwyuc_nok_mwun4z79.jpg"
+    },
+    "cx|rassekatel|presence": {
+      "ok": "examples/e_4f4g6q_ok_mw3c1xep.jpg"
+    },
+    "cx|rassekatel|install": {
+      "nok": "examples/e_ccb29u_nok_mw3c5tbl.jpg",
+      "ok": "examples/e_ccb29u_ok_mwutx2k7.jpg"
+    },
+    "cx|mk9|f1": {
+      "ok": "examples/e_nf4jw2_ok_mwukoxgw.jpg",
+      "nok": "examples/e_nf4jw2_nok_mwukqd6g.jpg"
+    },
+    "cx|vb8|f3": {
+      "ok": "examples/e_ygo6fh_ok_mwugbiu3.jpg",
+      "nok": "examples/e_ygo6fh_nok_mwugda31.jpg"
+    },
+    "cx|mk9|f3": {
+      "ok": "examples/e_mv5ci4_ok_mwukxx0v.jpg",
+      "nok": "examples/e_mv5ci4_nok_mwukwkk1.jpg"
+    },
+    "cx|nvmontazh|f1": {
+      "ok": "examples/e_9hw68a_ok_mwuna6qa.jpg",
+      "nok": "examples/e_9hw68a_nok_mwullqsw.jpg"
+    },
+    "cx|nvmontazh|f2": {
+      "ok": "examples/e_97wkjb_ok_mwun8qms.jpg",
+      "nok": "examples/e_97wkjb_nok_mwun3fim.jpg"
+    },
+    "cx|gres|f2": {
+      "ok": "examples/e_1f6kjuh_ok_mw3cskr3.jpg"
+    },
+    "cx|msud|zav": {
+      "ok": "examples/e_bt562a_ok_mwuubefj.jpg"
+    },
+    "bi|msud|zashchita_disks": {
+      "nok": "examples/e_xt23tv_nok_mw91c917.jpg",
+      "ok": "examples/e_xt23tv_ok_mw7kw1nl.jpg"
+    },
+    "cx|housings|leak": {
+      "ok": "examples/e_1bsfymh_ok_mw7kuj7s.jpg",
+      "nok": "examples/e_1bsfymh_nok_mwuu9ps5.jpg"
+    },
+    "cx|msud|f6": {
+      "nok": "examples/e_m0k55l_nok_mw90bijk.jpg",
+      "ok": "examples/e_m0k55l_ok_mw909xe1.jpg"
+    },
+    "cx|msud|f4": {
+      "ok": "examples/e_lgkxrn_ok_mwuuh65h.jpg",
+      "nok": "examples/e_lgkxrn_nok_mwuukfrz.jpg"
+    },
+    "cx|re16t|f3": {
+      "nok": "examples/e_tvpiyj_nok_mwul7bm7.jpg",
+      "ok": "examples/e_tvpiyj_ok_mwul9nqs.jpg"
+    },
+    "cx|re16t|f4": {
+      "nok": "examples/e_v9njfe_nok_mwuliqqy.jpg",
+      "ok": "examples/e_v9njfe_ok_mwulgudh.jpg"
+    },
+    "cx|shina|f3": {
+      "nok": "examples/e_tnpuzo_nok_mwuns82h.jpg",
+      "ok": "examples/e_tnpuzo_ok_mwuntj3z.jpg"
+    },
+    "cx|msud|f5": {
+      "nok": "examples/e_l6lc2o_nok_mwuup8p1.jpg",
+      "ok": "examples/e_l6lc2o_ok_mwuulq89.jpg"
+    },
+    "cx|msud|f2": {
+      "ok": "examples/e_n4ijxh_ok_mw917yrw.jpg",
+      "nok": "examples/e_n4ijxh_nok_mw919d1g.jpg"
+    },
+    "cx|shina|f1": {
+      "ok": "examples/e_u7p2dm_ok_mwunuw22.jpg",
+      "nok": "examples/e_u7p2dm_nok_mwunweq9.jpg"
+    },
+    "cx|gres|f3": {
+      "ok": "examples/e_1ewky5i_ok_mwae270j.jpg",
+      "nok": "examples/e_1ewky5i_nok_mwae4avk.jpg"
+    },
+    "cx|re16t|f2": {
+      "ok": "examples/e_tlpx9k_ok_mwul33v7.jpg",
+      "nok": "examples/e_tlpx9k_nok_mwul4z8u.jpg"
+    },
+    "cx|mk9|zav": {
+      "ok": "examples/e_og93o0_ok_mwukjsgf.jpg",
+      "nok": "examples/e_og93o0_nok_mwukn698.jpg"
+    },
+    "cx|vb8|f5": {
+      "nok": "examples/e_wsqk9n_nok_mwughc1z.jpg",
+      "ok": "examples/e_wsqk9n_ok_mwugfozn.jpg"
+    },
+    "cx|c_mwdj7akm|f10": {
+      "ok": "examples/e_mlo8xh_ok_mwdlfvn9.jpg"
+    },
+    "cx|c_mwejasz2|f1": {
+      "ok": "examples/e_1t0dv68_ok_mwejlrk5.jpg"
+    },
+    "cx|mk9|f2": {
+      "ok": "examples/e_n54y73_ok_mwukrzpc.jpg",
+      "nok": "examples/e_n54y73_nok_mwuktuz4.jpg"
+    },
+    "cx|bvv|f2": {
+      "ok": "examples/e_56mq2c_ok_mwujfkc0.jpg",
+      "nok": "examples/e_56mq2c_nok_mwujjvq6.jpg"
+    },
+    "cx|vb8|f0": {
+      "nok": "examples/e_xmpdck_nok_mwug7o6b.jpg",
+      "ok": "examples/e_xmpdck_ok_mwug3v7o.jpg"
+    },
+    "cx|vb8|f6": {
+      "nok": "examples/e_x2q5ym_nok_mwugjtxu.jpg",
+      "ok": "examples/e_x2q5ym_ok_mwuglb7s.jpg"
+    },
+    "cx|vb8|f7": {
+      "nok": "examples/e_xcprnl_nok_mwugprm9.jpg",
+      "ok": "examples/e_xcprnl_ok_mwugo7p4.jpg"
+    },
+    "cx|msud|f1": {
+      "ok": "examples/e_majquk_ok_mwuucqff.jpg"
+    },
+    "cx|mk9|f4": {
+      "ok": "examples/e_ml5qt5_ok_mwndhihk.jpg",
+      "nok": "examples/e_ml5qt5_nok_mwufp2l5.jpg"
+    },
+    "cx|nb514|f1": {
+      "ok": "examples/e_2ugsyx_ok_mwup5t3n.jpg",
+      "nok": "examples/e_2ugsyx_nok_mwup7k43.jpg"
+    },
+    "cx|nb514|f2": {
+      "ok": "examples/e_20hzw0_ok_mwupe7l0.jpg",
+      "nok": "examples/e_20hzw0_nok_mwupgwhz.jpg"
+    },
+    "cx|nb514|f7": {
+      "ok": "examples/e_3eg0cv_ok_mwuq02b2.jpg",
+      "nok": "examples/e_3eg0cv_nok_mwuq6nyb.jpg"
+    },
+    "cx|nb514|f8": {
+      "ok": "examples/e_4se0tq_ok_mwuu7j8a.jpg",
+      "nok": "examples/e_4se0tq_nok_mwuqhq4h.jpg"
+    },
+    "cx|vb8|f2": {
+      "ok": "examples/e_y6okqi_ok_mwufu16g.jpg",
+      "nok": "examples/e_y6okqi_nok_mwufr4x7.jpg"
+    },
+    "cx|nb514|f6": {
+      "nok": "examples/e_34genw_nok_mwuptlmw.jpg",
+      "ok": "examples/e_34genw_ok_mwupvbxg.jpg"
+    },
+    "cx|nb514|f5": {
+      "ok": "examples/e_3yf7qt_ok_mwupmc21.jpg",
+      "nok": "examples/e_3yf7qt_nok_mwupo4rl.jpg"
+    },
+    "cx|msud|f3": {
+      "ok": "examples/e_muiy8i_ok_mwuudzcp.jpg",
+      "nok": "examples/e_muiy8i_nok_mwuufiru.jpg"
+    },
+    "cx|las023|f3": {
+      "ok": "examples/e_winex8_ok_mwuuxjf8.jpg",
+      "nok": "examples/e_winex8_nok_mwuuyu4o.jpg"
+    },
+    "cx|las023|f1": {
+      "ok": "examples/e_x2mmb6_ok_mwuuu8u4.jpg",
+      "nok": "examples/e_x2mmb6_nok_mwuus1x6.jpg"
+    },
+    "cx|housings|oil": {
+      "ok": "examples/e_1r1z11y_ok_mwuu0a3k.jpg",
+      "nok": "examples/e_1r1z11y_nok_mwuu1wwy.jpg"
+    },
+    "cx|c_mx74bd4n|f1": {
+      "nok": "examples/e_1y1hlwr_nok_mx7bwnt2.jpg"
+    },
+    "cx|c_mx748yv4|f1": {
+      "ok": "examples/e_10ktr5s_ok_mx7byq64.jpg",
+      "nok": "examples/e_10ktr5s_nok_mx7c0cwr.jpg"
+    },
+    "cx|c_mx748yv4|f2": {
+      "ok": "examples/e_11esk8p_ok_mx7c3248.jpg",
+      "nok": "examples/e_11esk8p_nok_mx7cqdho.jpg"
+    },
+    "cx|c_mx748yv4|f3": {
+      "ok": "examples/e_114syjq_ok_mx7cw2km.jpg",
+      "nok": "examples/e_114syjq_nok_mx7d2c41.jpg"
+    },
+    "cx|c_mx75122j|f1": {
+      "ok": "examples/e_1g4ywi7_ok_mx7dfvk6.jpg",
+      "nok": "examples/e_1g4ywi7_nok_mx7dh60p.jpg"
+    },
+    "cx|c_mx75122j|f2": {
+      "nok": "examples/e_1geyi76_nok_mx7drzqq.jpg"
+    },
+    "cx|c_mx75122j|f3": {
+      "ok": "examples/e_1goy3w5_ok_mx7du7lz.jpg",
+      "nok": "examples/e_1goy3w5_nok_mx7dxvl6.jpg"
+    }
+  }
+}
