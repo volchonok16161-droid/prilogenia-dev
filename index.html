@@ -538,10 +538,11 @@ async function refreshData(button){
  try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
  finally{loading=false;setBusy(button,false);}
 }
-let enteringAppPromise=null, enteringAppUserId=null, cabinetAuthEpoch=0, loadedCabinetUserId=null, manualSignOut=false;
+let enteringAppPromise=null, enteringAppUserId=null, enteringAppToken=null, cabinetAuthEpoch=0, loadedCabinetUserId=null, manualSignOut=false;
 function clearCabinetContext(){
  cabinetAuthEpoch++;
  loadedCabinetUserId=null;
+ enteringAppPromise=null;enteringAppUserId=null;enteringAppToken=null;
  window.__CABINET_AUTH__=null;
  profile=null;plan=null;centers=[];progress=[];checklists=[];
 }
@@ -551,8 +552,9 @@ function enterApp(){
  if(loadedCabinetUserId===enteringUserId&&!$("appShell").classList.contains("hidden"))return Promise.resolve();
  if(enteringAppPromise&&enteringAppUserId===enteringUserId)return enteringAppPromise;
  const epoch=++cabinetAuthEpoch;
- enteringAppUserId=enteringUserId;
- enteringAppPromise=(async()=>{
+ const requestToken={};
+ enteringAppToken=requestToken;enteringAppUserId=enteringUserId;
+ const task=(async()=>{
   try{
    await loadContext();
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
@@ -574,8 +576,9 @@ function enterApp(){
    }
    showLogin("Вход выполнен, но не удалось загрузить данные кабинета: "+(e.message||"неизвестная ошибка")+". Проверьте соединение и обновите страницу. Повторный вход не требуется.");
   }
- })().finally(()=>{if(enteringAppUserId===enteringUserId){enteringAppPromise=null;enteringAppUserId=null;}});
- return enteringAppPromise;
+ })().finally(()=>{if(enteringAppToken===requestToken){enteringAppPromise=null;enteringAppUserId=null;enteringAppToken=null;}});
+ enteringAppPromise=task;
+ return task;
 }
 $("loginForm").addEventListener("submit",async event=>{
  event.preventDefault();$("loginError").classList.add("hidden");const button=$("loginBtn");setBusy(button,true,"Проверяем данные…");
