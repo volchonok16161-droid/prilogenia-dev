@@ -1762,12 +1762,15 @@ let dialogShown = false;
     return;
   }
   const hasSaved = localStorage.getItem(LS_KEY) !== null;
-  if (hasSaved) {
-    document.getElementById('continueDialog').style.display = 'flex';
-    dialogShown = true;
-  } else {
-    startApp(true);
-  }
+  const dialog = document.getElementById('continueDialog');
+  const description = dialog && dialog.querySelector('p');
+  const continueButton = document.getElementById('continueBtn');
+  if (description) description.textContent = hasSaved
+    ? 'Найден сохранённый чек-лист. Продолжить работу с ним или начать новую проверку?'
+    : 'Сохранённый чек-лист не найден. Можно начать новую проверку; кнопка продолжения откроет пустую форму.';
+  if (continueButton) continueButton.textContent = hasSaved ? 'Продолжить заполнять' : 'Открыть форму';
+  if (dialog) dialog.style.display = 'flex';
+  dialogShown = true;
 }
 
         function startApp(useNew){
@@ -1984,8 +1987,12 @@ let dialogShown = false;
             document.getElementById('logoutBtn').onclick = doLogout;
 
             document.getElementById('continueBtn').onclick = function() {
-                loadState();
-                startApp(false);
+                if (localStorage.getItem(LS_KEY) !== null) {
+                    loadState();
+                    startApp(false);
+                } else {
+                    startApp(true);
+                }
             };
             document.getElementById('newBtn').onclick = function() {
                 fullClearState();
