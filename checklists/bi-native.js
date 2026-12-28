@@ -2304,7 +2304,20 @@ function saveState(silent){
         }
 
         window.__checklistForceStart=window.__checklistForceStart||{};
-        window.__checklistForceStart.bi=function(){const m=document.getElementById('loginModal');if(m)m.style.display='none';if(!dialogShown)showContinueDialogOrStart();};
+        window.__checklistForceStart.bi=function(){
+  const login=document.getElementById('loginModal');
+  if(login)login.style.display='none';
+  const root=document.getElementById('generalGrid');
+  const dialog=document.getElementById('continueDialog');
+  const dialogVisible=!!(dialog&&getComputedStyle(dialog).display!=='none');
+  const formRendered=!!(root&&root.children.length>0);
+  // Повторный вход в уже загруженный модуль: восстанавливаем запуск,
+  // если предыдущая инициализация оставила пустую форму.
+  if(!dialogShown||(!formRendered&&!dialogVisible)){
+   dialogShown=false;
+   showContinueDialogOrStart();
+  }
+ };
 
         init();
     
