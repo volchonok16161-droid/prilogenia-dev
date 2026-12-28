@@ -1744,7 +1744,16 @@ function saveState(silent){
         /* ========================================================================
            ДИАЛОГ ВЫБОРА "ПРОДОЛЖИТЬ / НОВЫЙ"
            ======================================================================== */
-        let dialogShown = false;
+        function normalizeChecklistState(){
+  const defaults={general:{type:'',number:'',date:'',depot:'',place:'',mileage:''},values:{},selectedSections:[],changeLog:[]};
+  STATE=Object.assign({},defaults,STATE&&typeof STATE==='object'?STATE:{});
+  STATE.general=Object.assign({},defaults.general,STATE.general&&typeof STATE.general==='object'?STATE.general:{});
+  if(!STATE.values||typeof STATE.values!=='object'||Array.isArray(STATE.values))STATE.values={};
+  if(!Array.isArray(STATE.selectedSections))STATE.selectedSections=[];
+  if(!Array.isArray(STATE.changeLog))STATE.changeLog=[];
+}
+
+let dialogShown = false;
 
         function showContinueDialogOrStart() {
   if (dialogShown) return;
@@ -1773,31 +1782,27 @@ function saveState(silent){
 }
 
         function startApp(useNew) {
-            if (useNew) {
-                fullClearState();
-            } else {
-                if (!STATE.general.type && !localStorage.getItem(LS_KEY)) {
-                    fullClearState();
-                } else {
-                    loadState();
-                }
-            }
-            const type = STATE.general.type || '';
-            const number = STATE.general.number || '';
-            const rec = kzcRecord(type, number);
-            if (rec) {
-                STATE.general.depot = rec.depot;
-                // место осмотра сохраняем, если оно допустимо для этой приписки
-                const __okPlaces = ((rec.places && rec.places.length) ? rec.places : (typeof DEPOT_PLACES !== 'undefined' && DEPOT_PLACES[rec.depot])) || [];
-                if (STATE.general.place && !__okPlaces.includes(STATE.general.place)) STATE.general.place = '';
-            }
-            buildEquipment(type);
-            renderGeneral();
-            renderEquip();
-            updateStats();
-            document.getElementById('continueDialog').style.display = 'none';
-            dialogShown = true;
-        }
+  if(useNew) fullClearState();
+  else {
+    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY)) fullClearState();
+    else loadState();
+  }
+  normalizeChecklistState();
+  const type=STATE.general.type||'';
+  const number=STATE.general.number||'';
+  const rec=kzcRecord(type,number);
+  if(rec){
+    STATE.general.depot=rec.depot;
+    const okPlaces=((rec.places&&rec.places.length)?rec.places:(typeof DEPOT_PLACES!=='undefined'&&DEPOT_PLACES[rec.depot]))||[];
+    if(STATE.general.place&&!okPlaces.includes(STATE.general.place))STATE.general.place='';
+  }
+  buildEquipment(type);
+  renderGeneral();
+  renderEquip();
+  updateStats();
+  document.getElementById('continueDialog').style.display='none';
+  dialogShown=true;
+}
 
         /* ========================================================================
            ТЕМЫ / ИНИЦИАЛИЗАЦИЯ
