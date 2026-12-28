@@ -538,31 +538,43 @@ async function refreshData(button){
  try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
  finally{loading=false;setBusy(button,false);}
 }
-let enteringAppPromise=null;
+let enteringAppPromise=null, enteringAppUserId=null, cabinetAuthEpoch=0, loadedCabinetUserId=null, manualSignOut=false;
+function clearCabinetContext(){
+ cabinetAuthEpoch++;
+ loadedCabinetUserId=null;
+ window.__CABINET_AUTH__=null;
+ profile=null;plan=null;centers=[];progress=[];checklists=[];
+}
 function enterApp(){
- if(enteringAppPromise)return enteringAppPromise;
  const enteringUserId=session?.user?.id;
  if(!enteringUserId)return Promise.resolve();
+ if(loadedCabinetUserId===enteringUserId&&!$("appShell").classList.contains("hidden"))return Promise.resolve();
+ if(enteringAppPromise&&enteringAppUserId===enteringUserId)return enteringAppPromise;
+ const epoch=++cabinetAuthEpoch;
+ enteringAppUserId=enteringUserId;
  enteringAppPromise=(async()=>{
   try{
    await loadContext();
-   if(session?.user?.id!==enteringUserId)return;
+   if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
+   window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
+   loadedCabinetUserId=enteringUserId;
    showApp();navigate("home");flushChecklistQueue();
   }catch(e){
+   if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    if(!navigator.onLine){
     try{
      const cached=JSON.parse(localStorage.getItem("__cabinet_context_cache__")||"null");
-     if(cached&&cached.user_id===enteringUserId&&session?.user?.id===enteringUserId){
+     if(cached&&cached.user_id===enteringUserId&&cached.profile&&session?.user?.id===enteringUserId){
       profile=cached.profile;plan=cached.plan;centers=cached.centers||[];progress=cached.progress||[];checklists=cached.checklists||[];
-      showApp();navigate("checklists");return;
+      window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
+      loadedCabinetUserId=enteringUserId;showApp();navigate("checklists");return;
      }
     }catch(cacheError){}
    }
-   showLogin(e.message||"Не удалось загрузить профиль");
-   await db.auth.signOut();
+   showLogin("Вход выполнен, но не удалось загрузить данные кабинета: "+(e.message||"неизвестная ошибка")+". Проверьте соединение и обновите страницу. Повторный вход не требуется.");
   }
- })().finally(()=>{enteringAppPromise=null;});
+ })().finally(()=>{if(enteringAppUserId===enteringUserId){enteringAppPromise=null;enteringAppUserId=null;}});
  return enteringAppPromise;
 }
 $("loginForm").addEventListener("submit",async event=>{
@@ -582,21 +594,39 @@ $("loginForm").addEventListener("submit",async event=>{
    credentials={email:"u"+hash.slice(0,63)+"@accounts.invalid",password};
   }
   const {data,error}=await db.auth.signInWithPassword(credentials);
-  if(error)throw error;session=data.session;await enterApp();
+  if(error)throw error;
+  session=data.session;
+  if(!session?.user?.id)throw new Error("Сервис авторизации не вернул активный сеанс.");
+  await enterApp();
  }catch(e){showLogin(e.message==="Invalid login credentials"?"Неверный логин или пароль. Проверьте раскладку и попробуйте ещё раз.":e.message||"Не удалось выполнить вход.");}
  finally{setBusy(button,false);}
 });
-$("logoutBtn").addEventListener("click",async()=>{await db.auth.signOut();session=null;profile=null;plan=null;progress=[];centers=[];showLogin();});
+$("logoutBtn").addEventListener("click",async()=>{
+ if(manualSignOut)return;
+ manualSignOut=true;setBusy($("logoutBtn"),true,"Выходим…");
+ try{
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  session=null;clearCabinetContext();showLogin();
+ }catch(e){
+  showApp();$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc("Не удалось завершить сеанс: "+(e.message||"ошибка"))+'</div>');
+ }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
+});
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
 db.auth.onAuthStateChange((event,newSession)=>{
  session=newSession;
  if(newSession){
-  if(event==="SIGNED_IN"&&$("appShell").classList.contains("hidden"))setTimeout(()=>enterApp(),0);
+  if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
+   if(loadedCabinetUserId!==newSession.user.id)setTimeout(()=>enterApp(),0);
+  }
  }else{
-  profile=null;plan=null;centers=[];progress=[];checklists=[];showLogin();
+  clearCabinetContext();
+  showLogin();
  }
 });
-const {data:initial}=await db.auth.getSession();session=initial.session;if(session)await enterApp();else showLogin();
+const {data:initial,error:sessionError}=await db.auth.getSession();
+if(sessionError){showLogin("Не удалось проверить сохранённый сеанс: "+sessionError.message);}
+else{session=initial.session;if(session)await enterApp();else showLogin();}
 </script>
 <script id="__OKNOK_EXAMPLES_V1__">
 (function(){
