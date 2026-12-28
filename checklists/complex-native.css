@@ -1182,7 +1182,7 @@
 }
 /* The cabinet owns the identity, navigation, user menu and page title. */
 #complexChecklistRoot>.topbar{display:none!important}
-#complexChecklistRoot #loginModal,#complexChecklistRoot #continueDialog{display:none!important}
+#complexChecklistRoot #loginModal,#complexChecklistRoot #continueDialog{display:flex;}
 #complexChecklistRoot .user-info,#complexChecklistRoot #themeSwitch{display:none!important}
 #complexChecklistRoot .stat-bar{
   position:static!important;top:auto!important;z-index:auto!important;
