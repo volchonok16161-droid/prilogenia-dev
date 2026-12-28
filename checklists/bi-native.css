@@ -1116,7 +1116,7 @@
 }
 /* The cabinet owns the identity, navigation, user menu and page title. */
 #biChecklistRoot>.topbar{display:none!important}
-#biChecklistRoot #loginModal,#biChecklistRoot #continueDialog{display:none!important}
+#biChecklistRoot #loginModal,#biChecklistRoot #continueDialog{display:flex;}
 #biChecklistRoot .user-info,#biChecklistRoot #themeSwitch{display:none!important}
 #biChecklistRoot .stat-bar{
   position:static!important;top:auto!important;z-index:auto!important;
