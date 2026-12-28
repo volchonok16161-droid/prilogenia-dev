@@ -164,15 +164,7 @@
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✓</div>
- <nav class="top-nav hidden" id="topNav" aria-label="Основная навигация">
-  <button class="top-nav-trigger" id="workspaceToggle" type="button" aria-expanded="false" aria-controls="workspaceNavItems"><span class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></span><span class="top-nav-chevron" aria-hidden="true">⌄</span></button>
-  <div class="top-nav-menu hidden" id="workspaceNavItems"><div class="top-nav-heading"><span>РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА</span><small>Выберите нужный раздел</small></div><div class="top-nav-grid">
-   <button class="top-nav-item active" data-view="home"><span class="top-nav-icon">▦</span><span><b>Обзор</b><small>Главная страница кабинета</small></span><span class="top-nav-arrow">↗</span></button>
-   <button class="top-nav-item" data-view="checklists" id="checklistsNav"><span class="top-nav-icon">✓</span><span><b>Чек-листы</b><small>Проверки и оборудование</small></span><span class="top-nav-arrow">↗</span></button>
-   <button class="top-nav-item hidden" data-view="centers" id="centersNav"><span class="top-nav-icon">⌖</span><span><b>Список центров</b><small>Управление гарантийными центрами</small></span><span class="top-nav-arrow">↗</span></button>
-   <button class="top-nav-item hidden" data-view="progress" id="progressNav"><span class="top-nav-icon">◷</span><span><b>Прогресс</b><small>Статус выполнения работ</small></span><span class="top-nav-arrow">↗</span></button>
-  </div></div>
- </nav>
+ <div class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></div>
  <div class="brand-partners"><span class="partner-tmh">ТМХ</span><i></i><span class="partner-nevz">НЭВЗ</span></div></div>
  <div class="top-actions" id="topActions"><div class="global-theme" id="globalTheme"><button type="button" data-global-theme="tmh" aria-label="Оформление ТМХ">ТМХ</button><button type="button" data-global-theme="light" aria-label="Светлая тема">Светлая</button><button type="button" data-global-theme="dark" aria-label="Тёмная тема">Тёмная</button></div><div class="user-chip"><div class="avatar" id="avatar">ГЦ</div><span class="user-name" id="topName">Не авторизован</span></div><button class="btn btn-ghost hidden" id="logoutBtn">Выйти</button></div>
 </header>
@@ -239,8 +231,8 @@ const statusLabel=status=>({done:"Завершён",working:"В работе",pa
 const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",review:"review",started:"working"}[status]||"");
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
-function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("topNav").classList.add("hidden");$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("topNav").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("planNav").classList.toggle("hidden",!isEmployee());$("centersNav").classList.toggle("hidden",!isStaff());$("progressNav").classList.toggle("hidden",!isStaff());}
+function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
@@ -663,7 +655,7 @@ function navigate(view){
  activeView=view;
  const workspaceViews=["home","checklists","centers","progress"],workspaceActive=workspaceViews.includes(view);
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- $("workspaceToggle").classList.toggle("active",workspaceActive);
+ 
  ({home:renderHome,plan:renderPlan,checklists:renderChecklists,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
 }
 async function refreshData(button){
@@ -701,7 +693,7 @@ function enterApp(){
    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
    loadedCabinetUserId=enteringUserId;
-   showApp();$("topNav").classList.remove("hidden");navigate("home");$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");flushChecklistQueue();
+   showApp();navigate("home");flushChecklistQueue();
   }catch(e){
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    if(!navigator.onLine){
@@ -760,10 +752,6 @@ $("logoutBtn").addEventListener("click",async()=>{
   showApp();$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc("Не удалось завершить сеанс: "+(e.message||"ошибка"))+'</div>');
  }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
 });
-$("workspaceToggle").addEventListener("click",()=>{const group=$("workspaceNavItems"),open=$("workspaceToggle").getAttribute("aria-expanded")==="true";group.classList.toggle("hidden",open);$("workspaceToggle").setAttribute("aria-expanded",String(!open));});
-document.querySelectorAll("#workspaceNavItems [data-view]").forEach(b=>b.addEventListener("click",()=>{navigate(b.dataset.view);$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}));
-document.addEventListener("click",e=>{if(!e.target.closest("#topNav")){$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}});
 $("planNav").addEventListener("click",()=>navigate("plan"));
 db.auth.onAuthStateChange((event,newSession)=>{
  const nextUserId=newSession?.user?.id||null;
