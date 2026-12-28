@@ -677,6 +677,7 @@ function navigate(view){
  activeView=view;
  const workspaceViews=["home","checklists","centers","progress"],workspaceActive=workspaceViews.includes(view);
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ document.querySelectorAll("[data-top-view]").forEach(b=>b.classList.toggle("active",b.dataset.topView===view));
  
  ({home:renderHome,plan:renderPlan,checklists:renderChecklists,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
 }
