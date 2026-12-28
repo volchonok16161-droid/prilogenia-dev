@@ -617,6 +617,9 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
 db.auth.onAuthStateChange((event,newSession)=>{
+ const nextUserId=newSession?.user?.id||null;
+ const previousUserId=window.__CABINET_AUTH__?.userId||loadedCabinetUserId;
+ if(nextUserId&&previousUserId&&nextUserId!==previousUserId)clearCabinetContext();
  session=newSession;
  if(newSession){
   if(event==="SIGNED_IN"||event==="INITIAL_SESSION"){
