@@ -3707,6 +3707,13 @@ let dialogShown = false;
 
 function showContinueDialogOrStart() {
   if (dialogShown) return;
+  // В личном кабинете нет отдельного входа в чек-лист:
+  // продолжение текущего документа запускается автоматически.
+  const cabinetAuth = window.__CABINET_AUTH__ || (window.parent && window.parent.__CABINET_AUTH__);
+  if (cabinetAuth && cabinetAuth.userId) {
+    startApp(false);
+    return;
+  }
   const hasSaved = localStorage.getItem(LS_KEY) !== null;
   if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
     startApp(false);
