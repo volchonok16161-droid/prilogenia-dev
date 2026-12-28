@@ -448,9 +448,14 @@ async function renderNativeChecklist(mode){
   }
   window.__MODE__=mode;
   if(!nativeChecklistScripts[mode]){
-   if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
+   // Основной интерфейс чек-листа не должен зависеть от доступности CDN ExcelJS.
+   // Сначала запускаем сам чек-лист; библиотеку экспорта загружаем отдельно.
    await loadChecklistScript("./checklists/"+mode+"-native.js");
    nativeChecklistScripts[mode]=true;
+   if(!window.ExcelJS){
+    loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
+     .catch(error=>console.warn("ExcelJS недоступен: заполнение чек-листа продолжится, экспорт Excel временно недоступен.",error));
+   }
   }
   if(window.__checklistActivate?.[mode])window.__checklistActivate[mode]();
  }catch(error){
@@ -504,9 +509,13 @@ async function renderBiChecklist(){
    observeChecklistHeader();
   }
   if(!biChecklistScriptLoaded){
-   if(!window.ExcelJS)await loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js");
+   // Не блокируем отрисовку БИ из-за внешней библиотеки экспорта.
    await loadChecklistScript("./checklists/bi-native.js");
    biChecklistScriptLoaded=true;
+   if(!window.ExcelJS){
+    loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
+     .catch(error=>console.warn("ExcelJS недоступен: форма БИ работает, экспорт Excel временно недоступен.",error));
+   }
   }
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть форму БИ")+'</div>');
