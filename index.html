@@ -459,6 +459,7 @@ async function renderNativeChecklist(mode){
 }
 
 async function renderBiChecklist(){
+ window.__MODE__="bi";
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
