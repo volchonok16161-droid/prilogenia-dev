@@ -1240,7 +1240,10 @@ function startApp(useNew){
   const type=STATE.general.type||'';
   buildEquipment(type);
   renderGeneral();
+  renderSectionsSelection();
+  renderPicker();
   renderEquip();
+  updateModePicker();
   updateStats();
   document.getElementById('continueDialog').style.display='none';
   dialogShown=true;
