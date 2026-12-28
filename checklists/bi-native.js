@@ -2305,7 +2305,13 @@ function saveState(silent){
 
         window.__checklistForceStart=window.__checklistForceStart||{};
         window.__checklistForceStart.bi=function(){
+  const auth=window.__CABINET_AUTH__;
   const login=document.getElementById('loginModal');
+  if(!auth||!auth.userId||!auth.role){
+   if(login)login.style.display='flex';
+   return;
+  }
+  if(!checkAuth())return;
   if(login)login.style.display='none';
   const root=document.getElementById('generalGrid');
   const dialog=document.getElementById('continueDialog');
