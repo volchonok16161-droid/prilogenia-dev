@@ -13,6 +13,34 @@
 .top-actions{display:flex;align-items:center;gap:12px}.user-chip{display:flex;align-items:center;gap:9px;font-size:13px}.avatar{width:34px;height:34px;border-radius:50%;background:#ffffff24;display:grid;place-items:center;font-weight:750}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;font-size:13px;transition:.18s}.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 8px #0a5eb02c}.btn-primary:hover{background:#084e95;transform:translateY(-1px)}.btn-ghost{background:#ffffff1a;color:#fff;border:1px solid #ffffff30}.btn-light{background:#edf4fb;color:#16578e}.btn:disabled{opacity:.55;cursor:wait}
 .shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 48px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
 .sidebar{align-self:start;position:sticky;top:92px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 26px #1e3a5a08}.side-label{font-size:10px;font-weight:750;letter-spacing:.13em;color:#9aa8b8;text-transform:uppercase;padding:10px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#53657a;text-align:left;font-weight:650;font-size:13px;margin:2px 0}.nav-btn:hover,.nav-btn.active{background:#eaf3fc;color:#075aa7}.nav-icon{width:20px;text-align:center;font-size:16px}
+.top-nav{position:relative;display:flex;align-items:center;margin-left:auto;margin-right:22px}
+.top-nav-trigger{display:flex;align-items:center;gap:14px;padding:12px 17px;border:1px solid #ffffff42;border-radius:12px;background:#ffffff16;color:#fff;font-size:13px;font-weight:750;letter-spacing:.01em;transition:background .2s,border-color .2s,box-shadow .2s}
+.top-nav-trigger:hover,.top-nav-trigger[aria-expanded="true"]{background:#ffffff28;border-color:#ffffff75;box-shadow:0 5px 18px #001c3828}
+.top-nav-chevron{font-size:18px;line-height:12px;transition:transform .22s}
+.top-nav-trigger[aria-expanded="true"] .top-nav-chevron{transform:rotate(180deg)}
+.top-nav-menu{position:absolute;top:calc(100% + 17px);left:50%;transform:translateX(-50%);width:min(590px,calc(100vw - 28px));padding:20px;border:1px solid #e3ebf4;border-radius:19px;background:rgba(255,255,255,.98);box-shadow:0 22px 65px rgba(13,42,72,.22);color:#18334f;z-index:30;animation:topMenuIn .2s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(16px)}
+.top-nav-menu:before{content:"";position:absolute;top:-7px;left:calc(50% - 7px);width:13px;height:13px;background:#fff;border-left:1px solid #e3ebf4;border-top:1px solid #e3ebf4;transform:rotate(45deg)}
+.top-nav-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 14px;color:#7890a8;font-size:10px;font-weight:850;letter-spacing:.14em}
+.top-nav-heading small{font-size:11px;letter-spacing:0;font-weight:500;color:#9aa9b8}
+.top-nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.top-nav-item{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 12px;border:1px solid #e8eef5;border-radius:13px;background:linear-gradient(145deg,#fff,#f8fbff);color:#29445f;text-align:left;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.top-nav-item:hover{transform:translateY(-2px);border-color:#b9d4ed;background:#f2f8ff;box-shadow:0 8px 20px #1b568014}
+.top-nav-item.active{border-color:#a9cbea;background:#eaf4ff;box-shadow:inset 3px 0 #2580cf}
+.top-nav-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#eaf3fc;color:#1768ad;font-size:19px}
+.top-nav-item b,.top-nav-item small{display:block}.top-nav-item b{font-size:13px;font-weight:800}.top-nav-item small{margin-top:4px;color:#8798a9;font-size:10px;line-height:1.35}
+.top-nav-arrow{margin-left:auto;color:#8da9c4;font-size:16px;opacity:0;transition:opacity .15s}.top-nav-item:hover .top-nav-arrow,.top-nav-item.active .top-nav-arrow{opacity:1}
+@keyframes topMenuIn{from{opacity:0;transform:translate(-50%,-7px) scale(.985)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+:root[data-theme="dark"] .top-nav-menu{background:rgba(24,38,52,.98);border-color:#3a5065;color:#e5edf5}
+:root[data-theme="dark"] .top-nav-menu:before{background:#182634;border-color:#3a5065}
+:root[data-theme="dark"] .top-nav-heading{color:#9bb0c4}
+:root[data-theme="dark"] .top-nav-heading small{color:#91a5b8}
+:root[data-theme="dark"] .top-nav-item{background:linear-gradient(145deg,#1d3042,#192938);border-color:#354b60;color:#e1eaf2}
+:root[data-theme="dark"] .top-nav-item:hover,:root[data-theme="dark"] .top-nav-item.active{background:#263f56;border-color:#4c7193}
+:root[data-theme="dark"] .top-nav-icon{background:#29445d;color:#a9d4fa}
+:root[data-theme="dark"] .top-nav-item small{color:#a1b3c4}
+@media(max-width:900px){.top-nav{margin-right:8px}.top-nav-trigger{padding:10px 12px;font-size:12px}}
+@media(max-width:720px){.topbar{flex-wrap:wrap}.top-nav{order:3;width:100%;margin:5px 0 0}.top-nav-trigger{width:100%;justify-content:space-between;padding:9px 12px}.top-nav-menu{top:calc(100% + 9px);left:0;transform:none;width:100%;padding:14px}.top-nav-menu:before{left:25px}.top-nav-grid{grid-template-columns:1fr 1fr;gap:7px}.top-nav-item{padding:11px 9px;gap:8px}.top-nav-icon{flex-basis:32px;height:32px}.top-nav-item b{font-size:12px}.top-nav-item small{font-size:9px}}
+@media(max-width:390px){.top-nav-grid{grid-template-columns:1fr}.top-nav-item small{font-size:10px}}
 .workspace-toggle{justify-content:flex-start;background:linear-gradient(135deg,#eaf3fc 0%,#f7faff 100%);color:#164c7d;border:1px solid #d7e6f5;box-shadow:0 3px 12px rgba(29,82,132,.07);font-weight:750}
 .workspace-toggle:hover,.workspace-toggle.active{background:linear-gradient(135deg,#dcecff 0%,#edf5ff 100%);color:#075aa7}
 .workspace-toggle .workspace-chevron{margin-left:auto;transition:transform .2s ease;font-size:18px;color:#4e7398}
@@ -89,6 +117,15 @@
 <body>
 <header class="topbar">
  <div class="brand"><div class="brand-mark">✓</div><div class="brand-identity"><div class="brand-title">Гарантийные центры</div><small>личный кабинет</small></div><div class="brand-partners"><span class="partner-tmh">ТМХ</span><i></i><span class="partner-nevz">НЭВЗ</span></div></div>
+ <nav class="top-nav hidden" id="topNav" aria-label="Основная навигация">
+  <button class="top-nav-trigger" id="workspaceToggle" type="button" aria-expanded="false" aria-controls="workspaceNavItems"><span>Гарантийные центры</span><span class="top-nav-chevron" aria-hidden="true">⌄</span></button>
+  <div class="top-nav-menu hidden" id="workspaceNavItems"><div class="top-nav-heading"><span>РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА</span><small>Выберите нужный раздел</small></div><div class="top-nav-grid">
+   <button class="top-nav-item active" data-view="home"><span class="top-nav-icon">▦</span><span><b>Обзор</b><small>Главная страница кабинета</small></span><span class="top-nav-arrow">↗</span></button>
+   <button class="top-nav-item" data-view="checklists" id="checklistsNav"><span class="top-nav-icon">✓</span><span><b>Чек-листы</b><small>Проверки и оборудование</small></span><span class="top-nav-arrow">↗</span></button>
+   <button class="top-nav-item hidden" data-view="centers" id="centersNav"><span class="top-nav-icon">⌖</span><span><b>Список центров</b><small>Управление гарантийными центрами</small></span><span class="top-nav-arrow">↗</span></button>
+   <button class="top-nav-item hidden" data-view="progress" id="progressNav"><span class="top-nav-icon">◷</span><span><b>Прогресс</b><small>Статус выполнения работ</small></span><span class="top-nav-arrow">↗</span></button>
+  </div></div>
+ </nav>
  <div class="top-actions" id="topActions"><div class="global-theme" id="globalTheme"><button type="button" data-global-theme="tmh" aria-label="Оформление ТМХ">ТМХ</button><button type="button" data-global-theme="light" aria-label="Светлая тема">Светлая</button><button type="button" data-global-theme="dark" aria-label="Тёмная тема">Тёмная</button></div><div class="user-chip"><div class="avatar" id="avatar">ГЦ</div><span class="user-name" id="topName">Не авторизован</span></div><button class="btn btn-ghost hidden" id="logoutBtn">Выйти</button></div>
 </header>
 <section id="loginScreen" class="login-wrap">
@@ -107,13 +144,7 @@
 </section>
 <div id="appShell" class="shell hidden">
  <aside class="sidebar">
-  <button class="nav-btn workspace-toggle" id="workspaceToggle" type="button" aria-expanded="false" aria-controls="workspaceNavItems"><span class="nav-icon">⌂</span>Гарантийные центры<span class="workspace-chevron" aria-hidden="true">⌄</span></button>
-  <div class="workspace-nav-items hidden" id="workspaceNavItems"><div class="workspace-nav-caption">РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА</div>
-   <button class="nav-btn active" data-view="home"><span class="nav-icon">▦</span>Обзор</button>
-   <button class="nav-btn" data-view="checklists" id="checklistsNav"><span class="nav-icon">✓</span>Чек-листы</button>
-   <button class="nav-btn hidden" data-view="centers" id="centersNav"><span class="nav-icon">⌖</span>Список центров</button>
-   <button class="nav-btn hidden" data-view="progress" id="progressNav"><span class="nav-icon">◷</span>Прогресс</button>
-  </div>
+  <div class="side-label">ЛИЧНОЕ</div>
   <button class="nav-btn" data-view="plan" id="planNav"><span class="nav-icon">☷</span>Мой план</button>
  </aside>
  <main class="main">
@@ -583,8 +614,7 @@ function navigate(view){
  if(["centers","progress"].includes(view)&&!isStaff())view="home";
  activeView=view;
  const workspaceViews=["home","checklists","centers","progress"],workspaceActive=workspaceViews.includes(view);
- if(workspaceActive){$("workspaceNavItems").classList.remove("hidden");$("workspaceToggle").setAttribute("aria-expanded","true");}
- document.querySelectorAll(".nav-btn[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  $("workspaceToggle").classList.toggle("active",workspaceActive);
  ({home:renderHome,plan:renderPlan,checklists:renderChecklists,centers:renderCenters,progress:renderProgress}[view]||renderHome)();
 }
@@ -623,7 +653,7 @@ function enterApp(){
    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
    loadedCabinetUserId=enteringUserId;
-   showApp();navigate("home");$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");flushChecklistQueue();
+   showApp();$("topNav").classList.remove("hidden");navigate("home");$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");flushChecklistQueue();
   }catch(e){
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    if(!navigator.onLine){
@@ -683,7 +713,9 @@ $("logoutBtn").addEventListener("click",async()=>{
  }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
 });
 $("workspaceToggle").addEventListener("click",()=>{const group=$("workspaceNavItems"),open=$("workspaceToggle").getAttribute("aria-expanded")==="true";group.classList.toggle("hidden",open);$("workspaceToggle").setAttribute("aria-expanded",String(!open));});
-document.querySelectorAll(".workspace-nav-items .nav-btn").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.view)));
+document.querySelectorAll("#workspaceNavItems [data-view]").forEach(b=>b.addEventListener("click",()=>{navigate(b.dataset.view);$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}));
+document.addEventListener("click",e=>{if(!e.target.closest("#topNav")){$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");}});
 $("planNav").addEventListener("click",()=>navigate("plan"));
 db.auth.onAuthStateChange((event,newSession)=>{
  const nextUserId=newSession?.user?.id||null;
