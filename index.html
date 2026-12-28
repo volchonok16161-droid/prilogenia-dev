@@ -11,7 +11,7 @@
 .topbar{height:68px;background:linear-gradient(110deg,#0d3154,#0a5eb0);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,48px);box-shadow:0 4px 18px #173a5b24;position:sticky;top:0;z-index:10}
 .brand{display:flex;align-items:center;gap:12px;font-weight:750;letter-spacing:.01em}.brand-mark{width:36px;height:36px;border-radius:11px;background:#ffffff1c;display:grid;place-items:center;border:1px solid #ffffff3b;font-size:19px}.brand small{display:block;font-size:10px;font-weight:600;opacity:.72;letter-spacing:.12em;text-transform:uppercase;margin-top:2px}
 .top-actions{display:flex;align-items:center;gap:12px}.user-chip{display:flex;align-items:center;gap:9px;font-size:13px}.avatar{width:34px;height:34px;border-radius:50%;background:#ffffff24;display:grid;place-items:center;font-weight:750}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;font-size:13px;transition:.18s}.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 8px #0a5eb02c}.btn-primary:hover{background:#084e95;transform:translateY(-1px)}.btn-ghost{background:#ffffff1a;color:#fff;border:1px solid #ffffff30}.btn-light{background:#edf4fb;color:#16578e}.btn:disabled{opacity:.55;cursor:wait}
-.shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 48px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
+.shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 48px;display:block}
 .sidebar{align-self:start;position:sticky;top:92px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 26px #1e3a5a08}.side-label{font-size:10px;font-weight:750;letter-spacing:.13em;color:#9aa8b8;text-transform:uppercase;padding:10px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#53657a;text-align:left;font-weight:650;font-size:13px;margin:2px 0}.nav-btn:hover,.nav-btn.active{background:#eaf3fc;color:#075aa7}.nav-icon{width:20px;text-align:center;font-size:16px}
 .top-nav{position:relative;display:flex;align-items:center;margin-left:auto;margin-right:22px}
 .top-nav-trigger{display:flex;align-items:center;gap:14px;padding:12px 17px;border:1px solid #ffffff42;border-radius:12px;background:#ffffff16;color:#fff;font-size:13px;font-weight:750;letter-spacing:.01em;transition:background .2s,border-color .2s,box-shadow .2s}
@@ -201,10 +201,6 @@
  </div>
 </section>
 <div id="appShell" class="shell hidden">
- <aside class="sidebar">
-  <div class="side-label">ЛИЧНОЕ</div>
-  <button class="nav-btn" data-view="plan" id="planNav"><span class="nav-icon">☷</span>Мой план</button>
- </aside>
  <main class="main">
   <div id="content"><div class="loading"><div class="spinner"></div>Загружаем данные кабинета…</div></div>
  </main>
@@ -250,7 +246,7 @@ const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){closeBrandMenu();$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("planNav").classList.toggle("hidden",!isEmployee());$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
@@ -720,7 +716,7 @@ function enterApp(){
      if(cached&&cached.user_id===enteringUserId&&cached.profile&&session?.user?.id===enteringUserId){
       profile=cached.profile;plan=cached.plan;centers=cached.centers||[];progress=cached.progress||[];checklists=cached.checklists||[];
       window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
-      loadedCabinetUserId=enteringUserId;showApp();navigate("checklists");return;
+      loadedCabinetUserId=enteringUserId;showApp();navigate("home");return;
      }
     }catch(cacheError){}
    }
@@ -775,7 +771,7 @@ $("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),
 document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
 document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target))closeBrandMenu();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
-$("planNav").addEventListener("click",()=>navigate("plan"));
+
 db.auth.onAuthStateChange((event,newSession)=>{
  const nextUserId=newSession?.user?.id||null;
  const previousUserId=window.__CABINET_AUTH__?.userId||loadedCabinetUserId;
