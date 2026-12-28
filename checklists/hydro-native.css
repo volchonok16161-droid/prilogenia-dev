@@ -1514,7 +1514,7 @@
 }
 /* The cabinet owns the identity, navigation, user menu and page title. */
 #hydroChecklistRoot>.topbar{display:none!important}
-#hydroChecklistRoot #loginModal,#hydroChecklistRoot #continueDialog{display:none!important}
+#hydroChecklistRoot #loginModal,#hydroChecklistRoot #continueDialog{display:flex;}
 #hydroChecklistRoot .user-info,#hydroChecklistRoot #themeSwitch{display:none!important}
 #hydroChecklistRoot .stat-bar{
   position:static!important;top:auto!important;z-index:auto!important;
