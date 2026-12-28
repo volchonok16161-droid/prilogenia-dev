@@ -1212,12 +1212,15 @@ function showContinueDialogOrStart() {
     return;
   }
   const hasSaved = localStorage.getItem(LS_KEY) !== null;
-  if (hasSaved) {
-    document.getElementById('continueDialog').style.display = 'flex';
-    dialogShown = true;
-  } else {
-    startApp(true);
-  }
+  const dialog = document.getElementById('continueDialog');
+  const description = dialog && dialog.querySelector('p');
+  const continueButton = document.getElementById('continueBtn');
+  if (description) description.textContent = hasSaved
+    ? 'Найден сохранённый чек-лист. Продолжить работу с ним или начать новую проверку?'
+    : 'Сохранённый чек-лист не найден. Можно начать новую проверку; кнопка продолжения откроет пустую форму.';
+  if (continueButton) continueButton.textContent = hasSaved ? 'Продолжить заполнять' : 'Открыть форму';
+  if (dialog) dialog.style.display = 'flex';
+  dialogShown = true;
 }
 function startApp(useNew){
   if(useNew)fullClearState();
@@ -1275,7 +1278,7 @@ function setupCommonHandlers(){
     document.getElementById('loginInput').onkeypress=function(e){if(e.key==='Enter')document.getElementById('loginBtn').click();};
     document.getElementById('passwordInput').onkeypress=function(e){if(e.key==='Enter')document.getElementById('loginBtn').click();};
     document.getElementById('logoutBtn').onclick=doLogout;
-    document.getElementById('continueBtn').onclick=function(){loadState();startApp(false);};
+    document.getElementById('continueBtn').onclick=function(){if(localStorage.getItem(LS_KEY)!==null){loadState();startApp(false);}else startApp(true);};
     document.getElementById('newBtn').onclick=function(){fullClearState();startApp(true);};
     document.getElementById('btnSave').onclick=()=>saveState();
     document.getElementById('btnSaveHtml').onclick=saveAsHtmlFile;
