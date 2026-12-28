@@ -1182,7 +1182,7 @@
 }
 /* The cabinet owns the identity, navigation, user menu and page title. */
 #housingsChecklistRoot>.topbar{display:none!important}
-#housingsChecklistRoot #loginModal,#housingsChecklistRoot #continueDialog{display:none!important}
+#housingsChecklistRoot #loginModal,#housingsChecklistRoot #continueDialog{display:flex;}
 #housingsChecklistRoot .user-info,#housingsChecklistRoot #themeSwitch{display:none!important}
 #housingsChecklistRoot .stat-bar{
   position:static!important;top:auto!important;z-index:auto!important;
