@@ -615,7 +615,7 @@ function enterApp(){
    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
    loadedCabinetUserId=enteringUserId;
-   showApp();navigate("home");flushChecklistQueue();
+   showApp();navigate("home");$("workspaceNavItems").classList.add("hidden");$("workspaceToggle").setAttribute("aria-expanded","false");flushChecklistQueue();
   }catch(e){
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    if(!navigator.onLine){
