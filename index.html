@@ -232,7 +232,7 @@ const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("planNav").classList.toggle("hidden",!isEmployee());$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
