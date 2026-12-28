@@ -2279,5 +2279,8 @@ function saveState(silent){
             initThemeSwitch();
         }
 
+        window.__checklistForceStart=window.__checklistForceStart||{};
+        window.__checklistForceStart.bi=function(){const m=document.getElementById('loginModal');if(m)m.style.display='none';if(!dialogShown)showContinueDialogOrStart();};
+
         init();
     
