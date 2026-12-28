@@ -1232,19 +1232,31 @@ function showContinueDialogOrStart() {
 }
 function startApp(useNew){
   if(useNew)fullClearState();
-  else{
-    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY))fullClearState();
-    else loadState();
-  }
+  else loadState();
   normalizeChecklistState();
-  const type=STATE.general.type||'';
-  buildEquipment(type);
-  renderGeneral();
-  renderSectionsSelection();
-  renderPicker();
-  renderEquip();
-  updateModePicker();
-  updateStats();
+  const savedType=STATE.general.type||'';
+  try {
+    if(savedType && !LOCOMOTIVE_TYPES.includes(savedType)){
+      try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+      STATE.general.type='';
+      STATE.selectedSections=[];
+      if(STATE.general.selectedSections)STATE.general.selectedSections=[];
+    }
+    buildEquipment(STATE.general.type||'');
+    renderGeneral();renderSectionsSelection();renderPicker();renderEquip();updateModePicker();updateStats();
+  } catch(startError) {
+    console.error('Ошибка восстановления чек-листа; сохранённая копия оставлена для восстановления:',startError);
+    try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    STATE={general:{type:'',number:'',date:'',depot:'',place:'',mileage:''},values:{},selectedSections:[],selected:[],changeLog:[]};
+    normalizeChecklistState();
+    buildEquipment('');
+    renderGeneral();
+    renderSectionsSelection();renderPicker();updateModePicker();
+    renderEquip();
+    updateStats();
+    if(typeof showToast==='function')showToast('Сохранение было повреждено. Форма восстановлена; копия данных сохранена.');
+  }
   document.getElementById('continueDialog').style.display='none';
   dialogShown=true;
   if(!window._autosaveStarted){
