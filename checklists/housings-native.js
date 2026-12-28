@@ -1197,14 +1197,18 @@ function updateModePicker(){
 let dialogShown=false;
 function showContinueDialogOrStart() {
   if (dialogShown) return;
-  // В личном кабинете нет отдельного входа в чек-лист:
-  // продолжение текущего документа запускается автоматически.
   const cabinetAuth = window.__CABINET_AUTH__ || (window.parent && window.parent.__CABINET_AUTH__);
+  const hasSaved = localStorage.getItem(LS_KEY) !== null;
   if (cabinetAuth && cabinetAuth.userId) {
-    startApp(false);
+    // Кабинет предоставляет выбор: восстановить текущий документ или начать новый.
+    if (hasSaved) {
+      document.getElementById('continueDialog').style.display = 'flex';
+      dialogShown = true;
+    } else {
+      startApp(true);
+    }
     return;
   }
-  const hasSaved = localStorage.getItem(LS_KEY) !== null;
   if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
     startApp(false);
     return;
