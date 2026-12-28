@@ -1,4 +1,4 @@
-const CACHE_VERSION="cabinet-offline-v7";
+const CACHE_VERSION="cabinet-offline-v8";
 const CDN_LIBS=[
  "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm",
  "https://esm.sh/@supabase/supabase-js@2"
@@ -31,14 +31,17 @@ self.addEventListener("fetch",event=>{
  if(url.origin===self.location.origin){
   const key=new Request(url.origin+url.pathname);
   event.respondWith((async()=>{
-   const cache=await caches.open(CACHE_VERSION),cached=await cache.match(key);
-   if(cached){
-    event.waitUntil(fetch(req,{cache:"no-cache"}).then(response=>{if(response&&response.ok)return cache.put(key,response.clone());}).catch(()=>{}));
-    return cached;
+   const cache=await caches.open(CACHE_VERSION);
+   // Сначала актуальная версия с сервера; кэш — только резерв при офлайне.
+   try{
+    const response=await fetch(req,{cache:"no-cache"});
+    if(response&&response.ok)await cache.put(key,response.clone());
+    return response;
+   }catch(error){
+    const cached=await cache.match(key);
+    if(cached)return cached;
+    throw error;
    }
-   const response=await fetch(req);
-   if(response&&response.ok)event.waitUntil(cache.put(key,response.clone()).catch(()=>{}));
-   return response;
   })());
   return;
  }
