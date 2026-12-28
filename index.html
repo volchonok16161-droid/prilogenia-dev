@@ -161,10 +161,21 @@ async function loadContext(onProfileReady){
 function applyCabinetTheme(theme){
  const allowed=["tmh","light","dark"],value=allowed.includes(theme)?theme:"tmh";
  document.documentElement.dataset.theme=value;
- document.querySelectorAll("[id$=\"ChecklistRoot\"]").forEach(root=>root.setAttribute("data-theme",value==="light"?"standard":value));
- try{localStorage.setItem("cabinet_theme_v1",value);localStorage.setItem("checklist_theme_v1",value==="light"?"standard":value);}catch(e){}
+ const checklistTheme=value==="light"?"standard":value;
+ document.querySelectorAll("[id$=\"ChecklistRoot\"]").forEach(root=>root.setAttribute("data-theme",checklistTheme));
+ try{localStorage.setItem("cabinet_theme_v1",value);localStorage.setItem("checklist_theme_v1",checklistTheme);}catch(e){}
  document.querySelectorAll("[data-global-theme]").forEach(b=>b.classList.toggle("active",b.dataset.globalTheme===value));
 }
+function syncChecklistTheme(root=document){
+ const value=document.documentElement.dataset.theme||"tmh";
+ const theme=value==="light"?"standard":value;
+ root.querySelectorAll?.("[id$=\"ChecklistRoot\"]").forEach(el=>el.setAttribute("data-theme",theme));
+ if(root.matches?.("[id$=\"ChecklistRoot\"]"))root.setAttribute("data-theme",theme);
+}
+const checklistThemeObserver=new MutationObserver(records=>{
+ for(const record of records)for(const node of record.addedNodes)if(node.nodeType===1)syncChecklistTheme(node);
+});
+checklistThemeObserver.observe(document.documentElement,{childList:true,subtree:true});
 (function initCabinetTheme(){
  let saved="tmh";try{saved=localStorage.getItem("cabinet_theme_v1")||"tmh";}catch(e){}
  applyCabinetTheme(saved);
