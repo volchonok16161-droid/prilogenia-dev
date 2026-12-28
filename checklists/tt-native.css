@@ -75,7 +75,7 @@
         }#ttChecklistRoot[data-theme="tmh"] .theme-switch button.active{
             background: #ffffff;
             color: #0a5eb0;
-        }#ttChecklistRoot[data-theme="tmh"] #ttChecklistRoot{
+        }#ttChecklistRoot[data-theme="tmh"]{
             background: linear-gradient(180deg, #e4f0fb, #f5fafd 520px);
         }#ttChecklistRoot[data-theme="tmh"] .card{
             border-color: #b9d7f0;
