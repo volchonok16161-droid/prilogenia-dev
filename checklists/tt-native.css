@@ -2184,7 +2184,7 @@
 }
 /* The cabinet owns the identity, navigation, user menu and page title. */
 #ttChecklistRoot>.topbar{display:none!important}
-#ttChecklistRoot #loginModal,#ttChecklistRoot #continueDialog{display:none!important}
+#ttChecklistRoot #loginModal,#ttChecklistRoot #continueDialog{display:flex;}
 #ttChecklistRoot .user-info,#ttChecklistRoot #themeSwitch{display:none!important}
 #ttChecklistRoot .stat-bar{
   position:static!important;top:auto!important;z-index:auto!important;
