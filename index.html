@@ -125,11 +125,13 @@ const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
 function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("planNav").classList.toggle("hidden",!isEmployee());$("centersNav").classList.toggle("hidden",!isStaff());$("progressNav").classList.toggle("hidden",!isStaff());}
-async function loadContext(){
+async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
  profile={user_id:data.id,display_name:data.display_name,role:data.role,center_name:null};
  if(!profile||!profile.user_id)throw new Error("Для этой учётной записи не найден профиль доступа. Обратитесь к администратору.");
+ // После проверки профиля показываем кабинет, не ожидая загрузки вторичных списков.
+ if(typeof onProfileReady==="function")onProfileReady(profile);
  if(isEmployee()){
   const [planResult,progressResult,checkResult]=await Promise.all([
    db.rpc("tmh_test_center_plan_my_plan"),
@@ -556,7 +558,14 @@ function enterApp(){
  enteringAppToken=requestToken;enteringAppUserId=enteringUserId;
  const task=(async()=>{
   try{
-   await loadContext();
+   let profileReady=false;
+   await loadContext(()=>{
+    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
+    profileReady=true;
+    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
+    showApp();
+    $("content").innerHTML='<div class="loading"><div class="spinner"></div>Профиль подтверждён. Загружаем данные кабинета…</div>';
+   });
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
@@ -574,7 +583,12 @@ function enterApp(){
      }
     }catch(cacheError){}
    }
-   showLogin("Вход выполнен, но не удалось загрузить данные кабинета: "+(e.message||"неизвестная ошибка")+". Проверьте соединение и обновите страницу. Повторный вход не требуется.");
+   if(profileReady){
+    showApp();
+    $("content").innerHTML='<div class="notice error">'+esc("Профиль подтверждён, но данные кабинета пока не загрузились: "+(e.message||"ошибка")+". Проверьте соединение и нажмите «Обновить данные». Повторный вход не требуется.")+'</div>';
+   }else{
+    showLogin("Вход выполнен, но не удалось подтвердить профиль: "+(e.message||"неизвестная ошибка")+". Проверьте соединение и повторите попытку.");
+   }
   }
  })().finally(()=>{if(enteringAppToken===requestToken){enteringAppPromise=null;enteringAppUserId=null;enteringAppToken=null;}});
  enteringAppPromise=task;
