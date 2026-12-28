@@ -452,13 +452,12 @@ async function renderNativeChecklist(mode){
    // Сначала запускаем сам чек-лист; библиотеку экспорта загружаем отдельно.
    await loadChecklistScript("./checklists/"+mode+"-native.js");
    nativeChecklistScripts[mode]=true;
-   // Кабинет авторизовал пользователя; явно просим модуль формы выполнить запуск.
-   if(window.__checklistForceStart?.[mode])window.__checklistForceStart[mode]();
    if(!window.ExcelJS){
     loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
      .catch(error=>console.warn("ExcelJS недоступен: заполнение чек-листа продолжится, экспорт Excel временно недоступен.",error));
    }
   }
+  if(window.__checklistForceStart?.[mode])window.__checklistForceStart[mode]();
   if(window.__checklistActivate?.[mode])window.__checklistActivate[mode]();
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть чек-лист")+'</div>');
@@ -515,13 +514,12 @@ async function renderBiChecklist(){
    await loadChecklistScript("./checklists/bi-native.js");
    if(!window.__checklistForceStart?.bi)throw new Error("Скрипт БИ загружен, но не завершил инициализацию. Проверьте подключение и повторите открытие формы.");
    biChecklistScriptLoaded=true;
-   // Явный запуск после подключения разметки и JS формы.
-   window.__checklistForceStart.bi();
    if(!window.ExcelJS){
     loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
      .catch(error=>console.warn("ExcelJS недоступен: форма БИ работает, экспорт Excel временно недоступен.",error));
    }
   }
+  if(window.__checklistForceStart?.bi)window.__checklistForceStart.bi();
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть форму БИ")+'</div>');
  }
