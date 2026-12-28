@@ -1207,22 +1207,18 @@ function normalizeChecklistState(){
 let dialogShown=false;
 function showContinueDialogOrStart() {
   if (dialogShown) return;
+  // Поведение как в БИ: в личном кабинете сразу восстанавливаем текущую форму.
+  // Не ждём нажатия кнопок модального окна, которое может оставить пустой интерфейс.
   const cabinetAuth = window.__CABINET_AUTH__ || (window.parent && window.parent.__CABINET_AUTH__);
-  const hasSaved = localStorage.getItem(LS_KEY) !== null;
   if (cabinetAuth && cabinetAuth.userId) {
-    // Кабинет предоставляет выбор: восстановить текущий документ или начать новый.
-    if (hasSaved) {
-      document.getElementById('continueDialog').style.display = 'flex';
-      dialogShown = true;
-    } else {
-      startApp(true);
-    }
+    startApp(false);
     return;
   }
   if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
     startApp(false);
     return;
   }
+  const hasSaved = localStorage.getItem(LS_KEY) !== null;
   if (hasSaved) {
     document.getElementById('continueDialog').style.display = 'flex';
     dialogShown = true;
