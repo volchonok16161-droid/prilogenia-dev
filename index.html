@@ -452,6 +452,8 @@ async function renderNativeChecklist(mode){
    // Сначала запускаем сам чек-лист; библиотеку экспорта загружаем отдельно.
    await loadChecklistScript("./checklists/"+mode+"-native.js");
    nativeChecklistScripts[mode]=true;
+   // Кабинет авторизовал пользователя; явно просим модуль формы выполнить запуск.
+   if(window.__checklistForceStart?.[mode])window.__checklistForceStart[mode]();
    if(!window.ExcelJS){
     loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
      .catch(error=>console.warn("ExcelJS недоступен: заполнение чек-листа продолжится, экспорт Excel временно недоступен.",error));
@@ -512,6 +514,8 @@ async function renderBiChecklist(){
    // Не блокируем отрисовку БИ из-за внешней библиотеки экспорта.
    await loadChecklistScript("./checklists/bi-native.js");
    biChecklistScriptLoaded=true;
+   // Явный запуск после подключения разметки и JS формы.
+   if(window.__checklistForceStart?.bi)window.__checklistForceStart.bi();
    if(!window.ExcelJS){
     loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
      .catch(error=>console.warn("ExcelJS недоступен: форма БИ работает, экспорт Excel временно недоступен.",error));
