@@ -2023,7 +2023,9 @@ let dialogShown = false;
             initThemeSwitch();
         }
 
-        init();
+        window.__checklistForceStart=window.__checklistForceStart||{};
+window.__checklistForceStart.tt=function(){const m=document.getElementById('loginModal');if(m)m.style.display='none';if(!dialogShown)showContinueDialogOrStart();};
+init();
 window.__checklistActivate=window.__checklistActivate||{};
 window.__checklistActivate.tt=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
 window.__checklistActivate.tt();
