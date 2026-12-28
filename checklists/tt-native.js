@@ -1781,28 +1781,40 @@ let dialogShown = false;
   }
 }
 
-        function startApp(useNew) {
-  if(useNew) fullClearState();
-  else {
-    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY)) fullClearState();
-    else loadState();
-  }
+        function startApp(useNew){
+  if(useNew)fullClearState();
+  else loadState();
   normalizeChecklistState();
-  const type=STATE.general.type||'';
-  const number=STATE.general.number||'';
-  const rec=kzcRecord(type,number);
-  if(rec){
-    STATE.general.depot=rec.depot;
-    const okPlaces=((rec.places&&rec.places.length)?rec.places:(typeof DEPOT_PLACES!=='undefined'&&DEPOT_PLACES[rec.depot]))||[];
-    if(STATE.general.place&&!okPlaces.includes(STATE.general.place))STATE.general.place='';
+  const savedType=STATE.general.type||'';
+  try {
+    if(savedType && !LOCOMOTIVE_TYPES.includes(savedType)){
+      try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+      STATE.general.type='';
+      STATE.selectedSections=[];
+      if(STATE.general.selectedSections)STATE.general.selectedSections=[];
+    }
+    buildEquipment(STATE.general.type||'');
+    renderGeneral();renderSectionsSelection();renderEquip();updateStats();
+  } catch(startError) {
+    console.error('Ошибка восстановления чек-листа; сохранённая копия оставлена для восстановления:',startError);
+    try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    STATE={general:{type:'',number:'',date:'',depot:'',place:'',mileage:''},values:{},selectedSections:[],changeLog:[]};
+    normalizeChecklistState();
+    buildEquipment('');
+    renderGeneral();
+    renderSectionsSelection();
+    renderEquip();
+    updateStats();
+    if(typeof showToast==='function')showToast('Сохранение было повреждено. Форма восстановлена; копия данных сохранена.');
   }
-  buildEquipment(type);
-  renderGeneral();
-  renderSectionsSelection();
-  renderEquip();
-  updateStats();
   document.getElementById('continueDialog').style.display='none';
   dialogShown=true;
+  if(!window._autosaveStarted){
+    window._autosaveStarted=true;
+    window.addEventListener('beforeunload',function(){saveState(true);});
+    setInterval(()=>saveState(true),20000);
+  }
 }
 
         /* ========================================================================
