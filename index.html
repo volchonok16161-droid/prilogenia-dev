@@ -13,13 +13,21 @@
 .top-actions{display:flex;align-items:center;gap:12px}.user-chip{display:flex;align-items:center;gap:9px;font-size:13px}.avatar{width:34px;height:34px;border-radius:50%;background:#ffffff24;display:grid;place-items:center;font-weight:750}.btn{border:0;border-radius:10px;padding:10px 15px;font-weight:650;font-size:13px;transition:.18s}.btn-primary{background:var(--blue);color:#fff;box-shadow:0 3px 8px #0a5eb02c}.btn-primary:hover{background:#084e95;transform:translateY(-1px)}.btn-ghost{background:#ffffff1a;color:#fff;border:1px solid #ffffff30}.btn-light{background:#edf4fb;color:#16578e}.btn:disabled{opacity:.55;cursor:wait}
 .shell{max-width:1440px;margin:0 auto;padding:28px clamp(14px,3vw,38px) 48px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px}
 .sidebar{align-self:start;position:sticky;top:92px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 26px #1e3a5a08}.side-label{font-size:10px;font-weight:750;letter-spacing:.13em;color:#9aa8b8;text-transform:uppercase;padding:10px 10px 8px}.nav-btn{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:#53657a;text-align:left;font-weight:650;font-size:13px;margin:2px 0}.nav-btn:hover,.nav-btn.active{background:#eaf3fc;color:#075aa7}.nav-icon{width:20px;text-align:center;font-size:16px}
-.workspace-toggle{justify-content:flex-start;background:#f3f7fb;color:#244765}
-.workspace-toggle .workspace-chevron{margin-left:auto;transition:transform .18s ease;font-size:17px}
+.workspace-toggle{justify-content:flex-start;background:linear-gradient(135deg,#eaf3fc 0%,#f7faff 100%);color:#164c7d;border:1px solid #d7e6f5;box-shadow:0 3px 12px rgba(29,82,132,.07);font-weight:750}
+.workspace-toggle:hover,.workspace-toggle.active{background:linear-gradient(135deg,#dcecff 0%,#edf5ff 100%);color:#075aa7}
+.workspace-toggle .workspace-chevron{margin-left:auto;transition:transform .2s ease;font-size:18px;color:#4e7398}
 .workspace-toggle[aria-expanded="true"] .workspace-chevron{transform:rotate(180deg)}
-.workspace-nav-items{margin:4px 0 8px 10px;padding-left:9px;border-left:2px solid #dce8f4}
-.workspace-nav-items .nav-btn{font-size:12px;padding:10px 11px}
-:root[data-theme="dark"] .workspace-toggle{background:#223243;color:#d9e8f6}
-:root[data-theme="dark"] .workspace-nav-items{border-color:#42566a}
+.workspace-nav-items{margin:8px 0 12px 8px;padding:10px 8px 8px;border:1px solid #e0eaf4;border-radius:14px;background:#fff;box-shadow:0 8px 22px rgba(27,65,101,.08);animation:workspaceDrop .18s ease-out}
+.workspace-nav-caption{padding:2px 9px 8px;color:#8395a8;font-size:9px;font-weight:800;letter-spacing:.13em}
+.workspace-nav-items .nav-btn{font-size:12px;padding:11px 10px;margin:3px 0;border-radius:9px;transition:background .15s ease,transform .15s ease}
+.workspace-nav-items .nav-btn:hover{transform:translateX(2px);background:#f0f6fc}
+.workspace-nav-items .nav-btn.active{background:#e8f2fd;color:#075aa7;box-shadow:inset 3px 0 #2580cf}
+@keyframes workspaceDrop{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+:root[data-theme="dark"] .workspace-toggle{background:linear-gradient(135deg,#22384d 0%,#1d2c3b 100%);color:#d9e8f6;border-color:#38536c}
+:root[data-theme="dark"] .workspace-nav-items{background:#172534;border-color:#354b60;box-shadow:0 8px 22px rgba(0,0,0,.2)}
+:root[data-theme="dark"] .workspace-nav-caption{color:#8fa4b9}
+:root[data-theme="dark"] .workspace-nav-items .nav-btn:hover{background:#25394d}
+:root[data-theme="dark"] .workspace-nav-items .nav-btn.active{background:#263f58;color:#a9d2fa}
 .main{min-width:0}.page-head{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin:2px 0 22px}.eyebrow{font-size:11px;color:var(--blue);font-weight:750;letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}.page-head h1{font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;margin:0;color:#142e49}.page-head p{margin:7px 0 0;color:var(--muted);font-size:13px}.head-actions{display:flex;gap:8px;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:0 7px 22px #1e3a5a06;min-width:0}.stat-top{display:flex;justify-content:space-between;align-items:center;color:#718096;font-size:12px;font-weight:650}.stat-icon{width:32px;height:32px;border-radius:10px;background:#edf5fd;color:#0a5eb0;display:grid;place-items:center;font-size:16px}.stat-value{font-size:27px;font-weight:780;letter-spacing:-.04em;margin:10px 0 3px;color:#18324e}.stat-note{font-size:11px;color:#94a1b0}
 .panel{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 7px 22px #1e3a5a06;margin-bottom:17px;overflow:hidden}.panel-head{padding:17px 20px;border-bottom:1px solid #edf1f5;display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:15px;margin:0;color:#1b3550}.panel-head p{font-size:11px;color:var(--muted);margin:4px 0 0}.panel-body{padding:18px 20px}
@@ -99,11 +107,11 @@
 </section>
 <div id="appShell" class="shell hidden">
  <aside class="sidebar">
-  <button class="nav-btn workspace-toggle" id="workspaceToggle" type="button" aria-expanded="false" aria-controls="workspaceNavItems"><span class="nav-icon">▣</span>Рабочее пространство<span class="workspace-chevron" aria-hidden="true">⌄</span></button>
-  <div class="workspace-nav-items hidden" id="workspaceNavItems">
+  <button class="nav-btn workspace-toggle" id="workspaceToggle" type="button" aria-expanded="false" aria-controls="workspaceNavItems"><span class="nav-icon">⌂</span>Гарантийные центры<span class="workspace-chevron" aria-hidden="true">⌄</span></button>
+  <div class="workspace-nav-items hidden" id="workspaceNavItems"><div class="workspace-nav-caption">РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА</div>
    <button class="nav-btn active" data-view="home"><span class="nav-icon">▦</span>Обзор</button>
    <button class="nav-btn" data-view="checklists" id="checklistsNav"><span class="nav-icon">✓</span>Чек-листы</button>
-   <button class="nav-btn hidden" data-view="centers" id="centersNav"><span class="nav-icon">⌂</span>Гарантийные центры</button>
+   <button class="nav-btn hidden" data-view="centers" id="centersNav"><span class="nav-icon">⌖</span>Список центров</button>
    <button class="nav-btn hidden" data-view="progress" id="progressNav"><span class="nav-icon">◷</span>Прогресс</button>
   </div>
   <button class="nav-btn" data-view="plan" id="planNav"><span class="nav-icon">☷</span>Мой план</button>
