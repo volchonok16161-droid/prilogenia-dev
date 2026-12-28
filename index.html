@@ -513,9 +513,10 @@ async function renderBiChecklist(){
   if(!biChecklistScriptLoaded){
    // Не блокируем отрисовку БИ из-за внешней библиотеки экспорта.
    await loadChecklistScript("./checklists/bi-native.js");
+   if(!window.__checklistForceStart?.bi)throw new Error("Скрипт БИ загружен, но не завершил инициализацию. Проверьте подключение и повторите открытие формы.");
    biChecklistScriptLoaded=true;
    // Явный запуск после подключения разметки и JS формы.
-   if(window.__checklistForceStart?.bi)window.__checklistForceStart.bi();
+   window.__checklistForceStart.bi();
    if(!window.ExcelJS){
     loadChecklistScript("https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js")
      .catch(error=>console.warn("ExcelJS недоступен: форма БИ работает, экспорт Excel временно недоступен.",error));
