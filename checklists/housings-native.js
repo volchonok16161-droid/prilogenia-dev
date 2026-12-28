@@ -1207,13 +1207,6 @@ function normalizeChecklistState(){
 let dialogShown=false;
 function showContinueDialogOrStart() {
   if (dialogShown) return;
-  // Поведение как в БИ: в личном кабинете сразу восстанавливаем текущую форму.
-  // Не ждём нажатия кнопок модального окна, которое может оставить пустой интерфейс.
-  const cabinetAuth = window.__CABINET_AUTH__ || (window.parent && window.parent.__CABINET_AUTH__);
-  if (cabinetAuth && cabinetAuth.userId) {
-    startApp(false);
-    return;
-  }
   if (typeof __EMBEDDED_STATE !== 'undefined' && __EMBEDDED_STATE) {
     startApp(false);
     return;
