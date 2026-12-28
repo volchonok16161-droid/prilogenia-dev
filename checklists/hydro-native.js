@@ -3758,6 +3758,8 @@ function startApp(useNew) {
   if(!Array.isArray(STATE.general.selectedSections))STATE.general.selectedSections=[];
   if(!STATE.general.notice)STATE.general.notice=computeAutoNotice();
   renderGeneral();
+  renderSectionsSelection();
+  renderTypePicker();
   renderEquip();
   updateStats();
   document.getElementById('continueDialog').style.display='none';
