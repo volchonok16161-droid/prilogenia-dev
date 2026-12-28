@@ -160,61 +160,34 @@
 @media(max-width:390px){.top-nav-trigger{padding:5px 7px;gap:5px}.brand-title{font-size:11px}}
 
 
-/* Dropdown navigation inspired by BattlePass header */
-.brand{position:relative;display:flex;align-items:center;gap:12px;min-width:0}
-.brand-trigger{display:flex;align-items:center}
-.brand-wordmark{width:48px;height:36px;flex:0 0 48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1.5px solid rgba(255,255,255,.9);border-radius:8px;background:transparent;color:#fff;font-size:6px;line-height:1;font-weight:900;letter-spacing:.08em}
+/* BattlePass-inspired compact wordmark and primary navigation */
+.brand{flex:0 0 auto;min-width:0}
+.brand-wordmark{width:64px;height:34px;flex:0 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1.5px solid rgba(255,255,255,.9);border-radius:8px;background:transparent;color:#fff;font-size:7px;line-height:1;font-weight:900;letter-spacing:.08em}
 .brand-wordmark b{padding:3px 5px;border-radius:4px;background:#fff;color:#0d477d;font-size:9px;letter-spacing:.1em}
-.top-nav-trigger{gap:10px;padding:5px 9px;margin-left:-9px;border:1px solid transparent;border-radius:12px;background:transparent;color:#fff;text-align:left;transition:background .2s,border-color .2s}
-.top-nav-trigger:hover,.top-nav-trigger[aria-expanded="true"]{background:#ffffff18;border-color:#ffffff35}
-.brand-identity{display:block;line-height:1.15}
-.brand-title{display:block;font-size:15px;font-weight:800;letter-spacing:.01em}
-.brand-identity small{display:block;margin-top:4px;font-size:10px;font-weight:650;letter-spacing:.12em;text-transform:uppercase;opacity:.72}
-.top-nav-chevron{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(255,255,255,.12);font-size:17px;line-height:1;opacity:.9;transition:transform .2s}
-.top-nav-trigger[aria-expanded="true"] .top-nav-chevron{transform:rotate(180deg)}
-.top-nav-menu{position:absolute;top:calc(100% + 13px);left:0;transform:none;width:min(590px,calc(100vw - 28px));padding:20px;border:1px solid #e3ebf4;border-radius:19px;background:rgba(255,255,255,.98);box-shadow:0 22px 65px rgba(13,42,72,.22);color:#18334f;z-index:40;animation:brandMenuIn .2s cubic-bezier(.2,.8,.2,1);backdrop-filter:blur(16px)}
-.top-nav-menu:before{content:"";position:absolute;top:-7px;left:34px;width:13px;height:13px;background:#fff;border-left:1px solid #e3ebf4;border-top:1px solid #e3ebf4;transform:rotate(45deg)}
-.top-nav-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 14px;color:#7890a8;font-size:10px;font-weight:850;letter-spacing:.14em}
-.top-nav-heading small{font-size:11px;letter-spacing:0;font-weight:500;color:#9aa9b8}
-.top-nav-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.top-nav-item{display:flex;align-items:center;gap:12px;min-width:0;padding:14px 12px;border:1px solid #e8eef5;border-radius:13px;background:linear-gradient(145deg,#fff,#f8fbff);color:#29445f;text-align:left;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
-.top-nav-item:hover{transform:translateY(-2px);border-color:#b9d4ed;background:#f2f8ff;box-shadow:0 8px 20px #1b568014}
-.top-nav-item.active{border-color:#a9cbea;background:#eaf4ff;box-shadow:inset 3px 0 #2580cf}
-.top-nav-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:11px;background:#eaf3fc;color:#1768ad;font-size:19px}
-.top-nav-item b,.top-nav-item small{display:block}.top-nav-item b{font-size:13px;font-weight:800}.top-nav-item small{margin-top:4px;color:#8798a9;font-size:10px;line-height:1.35}
-.top-nav-arrow{margin-left:auto;color:#8da9c4;font-size:16px;opacity:0;transition:opacity .15s}.top-nav-item:hover .top-nav-arrow,.top-nav-item.active .top-nav-arrow{opacity:1}
-@keyframes brandMenuIn{from{opacity:0;transform:translateY(-7px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-:root[data-theme="dark"] .top-nav-menu{background:rgba(24,38,52,.98);border-color:#3a5065;color:#e5edf5}
-:root[data-theme="dark"] .top-nav-menu:before{background:#182634;border-color:#3a5065}
-:root[data-theme="dark"] .top-nav-heading{color:#9bb0c4}
-:root[data-theme="dark"] .top-nav-heading small,:root[data-theme="dark"] .top-nav-item small{color:#91a5b8}
-:root[data-theme="dark"] .top-nav-item{background:linear-gradient(145deg,#1d3042,#192938);border-color:#354b60;color:#e1eaf2}
-:root[data-theme="dark"] .top-nav-item:hover,:root[data-theme="dark"] .top-nav-item.active{background:#263f56;border-color:#4c7193}
-@media(max-width:720px){.topbar{height:auto;min-height:68px;flex-wrap:wrap;gap:8px;padding:10px 14px}.brand{gap:7px}.brand-wordmark{width:38px;height:32px;flex-basis:38px}.brand-identity .brand-title{font-size:12px}.brand-identity small{font-size:8px}.top-nav-trigger{gap:6px;padding:5px 6px;margin-left:-6px}.top-nav-chevron{width:22px;height:22px;flex-basis:22px}.top-nav-menu{left:-6px;top:calc(100% + 13px);width:min(560px,calc(100vw - 24px));padding:13px}.top-nav-menu:before{left:52px}.brand-partners{display:none}.top-actions{gap:5px}}
-@media(max-width:390px){.brand-title{font-size:11px}.top-nav-grid{grid-template-columns:1fr}.top-nav-item small{font-size:10px}}
-
+.cabinet-topnav{display:flex;align-items:center;justify-content:center;gap:4px;margin:0 auto 0 clamp(16px,3vw,42px);min-width:0}
+.cabinet-topnav-link{border:0;border-radius:9px;background:transparent;color:#e8f3ff;padding:10px 12px;font-size:13px;font-weight:700;white-space:nowrap;transition:background .16s,color .16s}
+.cabinet-topnav-link:hover{background:#ffffff18;color:#fff}
+.cabinet-topnav-link.active{background:#ffffff24;color:#fff;box-shadow:inset 0 -2px 0 #fff}
+.top-actions{flex:0 0 auto}
+@media(max-width:1050px){.topbar{padding-left:16px;padding-right:16px}.brand{gap:8px}.brand-partners{display:none}.cabinet-topnav{gap:0;margin-left:12px}.cabinet-topnav-link{padding:9px 8px;font-size:12px}.global-theme button{padding:5px 6px}}
+@media(max-width:760px){.topbar{height:auto;min-height:68px;flex-wrap:wrap;justify-content:space-between;padding:9px 12px;gap:6px}.brand{gap:8px}.brand-wordmark{width:52px;height:31px;flex-basis:52px;font-size:6px}.brand-wordmark b{font-size:8px}.brand-title{font-size:12px}.brand-identity small{font-size:8px}.cabinet-topnav{order:3;flex:1 0 100%;justify-content:flex-start;overflow-x:auto;margin:2px -2px 0;padding:2px 0 3px;scrollbar-width:none}.cabinet-topnav::-webkit-scrollbar{display:none}.cabinet-topnav-link{flex:0 0 auto;padding:8px 11px}.top-actions{gap:5px}.global-theme{display:none}.user-chip{font-size:10px}.avatar{width:28px;height:28px}}
+@media(max-width:390px){.brand-title{font-size:11px}.brand-wordmark{width:46px;flex-basis:46px}.cabinet-topnav-link{font-size:11px;padding:8px 9px}}
 
 </style>
 </head>
 <body>
 <header class="topbar">
- <div class="brand" id="brandMenuRoot">
-  <button type="button" class="top-nav-trigger" id="brandMenuToggle" aria-expanded="false" aria-controls="brandNavMenu">
-   <span class="brand-mark brand-wordmark" aria-hidden="true"><span>ГАРАНТИЙНЫЕ</span><b>ЦЕНТРЫ</b></span>
-   <span class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></span>
-   <span class="top-nav-chevron" aria-hidden="true">⌄</span>
-  </button>
+ <div class="brand">
+  <div class="brand-mark brand-wordmark" aria-label="Гарантийные центры"><span>ГАРАНТИЙНЫЕ</span><b>ЦЕНТРЫ</b></div>
+  <div class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></div>
   <div class="brand-partners"><span class="partner-tmh">ТМХ</span><i></i><span class="partner-nevz">НЭВЗ</span></div>
-  <div class="top-nav-menu hidden" id="brandNavMenu">
-   <div class="top-nav-heading">РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА<small>Выберите нужный раздел</small></div>
-   <div class="top-nav-grid">
-    <button type="button" class="top-nav-item" data-top-view="home"><span class="top-nav-icon">⌂</span><span><b>Обзор</b><small>Главная страница кабинета</small></span><span class="top-nav-arrow">›</span></button>
-    <button type="button" class="top-nav-item" data-top-view="checklists"><span class="top-nav-icon">☷</span><span><b>Чек-листы</b><small>Работа с проверками и формами</small></span><span class="top-nav-arrow">›</span></button>
-    <button type="button" class="top-nav-item" data-top-view="centers"><span class="top-nav-icon">▦</span><span><b>Список центров</b><small>Гарантийные центры и сведения</small></span><span class="top-nav-arrow">›</span></button>
-    <button type="button" class="top-nav-item" data-top-view="progress"><span class="top-nav-icon">◷</span><span><b>Прогресс</b><small>Статусы и динамика выполнения</small></span><span class="top-nav-arrow">›</span></button>
-   </div>
-  </div>
  </div>
+ <nav class="cabinet-topnav hidden" id="cabinetTopnav" aria-label="Основная навигация">
+  <button type="button" class="cabinet-topnav-link active" data-top-view="home">Обзор</button>
+  <button type="button" class="cabinet-topnav-link" data-top-view="checklists">Чек-листы</button>
+  <button type="button" class="cabinet-topnav-link" data-top-view="centers">Список центров</button>
+  <button type="button" class="cabinet-topnav-link" data-top-view="progress">Прогресс</button>
+ </nav>
  <div class="top-actions" id="topActions"><div class="global-theme" id="globalTheme"><button type="button" data-global-theme="tmh" aria-label="Оформление ТМХ">ТМХ</button><button type="button" data-global-theme="light" aria-label="Светлая тема">Светлая</button><button type="button" data-global-theme="dark" aria-label="Тёмная тема">Тёмная</button></div><div class="user-chip"><div class="avatar" id="avatar">ГЦ</div><span class="user-name" id="topName">Не авторизован</span></div><button class="btn btn-ghost hidden" id="logoutBtn">Выйти</button></div>
 </header>
 <section id="loginScreen" class="login-wrap">
@@ -280,8 +253,8 @@ const statusLabel=status=>({done:"Завершён",working:"В работе",pa
 const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",review:"review",started:"working"}[status]||"");
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
-function showLogin(error){closeBrandMenu();$("brandMenuToggle").disabled=true;$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("brandMenuToggle").disabled=false;$("brandNavMenu").querySelectorAll('[data-top-view="centers"],[data-top-view="progress"]').forEach(item=>item.classList.toggle("hidden",!isStaff())); $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("planNav").classList.toggle("hidden",!isEmployee());$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
+function showLogin(error){$("cabinetTopnav").classList.add("hidden");$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
+function showApp(){ $("cabinetTopnav").classList.remove("hidden"); $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("planNav").classList.toggle("hidden",!isEmployee());$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
@@ -803,11 +776,7 @@ $("logoutBtn").addEventListener("click",async()=>{
  }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
 });
 $("planNav").addEventListener("click",()=>navigate("plan"));
-function closeBrandMenu(){const menu=$("brandNavMenu"),toggle=$("brandMenuToggle");if(menu)menu.classList.add("hidden");if(toggle)toggle.setAttribute("aria-expanded","false");}
-$("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);toggle.setAttribute("aria-expanded",String(opening));});
-document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
-document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target))closeBrandMenu();});
-document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
+document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>navigate(button.dataset.topView)));
 db.auth.onAuthStateChange((event,newSession)=>{
  const nextUserId=newSession?.user?.id||null;
  const previousUserId=window.__CABINET_AUTH__?.userId||loadedCabinetUserId;
