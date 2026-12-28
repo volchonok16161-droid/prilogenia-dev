@@ -1194,6 +1194,16 @@ function updateModePicker(){
 // ========================================================================
 // ДИАЛОГ "ПРОДОЛЖИТЬ / НОВЫЙ"
 // ========================================================================
+function normalizeChecklistState(){
+  const defaults={general:{type:'',number:'',date:'',depot:'',place:'',mileage:''},values:{},selectedSections:[],selected:[],changeLog:[]};
+  STATE=Object.assign({},defaults,STATE&&typeof STATE==='object'?STATE:{});
+  STATE.general=Object.assign({},defaults.general,STATE.general&&typeof STATE.general==='object'?STATE.general:{});
+  if(!STATE.values||typeof STATE.values!=='object'||Array.isArray(STATE.values))STATE.values={};
+  if(!Array.isArray(STATE.selectedSections))STATE.selectedSections=[];
+  if(!Array.isArray(STATE.selected))STATE.selected=[];
+  if(!Array.isArray(STATE.changeLog))STATE.changeLog=[];
+}
+
 let dialogShown=false;
 function showContinueDialogOrStart() {
   if (dialogShown) return;
@@ -1221,21 +1231,24 @@ function showContinueDialogOrStart() {
   }
 }
 function startApp(useNew){
-    if(useNew)fullClearState();
-    else{if(!STATE.general.type&&!localStorage.getItem(LS_KEY))fullClearState();else loadState();}
-    const type=STATE.general.type||'';
-    buildEquipment(type);
-    renderGeneral();
-    renderEquip();
-    updateStats();
-    document.getElementById('continueDialog').style.display='none';
-    dialogShown=true;
-
-    if(!window._autosaveStarted){
-        window._autosaveStarted = true;
-        window.addEventListener('beforeunload',function(){saveState(true);});
-        setInterval(()=>saveState(true),20000);
-    }
+  if(useNew)fullClearState();
+  else{
+    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY))fullClearState();
+    else loadState();
+  }
+  normalizeChecklistState();
+  const type=STATE.general.type||'';
+  buildEquipment(type);
+  renderGeneral();
+  renderEquip();
+  updateStats();
+  document.getElementById('continueDialog').style.display='none';
+  dialogShown=true;
+  if(!window._autosaveStarted){
+    window._autosaveStarted=true;
+    window.addEventListener('beforeunload',function(){saveState(true);});
+    setInterval(()=>saveState(true),20000);
+  }
 }
 // ========================================================================
 // ТЕМЫ
