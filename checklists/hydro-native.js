@@ -3703,6 +3703,18 @@ function saveAsHtmlFile() {
 /* ========================================================================
    ДИАЛОГ ВЫБОРА "ПРОДОЛЖИТЬ / НОВЫЙ"
    ======================================================================== */
+function normalizeChecklistState(){
+  const defaults={general:{type:'',selectedSections:[],selectedTelezhki:[],selectedTypes:[],notice:'',date:'',number:'',depot:'',place:'',mileage:''},values:{},selected:[],changeLog:[]};
+  STATE=Object.assign({},defaults,STATE&&typeof STATE==='object'?STATE:{});
+  STATE.general=Object.assign({},defaults.general,STATE.general&&typeof STATE.general==='object'?STATE.general:{});
+  if(!Array.isArray(STATE.general.selectedSections))STATE.general.selectedSections=[];
+  if(!Array.isArray(STATE.general.selectedTelezhki))STATE.general.selectedTelezhki=[];
+  if(!Array.isArray(STATE.general.selectedTypes))STATE.general.selectedTypes=[];
+  if(!STATE.values||typeof STATE.values!=='object'||Array.isArray(STATE.values))STATE.values={};
+  if(!Array.isArray(STATE.selected))STATE.selected=[];
+  if(!Array.isArray(STATE.changeLog))STATE.changeLog=[];
+}
+
 let dialogShown = false;
 
 function showContinueDialogOrStart() {
@@ -3732,27 +3744,24 @@ function showContinueDialogOrStart() {
 }
 
 function startApp(useNew) {
-  if (useNew) {
-    fullClearState();
-  } else {
-    if (!STATE.general.type && !localStorage.getItem(LS_KEY)) {
-      fullClearState();
-    } else {
-      loadState();
-    }
+  if(useNew) fullClearState();
+  else {
+    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY)) fullClearState();
+    else loadState();
   }
-  const type = STATE.general.type || '';
+  normalizeChecklistState();
+  const type=STATE.general.type||'';
   buildEquipment(type);
-  if (STATE.selected.length === 0 && type) STATE.selected = EQUIPMENT.map(e => e.id);
-  if (!STATE.general.selectedTelezhki) STATE.general.selectedTelezhki = [];
-  if (!STATE.general.selectedTypes) STATE.general.selectedTypes = [];
-  if (!STATE.general.selectedSections) STATE.general.selectedSections = [];
-  if (!STATE.general.notice) STATE.general.notice = computeAutoNotice();
+  if(STATE.selected.length===0&&type)STATE.selected=EQUIPMENT.map(e=>e.id);
+  if(!Array.isArray(STATE.general.selectedTelezhki))STATE.general.selectedTelezhki=[];
+  if(!Array.isArray(STATE.general.selectedTypes))STATE.general.selectedTypes=[];
+  if(!Array.isArray(STATE.general.selectedSections))STATE.general.selectedSections=[];
+  if(!STATE.general.notice)STATE.general.notice=computeAutoNotice();
   renderGeneral();
   renderEquip();
   updateStats();
-  document.getElementById('continueDialog').style.display = 'none';
-  dialogShown = true;
+  document.getElementById('continueDialog').style.display='none';
+  dialogShown=true;
   updateExportButtons();
 }
 
