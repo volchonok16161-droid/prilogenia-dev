@@ -166,6 +166,7 @@ function applyCabinetTheme(theme){
  try{localStorage.setItem("cabinet_theme_v1",value);localStorage.setItem("checklist_theme_v1",checklistTheme);}catch(e){}
  document.querySelectorAll("[data-global-theme]").forEach(b=>b.classList.toggle("active",b.dataset.globalTheme===value));
 }
+window.__applyCabinetTheme=applyCabinetTheme;
 function syncChecklistTheme(root=document){
  const value=document.documentElement.dataset.theme||"tmh";
  const theme=value==="light"?"standard":value;
