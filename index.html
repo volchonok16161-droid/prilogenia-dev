@@ -163,9 +163,23 @@
 </head>
 <body>
 <header class="topbar">
- <div class="brand"><div class="brand-mark">✓</div>
- <div class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></div>
- <div class="brand-partners"><span class="partner-tmh">ТМХ</span><i></i><span class="partner-nevz">НЭВЗ</span></div></div>
+ <div class="brand" id="brandMenuRoot">
+  <button type="button" class="top-nav-trigger" id="brandMenuToggle" aria-expanded="false" aria-controls="brandNavMenu">
+   <span class="brand-mark" aria-hidden="true">✓</span>
+   <span class="brand-identity"><b class="brand-title">Гарантийные центры</b><small>личный кабинет</small></span>
+   <span class="top-nav-chevron" aria-hidden="true">⌄</span>
+  </button>
+  <div class="brand-partners"><span class="partner-tmh">ТМХ</span><i></i><span class="partner-nevz">НЭВЗ</span></div>
+  <div class="top-nav-menu hidden" id="brandNavMenu">
+   <div class="top-nav-heading">РАЗДЕЛЫ ЛИЧНОГО КАБИНЕТА<small>Выберите нужный раздел</small></div>
+   <div class="top-nav-grid">
+    <button type="button" class="top-nav-item" data-top-view="home"><span class="top-nav-icon">⌂</span><span><b>Обзор</b><small>Главная страница кабинета</small></span><span class="top-nav-arrow">›</span></button>
+    <button type="button" class="top-nav-item" data-top-view="checklists"><span class="top-nav-icon">☷</span><span><b>Чек-листы</b><small>Работа с проверками и формами</small></span><span class="top-nav-arrow">›</span></button>
+    <button type="button" class="top-nav-item" data-top-view="centers"><span class="top-nav-icon">▦</span><span><b>Список центров</b><small>Гарантийные центры и сведения</small></span><span class="top-nav-arrow">›</span></button>
+    <button type="button" class="top-nav-item" data-top-view="progress"><span class="top-nav-icon">◷</span><span><b>Прогресс</b><small>Статусы и динамика выполнения</small></span><span class="top-nav-arrow">›</span></button>
+   </div>
+  </div>
+ </div>
  <div class="top-actions" id="topActions"><div class="global-theme" id="globalTheme"><button type="button" data-global-theme="tmh" aria-label="Оформление ТМХ">ТМХ</button><button type="button" data-global-theme="light" aria-label="Светлая тема">Светлая</button><button type="button" data-global-theme="dark" aria-label="Тёмная тема">Тёмная</button></div><div class="user-chip"><div class="avatar" id="avatar">ГЦ</div><span class="user-name" id="topName">Не авторизован</span></div><button class="btn btn-ghost hidden" id="logoutBtn">Выйти</button></div>
 </header>
 <section id="loginScreen" class="login-wrap">
@@ -231,7 +245,7 @@ const statusLabel=status=>({done:"Завершён",working:"В работе",pa
 const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",review:"review",started:"working"}[status]||"");
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
-function showLogin(error){$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
+function showLogin(error){closeBrandMenu();$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
 function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("planNav").classList.toggle("hidden",!isEmployee());$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
@@ -752,6 +766,11 @@ $("logoutBtn").addEventListener("click",async()=>{
   showApp();$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc("Не удалось завершить сеанс: "+(e.message||"ошибка"))+'</div>');
  }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
 });
+function closeBrandMenu(){const menu=$("brandNavMenu"),toggle=$("brandMenuToggle");if(menu)menu.classList.add("hidden");if(toggle)toggle.setAttribute("aria-expanded","false");}
+$("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);toggle.setAttribute("aria-expanded",String(opening));});
+document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
+document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target))closeBrandMenu();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
 $("planNav").addEventListener("click",()=>navigate("plan"));
 db.auth.onAuthStateChange((event,newSession)=>{
  const nextUserId=newSession?.user?.id||null;
