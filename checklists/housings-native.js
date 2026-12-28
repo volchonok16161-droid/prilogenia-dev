@@ -1908,6 +1908,8 @@ function init(){
   document.head.appendChild(css);
 })();
 
+window.__checklistForceStart=window.__checklistForceStart||{};
+window.__checklistForceStart.housings=function(){const m=document.getElementById('loginModal');if(m)m.style.display='none';if(!dialogShown)showContinueDialogOrStart();};
 init();
 window.__checklistActivate=window.__checklistActivate||{};
 window.__checklistActivate.housings=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
