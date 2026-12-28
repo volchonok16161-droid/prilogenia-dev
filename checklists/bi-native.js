@@ -2026,12 +2026,15 @@ function saveState(silent){
                 startApp(false);
                 return;
             }
-            if (hasSaved) {
-                document.getElementById('continueDialog').style.display = 'flex';
-                dialogShown = true;
-            } else {
-                startApp(true);
-            }
+            const dialog = document.getElementById('continueDialog');
+            const description = dialog && dialog.querySelector('p');
+            const continueButton = document.getElementById('continueBtn');
+            if (description) description.textContent = hasSaved
+                ? 'Найден сохранённый чек-лист. Продолжить работу с ним или начать новую проверку?'
+                : 'Сохранённый чек-лист не найден. Можно начать новую проверку; кнопка продолжения откроет пустую форму.';
+            if (continueButton) continueButton.textContent = hasSaved ? 'Продолжить заполнять' : 'Открыть форму';
+            if (dialog) dialog.style.display = 'flex';
+            dialogShown = true;
         }
 
         function startApp(useNew) {
@@ -2054,12 +2057,29 @@ function saveState(silent){
                 const __okPlaces = ((rec.places && rec.places.length) ? rec.places : (typeof DEPOT_PLACES !== 'undefined' && DEPOT_PLACES[rec.depot])) || [];
                 if (STATE.general.place && !__okPlaces.includes(STATE.general.place)) STATE.general.place = '';
             }
-            buildEquipment(type);
-            renderGeneral();
-            renderEquip();
-            updateStats();
-            document.getElementById('continueDialog').style.display = 'none';
-            dialogShown = true;
+            try {
+                buildEquipment(type);
+                renderGeneral();
+                renderEquip();
+                updateStats();
+                document.getElementById('continueDialog').style.display = 'none';
+                dialogShown = true;
+            } catch (error) {
+                console.error('Ошибка запуска чек-листа БИ:', error);
+                const root = document.getElementById('equipRoot');
+                if (root) root.innerHTML = '<div class="select-type-message" role="alert"><div class="title">Не удалось запустить чек-лист</div><div class="sub"></div></div>';
+                const message = root && root.querySelector('.sub');
+                if (message) message.textContent = error && error.message ? error.message : 'Неизвестная ошибка инициализации';
+                const general = document.getElementById('generalGrid');
+                if (general && !general.children.length) {
+                    const warning = document.createElement('div');
+                    warning.className = 'notice error';
+                    warning.textContent = 'Ошибка инициализации формы: ' + (error && error.message ? error.message : 'неизвестная ошибка');
+                    general.appendChild(warning);
+                }
+                const dialog = document.getElementById('continueDialog');
+                if (dialog) dialog.style.display = 'none';
+            }
         }
 
         /* ========================================================================
@@ -2240,8 +2260,12 @@ function saveState(silent){
             document.getElementById('logoutBtn').onclick = doLogout;
 
             document.getElementById('continueBtn').onclick = function() {
-                loadState();
-                startApp(false);
+                if (localStorage.getItem(LS_KEY) !== null) {
+                    loadState();
+                    startApp(false);
+                } else {
+                    startApp(true);
+                }
             };
             document.getElementById('newBtn').onclick = function() {
                 fullClearState();
