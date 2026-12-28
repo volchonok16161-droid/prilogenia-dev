@@ -3743,28 +3743,45 @@ function showContinueDialogOrStart() {
   }
 }
 
-function startApp(useNew) {
-  if(useNew) fullClearState();
-  else {
-    if(!(STATE&&STATE.general&&STATE.general.type)&&!localStorage.getItem(LS_KEY)) fullClearState();
-    else loadState();
-  }
+function startApp(useNew){
+  if(useNew)fullClearState();
+  else loadState();
   normalizeChecklistState();
-  const type=STATE.general.type||'';
-  buildEquipment(type);
-  if(STATE.selected.length===0&&type)STATE.selected=EQUIPMENT.map(e=>e.id);
-  if(!Array.isArray(STATE.general.selectedTelezhki))STATE.general.selectedTelezhki=[];
-  if(!Array.isArray(STATE.general.selectedTypes))STATE.general.selectedTypes=[];
-  if(!Array.isArray(STATE.general.selectedSections))STATE.general.selectedSections=[];
-  if(!STATE.general.notice)STATE.general.notice=computeAutoNotice();
-  renderGeneral();
-  renderSectionsSelection();
-  renderTypePicker();
-  renderEquip();
-  updateStats();
+  const savedType=STATE.general.type||'';
+  try {
+    if(savedType && !LOCOMOTIVE_TYPES.includes(savedType)){
+      try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+      STATE.general.type='';
+      STATE.selectedSections=[];
+      if(STATE.general.selectedSections)STATE.general.selectedSections=[];
+    }
+    buildEquipment(STATE.general.type||'');
+    if(STATE.selected.length===0&&STATE.general.type)STATE.selected=EQUIPMENT.map(e=>e.id);
+    if(!Array.isArray(STATE.general.selectedTelezhki))STATE.general.selectedTelezhki=[];
+    if(!Array.isArray(STATE.general.selectedTypes))STATE.general.selectedTypes=[];
+    if(!Array.isArray(STATE.general.selectedSections))STATE.general.selectedSections=[];
+    if(!STATE.general.notice)STATE.general.notice=computeAutoNotice();
+    renderGeneral();renderSectionsSelection();renderTypePicker();renderEquip();updateStats();updateExportButtons();
+  } catch(startError) {
+    console.error('Ошибка восстановления чек-листа; сохранённая копия оставлена для восстановления:',startError);
+    try{localStorage.setItem(LS_KEY+'_recovery_backup',JSON.stringify(STATE));}catch(e){}
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    STATE={general:{type:'',selectedSections:[],selectedTelezhki:[],selectedTypes:[],notice:'',date:'',number:'',depot:'',place:'',mileage:''},values:{},selected:[],changeLog:[]};
+    normalizeChecklistState();
+    buildEquipment('');
+    renderGeneral();
+    renderSectionsSelection();renderTypePicker();
+    renderEquip();
+    updateStats();
+    if(typeof showToast==='function')showToast('Сохранение было повреждено. Форма восстановлена; копия данных сохранена.');
+  }
   document.getElementById('continueDialog').style.display='none';
   dialogShown=true;
-  updateExportButtons();
+  if(!window._autosaveStarted){
+    window._autosaveStarted=true;
+    window.addEventListener('beforeunload',function(){saveState(true);});
+    setInterval(()=>saveState(true),20000);
+  }
 }
 
 /* ========================================================================
