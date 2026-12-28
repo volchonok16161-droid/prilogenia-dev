@@ -1798,6 +1798,7 @@ let dialogShown = false;
   }
   buildEquipment(type);
   renderGeneral();
+  renderSectionsSelection();
   renderEquip();
   updateStats();
   document.getElementById('continueDialog').style.display='none';
