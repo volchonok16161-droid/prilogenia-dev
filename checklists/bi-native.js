@@ -1292,7 +1292,7 @@ function saveState(silent){
             let hasBad = false;
             const inst = eq.instances().find((_, idx) => instId(eq.id, _, idx) === iid);
             if (!inst) return { state: 'na', label: 'Нет' };
-            const fields = eq.getFields(inst.position);
+            const fields = eq.getFields(inst.position).filter(field=>!field.hidden);
             for (const field of fields) {
                 const val = getVal(iid, field.key);
                 if (val && val !== '') {
@@ -1522,7 +1522,7 @@ function saveState(silent){
             head.appendChild(pill);
             card.appendChild(head);
 
-            const fields = eq.getFields(inst.position);
+            const fields = eq.getFields(inst.position).filter(field=>!field.hidden);
             for (const field of fields) {
                 card.appendChild(fieldRow(eq, inst, iid, field));
             }
@@ -1699,7 +1699,7 @@ function saveState(silent){
                         const flag = computeFlag(eq, iid);
                         if (flag.state === 'ok') okInstances++;
                         if (flag.state === 'bad') badInstances++;
-                        const fields = eq.getFields(inst.position);
+                        const fields = eq.getFields(inst.position).filter(field=>!field.hidden);
                         for (const f of fields) {
                             allFieldsCount++;
                             const val = getVal(iid, f.key);
@@ -1823,7 +1823,7 @@ function saveState(silent){
                         if (!sectionsToShow.includes(inst.section)) continue;
                         const idx = instances.indexOf(inst);
                         const iid = instId(eq.id, inst, idx);
-                        const fields = eq.getFields(inst.position);
+                        const fields = eq.getFields(inst.position).filter(field=>!field.hidden);
 
                         const commonData = [
                             STATE.general.date || '',
