@@ -770,7 +770,14 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  };
  try{
   const key=customTemplate?("checklist_custom_"+String(customTemplate.id)+"_v1"):NATIVE_CHECKLIST_KEYS[mode];
-  const cloudDoc=checklists.find(doc=>doc.equipment_type===key||(!customTemplate&&doc.equipment_type===mode));
+  let cloudDoc=checklists.find(doc=>doc.equipment_type===key||(!customTemplate&&doc.equipment_type===mode));
+  if(customTemplate&&!cloudDoc&&navigator.onLine){
+   try{
+    const {data,error}=await db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at").eq("equipment_type",key).maybeSingle();
+    if(error)throw error;
+    if(data){cloudDoc=data;checklists=[data,...checklists].slice(0,20);}
+   }catch(error){console.warn("Не удалось запросить сохранённую форму из облака:",error.message||error);}
+  }
   if(cloudDoc?.payload){
    const local=localStorage.getItem(key);
    if(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+key)||0)){
