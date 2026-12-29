@@ -140,3 +140,67 @@
 :root[data-theme="dark"] #devPanel .dp-home-issue{background:#382a2a;border-color:#704441;color:#ffc2bb}
 :root[data-theme="dark"] #devPanel .dp-home-warning{background:#382f20;border-color:#705b32;color:#f5d48e}
 :root[data-theme="dark"] #devPanel .dp-home-ok{background:#20382e;border-color:#365f4c;color:#a6e1bf}
+
+
+/* Mobile-first usability pass for the developer constructor */
+#devPanel{height:100dvh;height:100svh;overflow:hidden}
+#devPanel .dp-top{position:relative;flex:0 0 auto;gap:8px}
+#devPanel .dp-status{min-width:0;overflow-wrap:anywhere;line-height:1.35}
+#devPanel .dp-layout{min-height:0}
+#devPanel .dp-side,#devPanel .dp-main{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#devPanel .dp-main{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+#devPanel input[type="checkbox"],#devPanel input[type="radio"]{width:20px!important;height:20px;min-width:20px;flex:0 0 20px;accent-color:#0a5eb0;vertical-align:middle}
+#devPanel input[type="file"]{width:100%;max-width:100%;font-size:13px}
+#devPanel input:not([type="checkbox"]):not([type="radio"]),#devPanel select,#devPanel textarea{min-height:44px;font-size:16px}
+#devPanel button{min-height:42px;touch-action:manipulation}
+#devPanel .dp-field{min-width:0}
+#devPanel .dp-field label{line-height:1.4}
+#devPanel .dp-grid>*{min-width:0}
+#devPanel .dp-actions{gap:8px}
+#devPanel .dp-actions button{min-height:44px}
+#devPanel .dp-home-card{touch-action:manipulation}
+@media(max-width:720px){
+ #devPanel .dp-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px;gap:7px}
+ #devPanel .dp-top strong{grid-column:1/-1;flex:auto;font-size:14px;line-height:1.3}
+ #devPanel .dp-top .dp-status{grid-column:1/-1;order:0;flex:auto;font-size:11px}
+ #devPanel .dp-top button{width:100%;min-width:0;min-height:42px;padding:8px 7px;font-size:12px;white-space:normal;line-height:1.2}
+ #devPanel #dpClose{grid-column:1/-1}
+ #devPanel .dp-layout{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+ #devPanel .dp-side{padding:8px 10px 9px;max-height:34svh;overflow:auto}
+ #devPanel .dp-nav{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 9px;scroll-snap-type:x proximity}
+ #devPanel .dp-nav-item{flex:0 0 auto;min-width:118px;min-height:44px;scroll-snap-align:start}
+ #devPanel .dp-nav-icon{flex-basis:30px;height:30px}
+ #devPanel .dp-side-divider{margin:2px 0 8px}
+ #devPanel .dp-side h3{font-size:13px;margin:0 0 7px}
+ #devPanel .dp-list{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 8px;scroll-snap-type:x proximity}
+ #devPanel .dp-list button{flex:0 0 auto;width:auto;max-width:75vw;min-height:42px;scroll-snap-align:start}
+ #devPanel #dpAdd{width:100%!important;margin:2px 0 0!important;min-height:44px}
+ #devPanel .dp-main{padding:10px 10px max(20px,env(safe-area-inset-bottom))}
+ #devPanel .dp-card{padding:12px;border-radius:12px}
+ #devPanel .dp-card h3{font-size:15px;line-height:1.35}
+ #devPanel .dp-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #devPanel .dp-field{padding:11px}
+ #devPanel .dp-field .dp-grid{grid-template-columns:minmax(0,1fr)}
+ #devPanel .dp-field label{font-size:12px}
+ #devPanel .dp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+ #devPanel .dp-actions button{width:100%;min-width:0}
+ #devPanel .dp-home-actions{display:grid;grid-template-columns:1fr}
+ #devPanel .dp-risk-table-wrap{max-height:65svh}
+ #devPanel .dp-risk-table input,#devPanel .dp-risk-table select{min-height:42px;font-size:16px}
+}
+@media(max-width:390px){
+ #devPanel .dp-top{padding:8px;gap:6px}
+ #devPanel .dp-top button{font-size:11px}
+ #devPanel .dp-side{max-height:37svh}
+ #devPanel .dp-nav-item{min-width:108px;padding:7px}
+ #devPanel .dp-main{padding-left:8px;padding-right:8px}
+ #devPanel .dp-home-grid{grid-template-columns:1fr}
+ #devPanel .dp-home-card{min-height:128px}
+ #devPanel .dp-actions{grid-template-columns:1fr}
+}
+@media(orientation:landscape) and (max-height:520px){
+ #devPanel .dp-side{max-height:26svh}
+ #devPanel .dp-top{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #devPanel .dp-top strong,#devPanel .dp-top .dp-status{grid-column:1/-1}
+ #devPanel #dpClose{grid-column:auto}
+}
