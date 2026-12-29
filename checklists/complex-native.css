@@ -1489,3 +1489,13 @@ body:has(#complexChecklistRoot) > header.topbar{
   z-index:55;
   padding-top:max(5px,env(safe-area-inset-top));
 }
+
+
+/* The progress strip is now a sibling of the masthead, so it can remain sticky
+   throughout the full checklist scroll area. */
+#complexChecklistRoot #nativeApp>.stat-bar{
+  position:sticky;
+  top:0;
+  z-index:55;
+  padding-top:max(5px,env(safe-area-inset-top));
+}
