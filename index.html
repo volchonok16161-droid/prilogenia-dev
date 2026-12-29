@@ -552,7 +552,7 @@ const nativeChecklistNodes={tt:null,hydro:null,complex:null,housings:null};
 const nativeChecklistScripts={tt:false,hydro:false,complex:false,housings:false};
 const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1",complex:"checklist_2es5k_v1",housings:"checklist_housings_v4"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
-function renderChecklists(){
+async function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
   {id:"complex",title:"Комплексный чек-лист",desc:"Полный осмотр оборудования электровоза",icon:"▦",ready:true},
@@ -562,10 +562,31 @@ function renderChecklists(){
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
  html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
+ html+='<section class="panel" data-published-checklists hidden><div class="panel-head"><div><h2>Опубликованные чек-листы</h2><p>Формы, добавленные разработчиком</p></div><span class="status done">Из GitHub</span></div><div class="grid checklist-native-grid" data-published-checklist-grid></div></section>';
  $("content").innerHTML=html;
- $("content").querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
+ const contentNode=$("content");
+ contentNode.querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
+ try{
+  const response=await fetch("./oborudovanie.json",{cache:"no-store"});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const config=await response.json();
+  if(!Array.isArray(config.checklists)||!config.checklists.length)return;
+  if($("content")!==contentNode||activeView!=="checklists")return;
+  const section=contentNode.querySelector("[data-published-checklists]");
+  const grid=contentNode.querySelector("[data-published-checklist-grid]");
+  if(!section||!grid)return;
+  const equipment=Array.isArray(config.equipment)?config.equipment:[];
+  grid.innerHTML=config.checklists.map(item=>{
+   const linked=(item.equipment||[]).map(id=>equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
+   const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
+   return '<article class="panel checklist-native-card"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Опубликован</span></div></article>';
+  }).join("");
+  section.hidden=false;
+ }catch(error){
+  console.warn("Не удалось загрузить опубликованные чек-листы:",error);
+ }
 }
 function loadChecklistScript(src){
  return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить модуль чек-листа: "+src));document.body.appendChild(script);});
