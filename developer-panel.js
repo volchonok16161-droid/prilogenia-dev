@@ -4,11 +4,12 @@ const KEY='cabinet_developer_config_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'_'+(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,10):Math.random().toString(36).slice(2,12));
-let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false,riskNodeView=false;
+const BUILTIN_CHECKLISTS=[{id:'native-bi',mode:'bi',builtin:true,title:'БИ · ПО МСУД-015',subtitle:'Проверка программного обеспечения системы управления',icon:'▤',fieldOverrides:[]},{id:'native-complex',mode:'complex',builtin:true,title:'Комплексный чек-лист',subtitle:'Полный осмотр оборудования электровоза',icon:'▦',fieldOverrides:[]},{id:'native-housings',mode:'housings',builtin:true,title:'КМБ · Кожуха',subtitle:'Осмотр кожухов оборудования электровоза',icon:'▧',fieldOverrides:[]},{id:'native-tt',mode:'tt',builtin:true,title:'Тяговый трансформатор',subtitle:'Осмотр тягового трансформатора при ТР-50',icon:'ϟ',fieldOverrides:[]},{id:'native-hydro',mode:'hydro',builtin:true,title:'Гидродемпферы',subtitle:'Осмотр гидродемпферов при ТР-50/ТР-250',icon:'⌁',fieldOverrides:[]}];
+let cfg={version:3,equipment:[],checklists:[],nativeChecklists:clone(BUILTIN_CHECKLISTS)},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false,riskNodeView=false;
 function auth(){const a=window.__CABINET_AUTH__;return a&&a.userId&&a.role==='developer';}
 function status(s){$('dpStatus').textContent=s;}
 function clone(v){return JSON.parse(JSON.stringify(v));}
-function normalize(x){if(!x||typeof x!=='object')throw Error('Некорректный JSON');return {version:2,equipment:Array.isArray(x.equipment)?x.equipment:[],checklists:Array.isArray(x.checklists)?x.checklists:[]};}
+function normalize(x){if(!x||typeof x!=='object')throw Error('Некорректный JSON');const saved=Array.isArray(x.nativeChecklists)?x.nativeChecklists:[];const map=new Map(BUILTIN_CHECKLISTS.map(v=>[v.id,clone(v)]));saved.forEach(v=>{if(v&&v.id&&map.has(v.id))map.set(v.id,{...map.get(v.id),...v,builtin:true});});return {version:3,equipment:Array.isArray(x.equipment)?x.equipment:[],checklists:Array.isArray(x.checklists)?x.checklists:[],nativeChecklists:Array.from(map.values())};}
 async function load(){
  let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
  try{
@@ -22,20 +23,21 @@ async function load(){
     (localItems||[]).forEach(x=>map.set(x.id,x));
     return Array.from(map.values());
    };
-   cfg={version:2,equipment:merge(remote.equipment,draft.equipment),checklists:merge(remote.checklists,draft.checklists),updated:draft.updated||remote.updated};
+   cfg={version:3,equipment:merge(remote.equipment,draft.equipment),checklists:merge(remote.checklists,draft.checklists),nativeChecklists:merge(normalize(remote).nativeChecklists,normalize(draft).nativeChecklists),updated:draft.updated||remote.updated};
    status('Загружена публикация и объединён локальный черновик');
-  }else{cfg=remote;status('Загружена опубликованная конфигурация');}
+  }else{cfg=normalize(remote);status('Загружена опубликованная конфигурация');}
  }catch(e){
   if(local){cfg=normalize(local);status('Сеть недоступна: загружен локальный черновик');}
-  else{cfg={version:2,equipment:[],checklists:[]};status('Создана пустая конфигурация');}
+  else{cfg=normalize({version:3,equipment:[],checklists:[],nativeChecklists:[]});status('Создана пустая конфигурация');}
  }
 }
-function save(){cfg.version=2;cfg.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Черновик сохранён на этом устройстве');renderList();}
+function save(){cfg.version=3;cfg.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Черновик сохранён на этом устройстве');renderList();}
 function validateConfig(){
  const errors=[],warnings=[];
  const checkIds=(items,label)=>{const seen=new Set();(items||[]).forEach((x,i)=>{const id=String(x.id||'').trim();if(!id)errors.push(label+' №'+(i+1)+': не задан идентификатор');else if(seen.has(id))errors.push(label+': повторяется идентификатор «'+id+'»');else seen.add(id);if(!String(x.title||'').trim())errors.push(label+' '+(id||('#'+(i+1)))+': не задано название');});};
  checkIds(cfg.equipment,'Оборудование');checkIds(cfg.checklists,'Чек-лист');
  const equipmentIds=new Set((cfg.equipment||[]).map(x=>String(x.id||'').trim()).filter(Boolean));
+ (cfg.nativeChecklists||[]).forEach(x=>{if(!x.title)errors.push('Встроенный чек-лист '+x.mode+': не задано название');(x.fieldOverrides||[]).forEach(f=>{if(!String(f.equipmentId||'').trim())errors.push('Чек-лист «'+x.title+'»: у настройки поля не задан ID оборудования');if(!String(f.key||'').trim())errors.push('Чек-лист «'+x.title+'»: у настройки поля не задан ключ');if(f.options?.length&&f.ok?.some(v=>!f.options.includes(v)))warnings.push('Чек-лист «'+x.title+'», поле '+f.key+': допустимое значение отсутствует среди вариантов');});});
  (cfg.equipment||[]).forEach(x=>validateFields(x.fields||[],'Оборудование «'+(x.title||x.id)+'»',errors,warnings));
  (cfg.checklists||[]).forEach(x=>{
   (x.equipment||[]).forEach(id=>{if(!equipmentIds.has(String(id)))errors.push('Чек-лист «'+(x.title||x.id)+'»: не найдено оборудование «'+id+'»');});
@@ -374,7 +376,7 @@ function renderRisk(){
 }
 $('dpRiskPublish').onclick=async()=>{const btn=$('dpRiskPublish');const check=validateRiskNodeRules(riskWb.getWorksheet('Узлы'));if(check.errors.length){alert('Публикация отменена. Исправьте ошибки на листе «Узлы»:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Найдены предупреждения на листе «Узлы»:\\n\\n'+check.warnings.join('\\n')+'\\n\\nВсё равно опубликовать книгу?'))return;btn.disabled=true;try{const buf=await riskWb.xlsx.writeBuffer();if(buf.byteLength>3500000)throw Error('Размер книги после сохранения превышает 3,5 МБ');let binary='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const dataBase64=btoa(binary);const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к авторизации Supabase');status('Публикация Excel…');const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'risk',dataBase64}});if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация книги не выполнена');riskDirty=false;status('Книга опубликована · '+(data.commit||'commit').slice(0,10));renderRisk();}catch(e){status('Ошибка публикации Excel: '+e.message);alert('Не удалось опубликовать книгу: '+e.message);}finally{btn.disabled=false;}};
 }
-function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?cfg.checklists:[];}
+function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?[...(cfg.nativeChecklists||[]),...cfg.checklists]:[];}
 function renderList(){
  const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';const noList=kind==='home'||kind==='examples'||kind==='risk';$('dpListTitle').style.display=noList?'none':'';$('dpList').style.display=noList?'none':'';$('dpAdd').style.display=noList?'none':'';
  $('dpList').innerHTML=arr.map((x,i)=>'<button type="button" class="'+(i===selected?'active':'')+'" data-index="'+i+'"><span>'+(kind==='equipment'?'⚙️':'📋')+'</span><span>'+esc(x.title||'Без названия')+'</span></button>').join('');
@@ -405,6 +407,13 @@ function renderEditor(){
  $('dpFields').querySelectorAll('[data-field]').forEach(el=>el.addEventListener('change',()=>{const f=item.fields[Number(el.closest('[data-row]').dataset.row)],p=el.dataset.field;if(p==='options'||p==='ok')f[p]=el.value.split(',').map(s=>s.trim()).filter(Boolean);else if(p==='calc'||p==='required')f[p]=el.checked;else f[p]=el.value;dirty=true;}));
  $('dpFields').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{item.fields.splice(Number(b.dataset.remove),1);dirty=true;renderEditor();});
  $('dpDelete').onclick=()=>{if(confirm('Удалить оборудование?')){cfg.equipment.splice(selected,1);selected=Math.max(0,selected-1);dirty=true;renderList();renderEditor();}};
+ }else if(item.builtin){
+ const overrides=item.fieldOverrides||(item.fieldOverrides=[]);
+ $('dpEditor').innerHTML='<div class="dp-card"><div class="dp-tabs"><h3 style="flex:1">Встроенный чек-лист · '+esc(item.mode.toUpperCase())+'</h3><span class="muted">Штатная логика и история сохраняются</span></div><div class="dp-grid">'+fieldInput('Название в кабинете',item.title,'data-native-prop="title"')+fieldInput('Подзаголовок',item.subtitle,'data-native-prop="subtitle"')+fieldInput('Иконка',item.icon,'data-native-prop="icon"')+'</div><p class="muted">Настройки ниже применяются к существующим полям по паре «ID оборудования + ключ поля». Не меняйте ключи без необходимости: они связаны с сохранёнными ответами, расчётами и экспортом.</p></div><div class="dp-card"><div class="dp-tabs"><h3 style="flex:1">Переопределения полей</h3><button id="dpAddNativeOverride" type="button">＋ Добавить настройку поля</button></div><div id="dpNativeOverrides">'+overrides.map((f,i)=>nativeOverrideHtml(f,i)).join('')+'</div><p class="muted">Можно изменить подпись, подсказку, варианты, допустимые ответы, участие в расчёте и требование фото. Добавление и удаление самих проверок пока намеренно не включено, чтобы не нарушить совместимость старых сохранённых форм.</p></div>';
+ $('dpEditor').querySelectorAll('[data-native-prop]').forEach(el=>el.addEventListener('change',()=>{item[el.dataset.nativeProp]=el.value;dirty=true;}));
+ $('dpNativeOverrides').querySelectorAll('[data-native-row]').forEach(row=>row.querySelectorAll('[data-native-field]').forEach(el=>el.addEventListener('change',()=>{const f=overrides[Number(row.dataset.nativeRow)],p=el.dataset.nativeField;if(p==='options'||p==='ok')f[p]=el.value.split(',').map(s=>s.trim()).filter(Boolean);else if(p==='calc')f[p]=el.checked;else f[p]=el.value;dirty=true;})));
+ $('dpNativeOverrides').querySelectorAll('[data-native-remove]').forEach(b=>b.onclick=()=>{overrides.splice(Number(b.dataset.nativeRemove),1);dirty=true;renderEditor();});
+ $('dpAddNativeOverride').onclick=()=>{overrides.push({equipmentId:'',key:'',label:'',hint:'',options:[],ok:[],photo:'deviation',calc:true});dirty=true;renderEditor();};
  }else{
  $('dpEditor').innerHTML='<div class="dp-card"><div class="dp-tabs"><h3 style="flex:1">Карточка чек-листа</h3><button id="dpPreview" type="button">Предпросмотр формы</button></div><div class="dp-grid">'+fieldInput('Название',item.title,'data-prop="title"')+fieldInput('Подзаголовок',item.subtitle,'data-prop="subtitle"')+fieldInput('Иконка',item.icon,'data-prop="icon"')+fieldInput('Лист Excel',item.sheet,'data-prop="sheet"')+'</div><div style="margin-top:12px"><label>Оборудование в чек-листе</label><div class="dp-checks">'+cfg.equipment.map(e=>'<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" data-equipment="'+esc(e.id)+'" '+((item.equipment||[]).includes(e.id)?'checked':'')+'>'+esc(e.title)+'</label>').join('')+'</div></div></div><div class="dp-card"><div class="dp-tabs"><h3 style="flex:1">Общие поля чек-листа</h3><button id="dpAddChecklistField" type="button">＋ Добавить поле</button></div><div id="dpChecklistFields">'+(item.fields||[]).map((f,i)=>fieldHtml(f,i)).join('')+'</div><p class="muted">Эти поля отображаются в форме всем пользователям. Дополнительные поля оборудования выводятся в соответствующих блоках.</p></div><div class="dp-actions"><button id="dpDelete" type="button">Удалить чек-лист</button></div>';
  $('dpPreview').onclick=()=>renderChecklistPreview(item);
@@ -418,13 +427,14 @@ function renderEditor(){
  $('dpDelete').onclick=()=>{if(confirm('Удалить чек-лист?')){cfg.checklists.splice(selected,1);selected=Math.max(0,selected-1);dirty=true;renderList();renderEditor();}};
  }
 }
+function nativeOverrideHtml(f,i){return '<div class="dp-field" data-native-row="'+i+'"><div class="dp-grid">'+fieldInput('ID оборудования',f.equipmentId,'data-native-field="equipmentId"')+fieldInput('Ключ поля',f.key,'data-native-field="key"')+fieldInput('Название поля',f.label,'data-native-field="label"')+fieldInput('Подсказка',f.hint,'data-native-field="hint"')+fieldInput('Варианты через запятую',(f.options||[]).join(','),'data-native-field="options"')+fieldInput('Допустимые ответы через запятую',(f.ok||[]).join(','),'data-native-field="ok"')+'<div><label>Фото</label><select data-native-field="photo"><option value="deviation">При отклонении</option><option value="always">Всегда</option><option value="never">Не требуется</option></select></div></div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-native-field="calc" '+(f.calc!==false?'checked':'')+'> Учитывать при расчёте результата</label><div class="dp-actions"><button type="button" data-native-remove="'+i+'">Удалить настройку</button></div></div>'; }
 function fieldHtml(f,i){return '<div class="dp-field" data-row="'+i+'"><div class="dp-grid">'+fieldInput('Название поля',f.label,'data-field="label"')+fieldInput('Ключ',f.key,'data-field="key"')+'<div><label>Тип</label><select data-field="type"><option value="select">Список</option><option value="text">Текст</option></select></div>'+fieldInput('Варианты через запятую',(f.options||[]).join(','),'data-field="options"')+fieldInput('Допустимые значения через запятую',(f.ok||[]).join(','),'data-field="ok"')+'<div><label>Фото</label><select data-field="photo"><option value="deviation">При отклонении</option><option value="always">Всегда</option><option value="never">Не требуется</option></select></div>'+fieldInput('Подсказка',f.hint,'data-field="hint"')+fieldInput('Пояснение',f.explain,'data-field="explain"')+'</div><label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-field="calc" '+(f.calc?'checked':'')+'> Учитывать при расчёте результата</label><div class="dp-actions"><button type="button" data-remove="'+i+'">Удалить поле</button></div></div>';}
 function renderHome(){
  const check=validateConfig(),eq=cfg.equipment.length,cks=cfg.checklists.length;
  const localDraft=!!localStorage.getItem(KEY),hasIssues=check.errors.length>0;
  const cards=[
   {kind:'equipment',icon:'⚙️',title:'Оборудование',desc:'Настройка блоков, полей и точек осмотра',value:eq+' поз.',meta:'элементов в конфигурации'},
-  {kind:'checklists',icon:'📋',title:'Чек-листы',desc:'Состав форм и связь с оборудованием',value:cks+' форм',meta:'шаблонов в конфигурации'},
+  {kind:'checklists',icon:'📋',title:'Чек-листы',desc:'Состав форм и связь с оборудованием',value:(cfg.nativeChecklists?.length||0)+cks+' форм',meta:'встроенных и пользовательских шаблонов'},
   {kind:'examples',icon:'🖼️',title:'Фото-примеры',desc:'Фотографии нормы и отклонений',value:'Открыть',meta:'библиотека изображений'},
   {kind:'risk',icon:'🚆',title:'Зоны риска и локомотивы',desc:'Правила узлов, серии, номера и приписки',value:riskWb?'Книга загружена':'Не загружена',meta:'редактор книги Excel'}
  ];
