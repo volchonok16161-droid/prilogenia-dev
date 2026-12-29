@@ -1874,28 +1874,20 @@ function init(){
   };
 
   function addBtn(){
-    if (document.getElementById("btnRouteView")) return;
-    var brand=document.querySelector(".topbar .brand"); if(!brand) return;
-    var btn=document.createElement("button");
-    btn.id="btnRouteView"; btn.className="mode-picker-btn"; btn.type="button";
-    btn.style.marginLeft="14px";
-    btn.innerHTML='<span class="ico">\u{1F6E4}\uFE0F</span><span id="routeViewLabel">Маршрут по операциям</span>';
+    var btn=document.getElementById("btnRouteView");
+    if(!btn||btn.dataset.bound==="true")return;
+    btn.dataset.bound="true";
     btn.onclick=function(){
       window.ROUTE_VIEW_MODE=!window.ROUTE_VIEW_MODE;
       var lbl=document.getElementById("routeViewLabel");
       var ico=btn.querySelector(".ico");
-      if(lbl) lbl.textContent=window.ROUTE_VIEW_MODE?"Обычный вид":"Маршрут по операциям";
-      if(ico) ico.textContent=window.ROUTE_VIEW_MODE?"\u{1F4CB}":"\u{1F6E4}\uFE0F";
+      if(lbl)lbl.textContent=window.ROUTE_VIEW_MODE?"Обычный вид":"Маршрут по операциям";
+      if(ico)ico.textContent=window.ROUTE_VIEW_MODE?"📋":"🛤️";
       renderEquip();
     };
-    var ts=document.getElementById("themeSwitch");
-    if(ts && ts.parentNode===brand.parentNode) brand.parentNode.insertBefore(btn, ts);
-    else brand.appendChild(btn);
   }
-  if (document.readyState==="loading") document.addEventListener("DOMContentLoaded", addBtn);
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addBtn);
   else addBtn();
-  setTimeout(addBtn, 300); setTimeout(addBtn, 1000);
-
   var css=document.createElement("style");
   css.textContent=[
     ".route-view{padding:8px 0;}",
