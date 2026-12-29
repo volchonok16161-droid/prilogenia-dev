@@ -315,6 +315,7 @@ body{background:var(--bg);color:var(--ink)}
     <button type="button" class="top-nav-item" data-top-view="checklists"><span class="top-nav-icon">☷</span><span><b>Чек-листы</b><small>Работа с проверками и формами</small></span><span class="top-nav-arrow">›</span></button>
     <button type="button" class="top-nav-item" data-top-view="centers"><span class="top-nav-icon">▦</span><span><b>Список центров</b><small>Гарантийные центры и сведения</small></span><span class="top-nav-arrow">›</span></button>
     <button type="button" class="top-nav-item" data-top-view="progress"><span class="top-nav-icon">◷</span><span><b>Прогресс</b><small>Статусы и динамика выполнения</small></span><span class="top-nav-arrow">›</span></button>
+    <button type="button" class="top-nav-item" id="openDeveloperPanelItem"><span class="top-nav-icon">🛠</span><span><b>Инструмент разработчика</b><small>Конструктор и настройка чек-листов</small></span><span class="top-nav-arrow">›</span></button>
    </div>
   </div>
  </div>
@@ -1090,6 +1091,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 function closeBrandMenu(){const menu=$("brandNavMenu"),root=$("brandMenuRoot"),toggle=$("brandMenuToggle");if(menu){menu.classList.add("hidden");menu.style.position="";menu.style.top="";menu.style.left="";menu.style.width="";menu.style.zIndex="";menu.style.transform="";if(root&&menu.parentElement!==root)root.appendChild(menu);}if(toggle)toggle.setAttribute("aria-expanded","false");}
 $("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),root=$("brandMenuRoot"),opening=menu.classList.contains("hidden");if(opening){const rect=toggle.getBoundingClientRect();document.body.appendChild(menu);menu.style.position="fixed";menu.style.top=(rect.bottom+13)+"px";menu.style.left=Math.max(14,Math.min(rect.left,window.innerWidth-(window.innerWidth<=720?560:590)-14))+"px";menu.style.width=Math.min(window.innerWidth<=720?560:590,window.innerWidth-28)+"px";menu.style.zIndex="2002";menu.style.transform="none";menu.classList.remove("hidden");}else{closeBrandMenu();}toggle.setAttribute("aria-expanded",String(opening));});
 document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
+$("openDeveloperPanelItem").addEventListener("click",()=>{closeBrandMenu();if(typeof window.__OPEN_DEVELOPER_PANEL==="function")window.__OPEN_DEVELOPER_PANEL();else alert("Инструмент разработчика ещё загружается. Обновите страницу и попробуйте снова.");});
 document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target)&&!$("brandNavMenu").contains(event.target))closeBrandMenu();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
 
