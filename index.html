@@ -588,7 +588,7 @@ async function renderChecklists(){
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
    return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+index+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
   }).join("");
-  grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderCustomDeveloperChecklist(config,config.checklists[Number(button.dataset.customChecklist)])));
+  grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderNativeChecklist("complex",config.checklists[Number(button.dataset.customChecklist)],config)));
  }catch(error){
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
   if(grid)grid.innerHTML='<div class="notice error">Не удалось загрузить опубликованные формы: '+esc(error.message||error)+'</div>';
@@ -745,7 +745,7 @@ function observeChecklistHeader(){
  }
  window.addEventListener("resize",syncChecklistStickyOffset,{passive:true});
 }
-async function renderNativeChecklist(mode){
+async function renderNativeChecklist(mode,customTemplate=null,customConfig=null){
  if(!["tt","hydro","complex","housings"].includes(mode))return;
  try{if(typeof saveState==="function")saveState(true);}catch(e){}
  if(biChecklistNode)biChecklistNode.remove();
@@ -768,8 +768,8 @@ async function renderNativeChecklist(mode){
   }catch(error){console.warn("Не удалось поставить чек-лист в очередь синхронизации:",error);}
  };
  try{
-  const key=NATIVE_CHECKLIST_KEYS[mode];
-  const cloudDoc=checklists.find(doc=>doc.equipment_type===key||doc.equipment_type===mode);
+  const key=customTemplate?("checklist_custom_"+String(customTemplate.id)+"_v1"):NATIVE_CHECKLIST_KEYS[mode];
+  const cloudDoc=checklists.find(doc=>doc.equipment_type===key||(!customTemplate&&doc.equipment_type===mode));
   if(cloudDoc?.payload){
    const local=localStorage.getItem(key);
    if(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+key)||0)){
@@ -803,6 +803,7 @@ async function renderNativeChecklist(mode){
      .catch(error=>console.warn("ExcelJS недоступен: заполнение чек-листа продолжится, экспорт Excel временно недоступен.",error));
    }
   }
+  if(mode==="complex"&&window.__setCustomChecklistContext)window.__setCustomChecklistContext(customTemplate,customConfig?.equipment||[]);
   if(window.__checklistForceStart?.[mode])window.__checklistForceStart[mode]();
   if(window.__checklistActivate?.[mode])window.__checklistActivate[mode]();
  }catch(error){
