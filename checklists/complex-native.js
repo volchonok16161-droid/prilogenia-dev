@@ -1928,23 +1928,6 @@ window.__checklistForceStart.complex=function(){
    showContinueDialogOrStart();
   }
  };
-init();
-window.__checklistActivate=window.__checklistActivate||{};
-window.__checklistActivate.complex=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
-window.__checklistActivate.complex();
-
-window.__setCustomChecklistContext=function(checklist,equipment){
- window.CUSTOM_CHECKLIST=checklist||null;
- window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
- LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
- // Движок использует общий комплексный рендерер, но форма имеет собственную идентичность и хранилище.
- MODE="complex";window.__MODE__="complex";
- dialogShown=false;
- updateModeTitle();
- if(typeof updateModePicker==="function")updateModePicker();
-};
-
-
 /* Настройки встроенной формы из конструктора разработчика. */
 function __applyNativeChecklistEditorConfig(){
  const config=window.__NATIVE_CHECKLIST_EDITOR_CONFIG__;
@@ -1978,4 +1961,22 @@ buildEquipment=function(){
 const __nativeChecklistEditorApi={mode:'complex',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['complex']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
+
+init();
+window.__checklistActivate=window.__checklistActivate||{};
+window.__checklistActivate.complex=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
+window.__checklistActivate.complex();
+
+window.__setCustomChecklistContext=function(checklist,equipment){
+ window.CUSTOM_CHECKLIST=checklist||null;
+ window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
+ LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
+ // Движок использует общий комплексный рендерер, но форма имеет собственную идентичность и хранилище.
+ MODE="complex";window.__MODE__="complex";
+ dialogShown=false;
+ updateModeTitle();
+ if(typeof updateModePicker==="function")updateModePicker();
+};
+
+
 })();
