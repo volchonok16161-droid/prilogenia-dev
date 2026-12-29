@@ -1148,7 +1148,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     var list = [];
     Object.keys(DATA.items).forEach(function(k){
       var it = DATA.items[k] || {};
-      ['ok', 'nok'].forEach(function(s){ if (it[s] && !warmed[it[s]]) list.push(it[s]); });
+      Object.keys(it).forEach(function(s){ var p=it[s]; if (s !== '_labels' && typeof p === 'string' && p.indexOf(DIR) === 0 && !warmed[p]) list.push(p); });
     });
     (function next(){
       var p = list.shift(); if (!p) return;
@@ -1235,7 +1235,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     }
     return Promise.resolve(g);
   }
-  function save(key, side, blob){
+  function save(key, side, blob, label){
     return needGh().then(function(g){
       var cfg = g.cfg(), name = DIR + 'e_' + hash(key) + '_' + side + '_' + Date.now().toString(36) + '.jpg', old = null;
       return blobB64(blob).then(function(b){
@@ -1245,6 +1245,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
         return updateIndex(g, cfg, function(items){
           var it = items[key] || (items[key] = {});
           old = it[side] || null; it[side] = name;
+          if (side.indexOf('extra_') === 0){ it._labels = it._labels || {}; if (label) it._labels[side] = String(label).slice(0,60); }
         }, 'Примеры: ' + key + ' (' + side + ')');
       }).then(function(items){
         try { DATA.local[name] = URL.createObjectURL(blob); } catch (e) {}
@@ -1260,7 +1261,8 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       return updateIndex(g, cfg, function(items){
         var it = items[key]; if (!it) return;
         old = it[side] || null; delete it[side];
-        if (!it.ok && !it.nok) delete items[key];
+        if (it._labels){ delete it._labels[side]; if (!Object.keys(it._labels).length) delete it._labels; }
+        if (!Object.keys(it).some(function(k){return k !== '_labels' && typeof it[k] === 'string';})) delete items[key];
       }, 'Примеры: удалён ' + side + ' у ' + key).then(function(items){
         DATA.items = items; commit();
         if (old) dropFile(g, cfg, old);
@@ -1442,7 +1444,13 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     inboxDelete: inboxDelete,
     inboxLink: inboxLink,
     save: save,
-    remove: remove
+    remove: remove,
+    rename: function(key, side, label){
+      return needGh().then(function(g){
+        var cfg=g.cfg();
+        return updateIndex(g,cfg,function(items){var it=items[key];if(!it||!it[side])throw new Error('Кнопка не найдена');it._labels=it._labels||{};it._labels[side]=String(label||'').trim().slice(0,60);if(!it._labels[side])delete it._labels[side];if(!Object.keys(it._labels).length)delete it._labels;},'Переименование фото-кнопки: '+key).then(function(items){DATA.items=items;commit();return true;});
+      });
+    }
   };
 
   /* ---------- часть, которая работает внутри чек-листа (iframe) ---------- */
