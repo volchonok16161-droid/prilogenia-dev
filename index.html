@@ -652,8 +652,8 @@ async function renderChecklists(){
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
  if(profile&&profile.role==="developer")html+='<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Инструменты разработчика</h2><p>Настройка чек-листов, оборудования, фото-примеров и зон риска</p></div><button type="button" class="btn btn-primary" id="openDeveloperWorkspace">Открыть панель</button></div></section>';
- html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
- html+='<section class="panel" data-published-checklists><div class="panel-head"><div><h2>Опубликованные чек-листы</h2><p>Формы, добавленные разработчиком</p></div><span class="status done">Общие формы</span></div><div class="grid checklist-native-grid" data-published-checklist-grid><div class="loading">Загружаем опубликованные формы…</div></div></section>';
+ html+='<div class="grid checklist-native-grid" data-published-checklist-grid>'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
+ html+='<div class="grid checklist-native-grid" data-published-checklist-grid><div class="loading">Загружаем чек-листы…</div></div>';
  $("content").innerHTML=html;
  const contentNode=$("content");
  const developerOpenButton=contentNode.querySelector("#openDeveloperWorkspace");
@@ -666,16 +666,16 @@ async function renderChecklists(){
   if($("content")!==contentNode||activeView!=="checklists")return;
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
   if(!grid)return;
-  if(!config.checklists.length){grid.innerHTML='<div class="empty">Пока нет опубликованных форм.</div>';return;}
-  grid.innerHTML=config.checklists.map((item,index)=>{
+  const customCards=config.checklists.map((item,index)=>{
    const linked=(item.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
    return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+index+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
   }).join("");
+  if(customCards)grid.insertAdjacentHTML("beforeend",customCards);
   grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderNativeChecklist("complex",config.checklists[Number(button.dataset.customChecklist)],config)));
  }catch(error){
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
-  if(grid)grid.innerHTML='<div class="notice error">Не удалось загрузить опубликованные формы: '+esc(error.message||error)+'</div>';
+  if(grid)grid.insertAdjacentHTML("beforeend",'<div class="notice error">Не удалось загрузить созданные разработчиком формы: '+esc(error.message||error)+'</div>');
   console.warn("Не удалось загрузить опубликованные чек-листы:",error);
  }
 }
@@ -837,7 +837,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
- const [title,subtitle]=titles[mode];
+ const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
  $("content").innerHTML=header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>';
  $("nativeBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
