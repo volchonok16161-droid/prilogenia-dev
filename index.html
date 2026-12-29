@@ -1771,9 +1771,23 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       ov.addEventListener('click', function(e){ if (e.target === ov) closeViewer(); });
       var box = el('div', 'oknok-box'); ov.appendChild(box);
 
-      var tabs = el('div', 'oknok-tabs'), tOk = el('button', 'oknok-tab oknok-ok', '✅ OK — как должно быть'), tNok = el('button', 'oknok-tab oknok-nok', '❌ NOK — несоответствие');
-      tOk.type = tNok.type = 'button';
-      tabs.appendChild(tOk); tabs.appendChild(tNok); box.appendChild(tabs);
+      var tabs = el('div', 'oknok-tabs');
+      box.appendChild(tabs);
+      function sideLabel(it, sd){
+        if(sd==='ok')return '✅ OK — как должно быть';
+        if(sd==='nok')return '❌ NOK — несоответствие';
+        return '📷 '+String(it&&it._labels&&it._labels[sd]||sd.replace(/^extra_/,'').replace(/[_-]+/g,' '));
+      }
+      function refreshTabs(){
+        var it=A.get(key)||{}, sides=['ok','nok'].concat(Object.keys(it).filter(function(sd){return sd.indexOf('extra_')===0&&it[sd];}));
+        tabs.innerHTML='';
+        sides.forEach(function(sd){
+          var b=el('button','oknok-tab '+(sd==='ok'?'oknok-ok':sd==='nok'?'oknok-nok':'oknok-extra'),sideLabel(it,sd));
+          b.type='button';b.dataset.side=sd;b.classList.toggle('on',side===sd);
+          b.addEventListener('click',function(){side=sd;say();render();});
+          tabs.appendChild(b);
+        });
+      }
       box.appendChild(el('div', 'oknok-t', title || ''));
       var body = el('div', 'oknok-body'); box.appendChild(body);
       var st = el('div', 'oknok-st'); box.appendChild(st);
@@ -1792,7 +1806,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       function say(cls, t){ st.className = 'oknok-st ' + (cls || ''); st.textContent = t || ''; }
       function render(){
         var it = A.get(key), p = it && it[side], d = ct && A.draftHas(key, side);
-        tOk.classList.toggle('on', side === 'ok'); tNok.classList.toggle('on', side === 'nok');
+        refreshTabs();
         body.innerHTML = '';
         if (d || p){
           var img = new Image(); img.className = 'oknok-img'; img.alt = side === 'ok' ? 'Пример OK' : 'Пример NOK';
@@ -1813,8 +1827,6 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
         }
         bUp.disabled = bDel.disabled = busy;
       }
-      tOk.addEventListener('click', function(){ side = 'ok'; say(); render(); });
-      tNok.addEventListener('click', function(){ side = 'nok'; say(); render(); });
       bClose.addEventListener('click', closeViewer);
       bTok.addEventListener('click', function(){
         var d = ghPanel();
