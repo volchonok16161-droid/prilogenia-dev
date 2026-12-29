@@ -24,3 +24,20 @@
 #devPanel .dp-note{padding:10px;border-radius:8px;background:#fff4dc;color:#704b00;margin-bottom:12px}
 #devPanel .dp-status{font-size:12px;opacity:.85}
 @media(max-width:720px){#devPanel .dp-layout{grid-template-columns:1fr;grid-template-rows:minmax(110px,28%) minmax(0,1fr)}#devPanel .dp-side{border-right:0;border-bottom:1px solid var(--line,#dbe3ec)}#devPanel .dp-main{padding:12px}#devPanel .dp-top{padding:10px}#devPanelFab{left:8px;bottom:72px}}
+
+/* Таблицы справочников и правил: удобная прокрутка на телефонах */
+#devPanel .dp-risk-table-wrap{width:100%;max-width:100%;overflow:auto;overscroll-behavior-x:contain;border:1px solid var(--line,#dbe3ec);border-radius:10px}
+#devPanel .dp-risk-table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%;font-size:13px}
+#devPanel .dp-risk-table th,#devPanel .dp-risk-table td{padding:7px;border-bottom:1px solid var(--line,#dbe3ec);border-right:1px solid var(--line,#dbe3ec);vertical-align:middle}
+#devPanel .dp-risk-table thead th{position:sticky;top:0;z-index:2;background:var(--panel2,#edf2f7);white-space:nowrap}
+#devPanel .dp-risk-table tbody th{position:sticky;left:0;z-index:1;background:var(--panel,#fff)}
+#devPanel .dp-risk-table input,#devPanel .dp-risk-table select{min-width:130px;padding:7px}
+#devPanel .dp-risk-table td:nth-last-child(1) button{white-space:nowrap}
+@media(max-width:720px){
+ #devPanel .dp-risk-table{font-size:12px}
+ #devPanel .dp-risk-table th,#devPanel .dp-risk-table td{padding:5px}
+ #devPanel .dp-risk-table input,#devPanel .dp-risk-table select{min-width:115px;font-size:12px}
+ #devPanel .dp-card{padding:10px}
+ #devPanel .dp-actions{justify-content:stretch}
+ #devPanel .dp-actions button{flex:1 1 140px}
+}
