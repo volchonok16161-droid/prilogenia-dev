@@ -257,3 +257,11 @@
 }
 @media(min-width:721px){#devPanel #dpMobileMenu{display:none}}
 @media(prefers-reduced-motion:reduce){#devPanel .dp-side{transition:none}}
+
+
+@media(max-width:720px){
+ #devPanel .dp-mobile-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#dbe3ec)}
+ #devPanel .dp-mobile-actions button{width:100%;min-height:44px!important;margin:0!important;white-space:normal}
+ #devPanel .dp-top #dpClose{min-height:40px}
+}
+@media(min-width:721px){#devPanel .dp-mobile-actions{display:none}}
