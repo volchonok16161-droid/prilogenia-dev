@@ -1538,3 +1538,66 @@ body:has(#complexChecklistRoot) > header.topbar{
   z-index:55;
   padding-top:max(5px,env(safe-area-inset-top));
 }
+
+
+/* Unified two-level cabinet + checklist masthead (final layout override).
+   Keep the cabinet controls and checklist controls visible as one continuous header.
+   Only the progress strip remains sticky while the page scrolls. */
+body:has(#complexChecklistRoot) > header.topbar{
+  position:relative;
+  top:auto;
+  z-index:30;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(110deg,#0d3154 0%,#0a5eb0 100%);
+}
+body:has(#complexChecklistRoot) #appShell.shell{
+  max-width:none;
+  width:100%;
+  margin:0;
+  padding:0 0 48px;
+}
+body:has(#complexChecklistRoot) #appShell .main{
+  width:100%;
+  max-width:none;
+  margin:0;
+}
+body:has(#complexChecklistRoot) #content{
+  width:100%;
+  margin:0;
+}
+#complexChecklistRoot{
+  width:100%;
+  margin:0;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head{
+  position:static;
+  top:auto;
+  z-index:auto;
+  isolation:auto;
+  width:100%;
+  margin:0;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  position:relative;
+  top:auto;
+  min-height:0;
+  width:100%;
+  margin:0;
+  border:0;
+  border-radius:0;
+  border-bottom:1px solid #ffffff24;
+  box-shadow:none;
+  background:linear-gradient(110deg,#0d3154 0%,#0a5eb0 100%);
+}
+#complexChecklistRoot>.stat-bar{
+  position:sticky;
+  top:0;
+  z-index:55;
+  width:100%;
+  margin:0;
+  border-radius:0;
+  padding-top:max(5px,env(safe-area-inset-top));
+}
