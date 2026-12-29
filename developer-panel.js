@@ -23,7 +23,7 @@ async function load(){
     (localItems||[]).forEach(x=>map.set(x.id,x));
     return Array.from(map.values());
    };
-   cfg={version:3,equipment:merge(remote.equipment,draft.equipment),checklists:merge(remote.checklists,draft.checklists),nativeChecklists:merge(normalize(remote).nativeChecklists,normalize(draft).nativeChecklists),updated:draft.updated||remote.updated};
+   cfg={version:3,equipment:merge(remote.equipment,draft.equipment),checklists:merge(remote.checklists,draft.checklists),nativeChecklists:Array.isArray(draft.nativeChecklists)?merge(normalize(remote).nativeChecklists,draft.nativeChecklists):normalize(remote).nativeChecklists,updated:draft.updated||remote.updated};
    status('Загружена публикация и объединён локальный черновик');
   }else{cfg=normalize(remote);status('Загружена опубликованная конфигурация');}
  }catch(e){
