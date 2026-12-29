@@ -1,6 +1,20 @@
 {
   "version": 2,
-  "equipment": [],
+  "equipment": [
+    {
+      "id": "eq_8e30a0edcb",
+      "title": "Новое оборудование",
+      "checklists": [],
+      "layout": {
+        "scope": "all",
+        "blocks": [
+          "Точка 1"
+        ],
+        "count": 1
+      },
+      "fields": []
+    }
+  ],
   "checklists": [],
-  "updated": "2026-12-29T06:43:19.630Z"
+  "updated": "2026-12-29T06:43:40.851Z"
 }
