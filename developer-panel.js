@@ -4,7 +4,7 @@ const KEY='cabinet_developer_config_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'_'+(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,10):Math.random().toString(36).slice(2,12));
-let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false;
+let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false,riskNodeView=false;
 function auth(){const a=window.__CABINET_AUTH__;return a&&a.userId&&a.role==='developer';}
 function status(s){$('dpStatus').textContent=s;}
 function clone(v){return JSON.parse(JSON.stringify(v));}
@@ -77,11 +77,37 @@ async function loadRiskWorkbook(file){
  status('Книга загружена · листов: '+wb.worksheets.length);
 }
 function riskCellValue(cell){if(cell.value==null)return '';if(typeof cell.value==='object')return cell.text||'';return String(cell.value);}
+function riskNodeSchema(ws){
+ const match={sheet:-1,series:-1,number:-1,depot:-1,mode:-1,nodes:-1,comment:-1};let header=1;
+ const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9№]/g,'');
+ for(let r=1;r<=Math.min(ws.rowCount,10);r++){const vals=[];ws.getRow(r).eachCell({includeEmpty:true},(c,n)=>vals[n]=riskCellValue(c));const m={...match};vals.forEach((v,i)=>{const x=norm(v);if(m.sheet<0&&/(чек|лист)/.test(x))m.sheet=i;if(m.series<0&&/сери/.test(x))m.series=i;if(m.number<0&&/(номер|№)/.test(x))m.number=i;if(m.depot<0&&/(приписк|депо)/.test(x))m.depot=i;if(m.mode<0&&/(режим|действ)/.test(x))m.mode=i;if(m.nodes<0&&/узл/.test(x))m.nodes=i;if(m.comment<0&&/(коммент|примеч)/.test(x))m.comment=i;});if(m.nodes>=0){Object.assign(match,m);header=r;break;}}
+ if(match.nodes<0){Object.assign(match,{sheet:1,series:2,number:3,depot:4,mode:5,nodes:6,comment:7});header=1;}
+ return {cols:match,header};
+}
+function renderRiskNodeRules(ws){
+ const schema=riskNodeSchema(ws),c=schema.cols,fields=[['sheet','Чек-лист / лист',c.sheet],['series','Серия',c.series],['number','Номер локомотива',c.number],['depot','Приписка / депо',c.depot],['mode','Действие',c.mode],['nodes','Узлы (через ;)',c.nodes],['comment','Комментарий',c.comment]].filter(x=>x[2]>=1);
+ const rows=[];for(let r=schema.header+1;r<=ws.rowCount;r++){const vals=fields.map(x=>riskCellValue(ws.getCell(r,x[2])));if(vals.some(Boolean))rows.push(r);}
+ let html='<div class="dp-card"><h3>Правила осмотра узлов</h3><p>Редактор работает с листом «Узлы» исходной книги. Пустая серия, номер или приписка означает отсутствие ограничения по этому параметру. Для действия «Кроме» указанные узлы исключаются; «Только» ограничивает осмотр перечисленными узлами.</p><p class="muted">Строка заголовков: '+schema.header+'. Найдено правил: '+rows.length+'.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button id="dpNodeBack" type="button">К обычной таблице Excel</button><button id="dpNodeAdd" type="button" class="primary">Добавить правило</button></div></div>';
+ html+='<div class="dp-card"><div class="dp-risk-table-wrap"><table class="dp-risk-table"><thead><tr><th>Строка</th>'+fields.map(x=>'<th>'+esc(x[1])+'</th>').join('')+'<th>Действие</th></tr></thead><tbody>';
+ for(const r of rows){html+='<tr><th>'+r+'</th>';for(const [key,label,col] of fields){const val=riskCellValue(ws.getCell(r,col));if(key==='mode')html+='<td><select data-node-r="'+r+'" data-node-c="'+col+'"><option value="only" '+(!/кроме|искл|без|не\s/i.test(val)?'selected':'')+'>Только</option><option value="except" '+(/кроме|искл|без|не\s/i.test(val)?'selected':'')+'>Кроме</option></select></td>';else html+='<td><input data-node-r="'+r+'" data-node-c="'+col+'" value="'+esc(val)+'"></td>';}html+='<td><button type="button" data-node-delete="'+r+'">Очистить</button></td></tr>';}
+ html+='</tbody></table></div></div><div class="dp-card"><p class="muted">Изменения записываются в лист «Узлы» книги Excel и публикуются общей кнопкой «Опубликовать книгу». Строки не удаляются физически — очистка исключает правило из обработки, сохраняя структуру книги.</p></div>';
+ $('dpEditor').innerHTML=html;
+ $('dpNodeBack').onclick=()=>{riskNodeView=false;renderRisk();};
+ $('dpNodeAdd').onclick=()=>{const r=Math.max(ws.rowCount,schema.header)+1;fields.forEach(([key],i)=>{const col=fields[i][2];ws.getCell(r,col).value=key==='mode'?'Только':'';});riskDirty=true;renderRiskNodeRules(ws);status('Добавлено новое правило — не забудьте опубликовать книгу');};
+ $('dpEditor').querySelectorAll('[data-node-r]').forEach(el=>el.onchange=()=>{const r=Number(el.dataset.nodeR),col=Number(el.dataset.nodeC);ws.getCell(r,col).value=el.tagName==='SELECT'?(el.value==='except'?'Кроме':'Только'):el.value;riskDirty=true;status('Изменения правил пока не опубликованы');});
+ $('dpEditor').querySelectorAll('[data-node-delete]').forEach(el=>el.onclick=()=>{const r=Number(el.dataset.nodeDelete);fields.forEach(x=>ws.getCell(r,x[2]).value=null);riskDirty=true;renderRiskNodeRules(ws);status('Правило очищено — не забудьте опубликовать книгу');});
+}
 function renderRisk(){
  if(!riskWb){$('dpEditor').innerHTML='<div class="dp-card"><h3>Справочник зон риска и локомотивов</h3><p>Загрузите текущую книгу <b>checklists/zona_riska.xlsx</b>. Все листы и их структура сохраняются; можно менять значения ячеек, добавлять строки и публиковать обновлённую книгу.</p><button id="dpRiskLoad" type="button">Загрузить опубликованную книгу</button><label style="display:block;margin-top:12px">Или открыть файл Excel с устройства<input id="dpRiskFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>'; 
  $('dpRiskLoad').onclick=async()=>{try{status('Загрузка книги…');await loadRiskWorkbook();}catch(e){status('Ошибка: '+e.message);alert(e.message);}};
  $('dpRiskFile').onchange=async()=>{const file=$('dpRiskFile').files[0];if(file)try{await loadRiskWorkbook(file);}catch(e){alert(e.message);}};return;}
  const ws=riskWb.getWorksheet(riskSheet)||riskWb.worksheets[0];riskSheet=ws.name;
+ if(ws.name==='Узлы'){
+  const nav='<div class="dp-card"><h3>Лист «Узлы»</h3><p>Можно редактировать правила в понятном виде или вернуться к исходной сетке Excel.</p><button id="dpNodeView" type="button" class="primary">Открыть редактор правил</button></div>';
+  if(riskNodeView){renderRiskNodeRules(ws);return;}
+  // Кнопка редактора добавляется после отрисовки обычной таблицы.
+ }else{riskNodeView=false;}
+
  const totalRows=ws.rowCount||0,totalCols=Math.min(ws.columnCount||0,24),pageSize=60,pages=Math.max(1,Math.ceil(totalRows/pageSize)),start=riskPage*pageSize+1,end=Math.min(totalRows,start+pageSize-1);
  const summaries=riskWb.worksheets.map(sh=>'<option value="'+esc(sh.name)+'" '+(sh.name===riskSheet?'selected':'')+'>'+esc(sh.name)+' · '+sh.rowCount+' строк</option>').join('');
  let table='<div class="dp-risk-table-wrap"><table class="dp-risk-table"><thead><tr><th>Строка</th>'+Array.from({length:totalCols},(_,c)=>'<th>'+c+1+'</th>').join('')+'</tr></thead><tbody>';
@@ -89,6 +115,8 @@ function renderRisk(){
  table+='</tbody></table></div>';
  $('dpEditor').innerHTML='<div class="dp-card"><h3>Зоны риска · справочник локомотивов · пробег</h3><p>Редактируется исходная Excel-книга целиком. Листы «Комплексный», «КМБ», «ТТ», «БИ», «Гидродемпферы» задают списки локомотивов и приписок; «Узлы» — правила осмотра; «Места осмотра» — площадки; «Пробег» — минимальные значения. Остальные листы также сохраняются.</p><div class="dp-grid"><div><label>Лист Excel</label><select id="dpRiskSheet">'+summaries+'</select></div><div><label>Файл</label><div><button id="dpRiskReload" type="button">Перезагрузить с сайта</button> <button id="dpRiskImport" type="button">Открыть файл</button><input id="dpRiskFile2" type="file" accept=".xlsx" hidden></div></div></div><p class="muted">'+esc(ws.name)+' · '+totalRows+' строк · '+totalCols+' столбцов · страница '+(riskPage+1)+'/'+pages+(riskDirty?' · есть несохранённые изменения':'')+'</p><div style="display:flex;gap:8px;align-items:center;margin:10px 0"><button id="dpRiskPrev" type="button" '+(riskPage===0?'disabled':'')+'>← Назад</button><button id="dpRiskNext" type="button" '+(riskPage>=pages-1?'disabled':'')+'>Далее →</button><button id="dpRiskExport" type="button">Скачать Excel</button><button id="dpRiskPublish" class="primary" type="button">Опубликовать книгу</button></div></div>'+table+'<div class="dp-card"><p class="muted">Показаны строки '+start+'–'+end+'. Формульные ячейки заблокированы. После публикации приложение перечитает обновлённую книгу при следующем открытии чек-листа.</p></div>';
  $('dpRiskSheet').onchange=()=>{riskSheet=$('dpRiskSheet').value;riskPage=0;renderRisk();};
+ if(ws.name==='Узлы'){const card=document.createElement('div');card.className='dp-card';card.innerHTML='<h3>Структурированный редактор</h3><p>Редактирование правил по серии, номеру, приписке, действию и списку узлов.</p><button id="dpNodeView" type="button" class="primary">Открыть редактор правил</button>';const ed=$('dpEditor');ed.insertBefore(card,ed.firstChild);$('dpNodeView').onclick=()=>{riskNodeView=true;renderRisk();};}
+
  $('dpRiskPrev').onclick=()=>{riskPage=Math.max(0,riskPage-1);renderRisk();};
  $('dpRiskNext').onclick=()=>{riskPage=Math.min(pages-1,riskPage+1);renderRisk();};
  $('dpRiskReload').onclick=async()=>{if(riskDirty&&!confirm('Отбросить несохранённые изменения и загрузить опубликованную книгу?'))return;try{await loadRiskWorkbook();}catch(e){alert(e.message);}};
