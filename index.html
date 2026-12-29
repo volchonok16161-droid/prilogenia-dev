@@ -820,6 +820,17 @@ function syncChecklistStickyOffset(){
  if(!header||!node)return;
  node.style.setProperty("--cabinet-sticky-offset",Math.ceil(header.getBoundingClientRect().height)+"px");
 }
+function ensureChecklistBackButton(root,id,label){
+ if(!root)return null;
+ let button=root.querySelector("#"+id);
+ if(button)return button;
+ const topbar=root.querySelector("#nativeApp .checklist-sticky-head>.topbar, #nativeApp>.topbar, .topbar");
+ if(!topbar)return null;
+ let actions=topbar.querySelector(".checklist-nav-actions");
+ if(!actions){actions=document.createElement("div");actions.className="checklist-nav-actions";topbar.appendChild(actions);}
+ button=document.createElement("button");button.type="button";button.id=id;button.className="checklist-nav-btn checklist-back-btn";button.textContent=label;actions.appendChild(button);
+ return button;
+}
 function observeChecklistHeader(){
  syncChecklistStickyOffset();
  const header=document.querySelector(".topbar");
@@ -840,7 +851,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
  const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
- $("content").innerHTML=(mode==="complex"?'<div class="loading">Загружаем форму…</div>':header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>');
+ $("content").innerHTML='<div class="loading">Загружаем форму…</div>';
  
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
@@ -882,7 +893,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
   nativeChecklistNode=nativeChecklistNodes[mode];
   $("content").querySelector(".loading")?.remove();
   $("content").appendChild(nativeChecklistNode);
-  const nativeBackButton=$("nativeBackBtn");if(nativeBackButton)nativeBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
+  const nativeBackButton=mode==="complex"?$("nativeBackBtn"):ensureChecklistBackButton(nativeChecklistNode,"nativeBackBtn","← Все чек-листы");if(nativeBackButton&&!nativeBackButton.dataset.bound){nativeBackButton.dataset.bound="1";nativeBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});}
   applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
   observeChecklistHeader();
   if(!document.getElementById(mode+"NativeCss")){
@@ -912,8 +923,7 @@ async function renderBiChecklist(){
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
- $("content").innerHTML=header("БИ · ПО МСУД-015","Рабочая форма проверки оборудования.",'<button class="btn btn-light" id="biBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму БИ…</div>';
- $("biBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
+ $("content").innerHTML='<div class="loading">Загружаем форму БИ…</div>';
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
@@ -946,12 +956,14 @@ async function renderBiChecklist(){
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
    applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
+   const biBackButton=ensureChecklistBackButton(biChecklistNode,"biBackBtn","← Все чек-листы");if(biBackButton&&!biBackButton.dataset.bound){biBackButton.dataset.bound="1";biBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});}
    observeChecklistHeader();
    const css=document.createElement("link");css.rel="stylesheet";css.href="./checklists/bi-native.css";document.head.appendChild(css);
   }else{
    $("content").querySelector(".loading")?.remove();
    $("content").appendChild(biChecklistNode);
    applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
+   const biBackButton=ensureChecklistBackButton(biChecklistNode,"biBackBtn","← Все чек-листы");if(biBackButton&&!biBackButton.dataset.bound){biBackButton.dataset.bound="1";biBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});}
    observeChecklistHeader();
   }
   if(!biChecklistScriptLoaded){
