@@ -72,6 +72,7 @@ async function loadRiskWorkbook(file){
  if(file)buffer=await file.arrayBuffer();
  else{const response=await fetch('./checklists/zona_riska.xlsx?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось загрузить checklists/zona_riska.xlsx');buffer=await response.arrayBuffer();}
  const wb=new ExcelJS.Workbook();await wb.xlsx.load(buffer);if(!wb.worksheets.length)throw Error('В книге нет листов');
+ const required=['Комплексный','КМБ','ТТ','БИ','Гидродемпферы','Узлы','Места осмотра','Пробег'];const missing=required.filter(name=>!wb.getWorksheet(name));if(missing.length)throw Error('В книге отсутствуют обязательные листы: '+missing.join(', '));
  riskWb=wb;riskSheet=wb.worksheets[0].name;riskPage=0;riskDirty=false;renderRisk();
  status('Книга загружена · листов: '+wb.worksheets.length);
 }
