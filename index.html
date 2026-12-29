@@ -296,6 +296,11 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme="dark"] .checklist-native-card h2{color:var(--ink)}
 :root[data-theme="dark"] ::selection{background:#315f87;color:#fff}
 @media(forced-colors:active){button,input,select,textarea{forced-color-adjust:auto}}
+
+/* Keep the four-section navigation dropdown above every page panel. */
+.topbar{z-index:2000!important}
+.top-nav{z-index:2001!important}
+.top-nav-menu{z-index:2002!important}
 </style>
 </head>
 <body>
