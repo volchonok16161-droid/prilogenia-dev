@@ -152,6 +152,11 @@ function renderRisk(){
  const schema=riskNodeSchema(ws),c=schema.cols,errors=[],warnings=[],allowedSheets=new Set((ws.workbook.worksheets||[]).map(x=>String(x.name||'').replace(/ё/g,'е').trim().toLowerCase()).filter(x=>x&&x!=='узлы'));
  const norm=v=>String(v==null?'':v).replace(/ё/g,'е').replace(/\\s+/g,' ').trim().toLowerCase();
  const compact=v=>norm(v).replace(/\\s+/g,'');
+ const normSeries=v=>String(v==null?'':v).replace(/\\s+/g,'').toUpperCase().replace(/Ё/g,'Е').replace(/[ABCEHKMOPT X]/g,ch=>({A:'А',B:'В',C:'С',E:'Е',H:'Н',K:'К',M:'М',O:'О',P:'Р',T:'Т',X:'Х'}[ch]||ch));
+ const allowedSeries=new Set(['2ЭС5К','3ЭС5К','4ЭС5К']);
+ const placesWs=ws.workbook.getWorksheet('Места осмотра');
+ const knownDepots=new Set();
+ if(placesWs){for(let rr=1;rr<=placesWs.rowCount;rr++){const value=riskCellValue(placesWs.getCell(rr,1)).trim();if(!value)continue;if(rr===1&&/(приписк|депо)/i.test(value))continue;knownDepots.add(norm(value));}}
  const seen=new Map();
  for(let r=schema.header+1;r<=ws.rowCount;r++){
   const get=k=>c[k]>=1?riskCellValue(ws.getCell(r,c[k])).trim():'';
@@ -161,6 +166,8 @@ function renderRisk(){
   const nodeList=nodes.split(/[;\\n]+/).map(x=>x.trim()).filter(Boolean);
   if(!nodeList.length)errors.push(row+'не указан ни один узел.');
   if(sheet&&!norm(sheet).startsWith('все')&&!allowedSheets.has(norm(sheet)))errors.push(row+'лист «'+sheet+'» отсутствует в этой книге Excel.');
+  if(series&&!allowedSeries.has(normSeries(series)))errors.push(row+'серия «'+series+'» не поддерживается приложением; допустимы 2ЭС5К, 3ЭС5К, 4ЭС5К.');
+  if(depot&&placesWs&&knownDepots.size&&!knownDepots.has(norm(depot)))warnings.push(row+'приписка «'+depot+'» отсутствует в справочнике листа «Места осмотра»; правило может не сработать.');
   if(mode&&!/^(только|кроме|исключить|искл|без|не\\s)/i.test(norm(mode)))errors.push(row+'неизвестное действие «'+mode+'»; используйте «Только» или «Кроме».');
   if(number){
    const parts=number.split(/[;,\\s]+/).filter(Boolean);
