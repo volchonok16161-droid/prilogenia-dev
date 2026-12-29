@@ -1423,7 +1423,7 @@ function saveState(silent){
                         const flag = computeFlag(eq, iid);
                         if (flag.state === 'ok') okInstances++;
                         if (flag.state === 'bad') badInstances++;
-                        const fields = eq.getFields(inst);
+                        const fields = eq.getFields(inst).filter(field=>!field.hidden);
                         for (const f of fields) {
                             allFieldsCount++;
                             const val = getVal(iid, f.key);
@@ -1550,7 +1550,7 @@ function saveState(silent){
                     for (const inst of instances) {
                         if (!sectionsToShow.includes(inst.section)) continue;
                         const iid = instId(eq.id, inst);
-                        const fields = eq.getFields(inst);
+                        const fields = eq.getFields(inst).filter(field=>!field.hidden);
 
                         const commonData = [
                             STATE.general.date || '',
