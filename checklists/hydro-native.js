@@ -3379,7 +3379,7 @@ function computeStats() {
         totalInstances++;
         const iid = instId(eq.id, inst, idx);
         const state = getVal(iid, 'state');
-        const isFault = (state === 'Неисправен');
+        const isFault = !eq.fields.some(field=>field.key==='state'&&field.hidden) && (state === 'Неисправен');
         if (!eq.fields.some(field=>field.key==='state'&&field.hidden)) {if (state === 'Исправен') okInstances++;if (isFault) badInstances++;}
 
         const requiredFields = ['f1', 'state'].filter(key=>!eq.fields.some(field=>field.key===key&&field.hidden));
