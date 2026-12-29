@@ -1910,30 +1910,40 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       if (!eq) return null;
       return family() + '|' + eq + '|' + row.dataset.fieldKey;
     }
+    function buttonText(it, side){
+      if(side==='ok')return '✅ OK';
+      if(side==='nok')return '❌ NOK';
+      return '📷 '+String(it&&it._labels&&it._labels[side]||side.replace(/^extra_/,'').replace(/[_-]+/g,' '));
+    }
+    function addPhotoButton(bar,row,key,side){
+      var b=el('button','oknok-btn oknok-'+side,buttonText(api().get(key),side));
+      b.type='button';b.dataset.side=side;
+      b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openViewer(key,side,titleOf(row));});
+      bar.appendChild(b);return b;
+    }
     function makeBar(row, key){
-      var bar = el('div', 'oknok-bar'); bar.dataset.oknokKey = key;
-      ['ok', 'nok'].forEach(function(side){
-        var b = el('button', 'oknok-btn oknok-' + side, side === 'ok' ? '✅ OK' : '❌ NOK');
-        b.type = 'button'; b.dataset.side = side;
-        b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openViewer(key, side, titleOf(row)); });
-        bar.appendChild(b);
-      });
-      var l = labelOf(row);
-      if (!l) row.appendChild(bar);
-      else if (l.tagName === 'LABEL') l.insertAdjacentElement('afterend', bar);
+      var bar=el('div','oknok-bar');bar.dataset.oknokKey=key;
+      addPhotoButton(bar,row,key,'ok');addPhotoButton(bar,row,key,'nok');
+      var l=labelOf(row);
+      if(!l)row.appendChild(bar);
+      else if(l.tagName==='LABEL')l.insertAdjacentElement('afterend',bar);
       else l.appendChild(bar);
       return bar;
     }
     function paint(bar){
-      var A = api(), key = bar.dataset.oknokKey, it = A && A.get(key), dev = isDev(), any = false;
-      Array.prototype.forEach.call(bar.querySelectorAll('.oknok-btn'), function(b){
-        var sd = b.dataset.side, has = !!(it && it[sd]), dr = !!(dev && A.draftHas && A.draftHas(key, sd));
-        if (has) any = true;
-        b.classList.toggle('oknok-empty', !has && !dr);
-        b.textContent = (sd === 'ok' ? '✅ OK' : '❌ NOK') + (dr ? ' ✎' : '');
-        b.style.display = (has || dev) ? '' : 'none';
+      var A=api(),key=bar.dataset.oknokKey,it=A&&A.get(key),dev=isDev(),any=false;
+      it=it||{};
+      Object.keys(it).filter(function(sd){return sd.indexOf('extra_')===0&&it[sd];}).forEach(function(sd){
+        if(!bar.querySelector('.oknok-btn[data-side="'+sd+'"]'))addPhotoButton(bar,bar.closest('.frow, .field-row')||bar.parentElement,key,sd);
       });
-      bar.style.display = (any || dev) ? '' : 'none';
+      Array.prototype.forEach.call(bar.querySelectorAll('.oknok-btn'),function(b){
+        var sd=b.dataset.side,has=!!it[sd],dr=!!(dev&&A.draftHas&&A.draftHas(key,sd));
+        if(has)any=true;
+        b.classList.toggle('oknok-empty',!has&&!dr);
+        b.textContent=buttonText(it,sd)+(dr?' ✎':'');
+        b.style.display=(has||dev)?'':'none';
+      });
+      bar.style.display=(any||dev)?'':'none';
     }
     var lastSig = '';
     function rescan(force){
