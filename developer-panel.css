@@ -204,3 +204,25 @@
  #devPanel .dp-top strong,#devPanel .dp-top .dp-status{grid-column:1/-1}
  #devPanel #dpClose{grid-column:auto}
 }
+
+
+/* Keep the workspace visible on phones: compact, non-sticky navigation */
+@media(max-width:720px){
+ #devPanel .dp-layout{grid-template-rows:auto minmax(0,1fr)}
+ #devPanel .dp-side{max-height:none!important;overflow:visible!important;padding:5px 8px 7px!important}
+ #devPanel .dp-nav{display:flex!important;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:2px 1px 5px}
+ #devPanel .dp-nav-item{min-width:0!important;min-height:38px!important;padding:6px 9px!important}
+ #devPanel .dp-nav-icon{display:none!important}
+ #devPanel .dp-nav-item b{font-size:12px;white-space:nowrap}
+ #devPanel .dp-side-divider{margin:2px 0 5px!important}
+ #devPanel .dp-side h3{font-size:12px!important;margin:0 0 5px!important}
+ #devPanel .dp-list{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;padding:1px 1px 5px}
+ #devPanel .dp-list button{min-height:34px!important;padding:6px 9px!important;max-width:62vw}
+ #devPanel #dpAdd{min-height:36px!important;padding:6px 10px!important}
+ #devPanel .dp-main{min-height:0;overflow:auto}
+}
+@media(max-width:390px){
+ #devPanel .dp-side{padding:4px 6px 5px!important}
+ #devPanel .dp-nav-item{padding:5px 7px!important}
+ #devPanel .dp-list button{font-size:12px}
+}
