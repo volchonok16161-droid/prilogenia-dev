@@ -3979,6 +3979,7 @@ function __applyNativeChecklistEditorConfig(){
    if(Array.isArray(item.options)&&item.options.length)field.options=item.options.slice();
    if(Array.isArray(item.ok))field.ok=item.ok.slice();
    if(typeof item.calc==='boolean')field.calc=item.calc;
+   field.hidden=item.hidden===true;
    if(item.photo==='never')field.photo=false;
    else if(item.photo==='always'||item.photo==='deviation')field.photo=true;
   });
@@ -4000,7 +4001,7 @@ window.__checklistActivate.hydro();
 
  return result;
 };
-const __nativeChecklistEditorApi={mode:'hydro',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
+const __nativeChecklistEditorApi={mode:'hydro',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['hydro']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
 })();
