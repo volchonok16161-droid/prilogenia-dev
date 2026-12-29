@@ -1309,3 +1309,8 @@
 #biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat b,
 #biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat span{color:var(--ink)!important}
 #biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat{border-color:var(--line)!important}
+
+/* Dark-theme surfaces for cards and secondary action buttons. */
+#biChecklistRoot[data-theme="dark"] .card{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 7px 22px rgba(0,0,0,.18)!important}
+#biChecklistRoot[data-theme="dark"] .footbar .btn:not(.primary){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#biChecklistRoot[data-theme="dark"] .footbar .btn.danger{background:#3a2427!important;color:#ffc2bb!important;border-color:#704148!important}
