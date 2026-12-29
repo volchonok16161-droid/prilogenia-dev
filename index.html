@@ -742,7 +742,7 @@ async function renderCustomDeveloperChecklist(config,template){
   const configuredBlocks=Array.isArray(eq.layout?.blocks)?eq.layout.blocks:[];
   const count=Math.max(1,Math.min(100,configuredBlocks.length||Number(eq.layout?.count)||1));
   const blocks=configuredBlocks.length?configuredBlocks:Array.from({length:count},(_,n)=>"Точка "+(n+1));
-  const fieldDefs=Array.isArray(eq.fields)?eq.fields:[];
+  const fieldDefs=Array.isArray(eq.fields)?eq.fields.filter(f=>!f.hidden):[];
   if(!fieldDefs.length)return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title)+'</h3></div><div class="panel-body"><div class="empty">Для этого оборудования разработчик ещё не добавил поля проверки.</div></div></div>';
   return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title||"Оборудование")+'</h3></div><div class="panel-body">'+Array.from({length:count},(_,n)=>{
    const block=blocks[n]||("Точка "+(n+1));
@@ -750,11 +750,11 @@ async function renderCustomDeveloperChecklist(config,template){
   }).join("")+'</div></div>';
  }).join("");
  const calcDefs=[];
- (Array.isArray(template.fields)?template.fields:[]).forEach(f=>calcDefs.push({key:"__general__0__"+(f.key||f.label),field:f}));
+ (Array.isArray(template.fields)?template.fields.filter(f=>!f.hidden):[]).forEach(f=>calcDefs.push({key:"__general__0__"+(f.key||f.label),field:f}));
  linked.forEach(eq=>{
   const blocks=Array.isArray(eq.layout?.blocks)?eq.layout.blocks:[];
   const count=Math.max(1,Math.min(100,blocks.length||Number(eq.layout?.count)||1));
-  for(let n=0;n<count;n++)(eq.fields||[]).forEach(f=>calcDefs.push({key:eq.id+"__"+n+"__"+(f.key||f.label),field:f}));
+  for(let n=0;n<count;n++)(eq.fields||[]).filter(f=>!f.hidden).forEach(f=>calcDefs.push({key:eq.id+"__"+n+"__"+(f.key||f.label),field:f}));
  });
  const calculateResult=()=>{
   let checked=0,deviations=0,unfilled=0;
