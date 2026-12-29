@@ -1616,3 +1616,25 @@ body:has(#complexChecklistRoot) #content{
 #complexChecklistRoot #nativeApp{
   overflow:visible!important;
 }
+
+
+/* Seamless transition between cabinet header (panel 1) and checklist masthead (panel 2). */
+body:has(#complexChecklistRoot)>header.topbar{
+  background:linear-gradient(110deg,#0d3154 0%,#0a5eb0 100%)!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0) 22px),
+    linear-gradient(110deg,#0d3154 0%,#0a5eb0 100%)!important;
+  border:0!important;
+  box-shadow:0 12px 26px rgba(8,42,76,.14)!important;
+  border-radius:0 0 16px 16px!important;
+  position:relative;
+}
+@media(max-width:760px){
+  #complexChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+    border-radius:0 0 13px 13px!important;
+  }
+}
