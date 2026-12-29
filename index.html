@@ -708,7 +708,7 @@ function customChecklistInput(field,name,value,example){
  let photos="";
  if(field.photo!=="never"&&example){
   const paths=[["ok",example.ok],["nok",example.nok]].filter(x=>x[1]&&String(x[1]).startsWith("examples/")&&!String(x[1]).includes(".."));
-  if(paths.length)photos='<div class="custom-example-photos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+paths.map(([kind,path])=>'<figure style="margin:0;max-width:140px"><img src="./'+esc(path)+'" alt="Пример '+(kind==="ok"?"нормы":"отклонения")+'" loading="lazy" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="window.open(this.src,\\'_blank\\')"><figcaption class="muted">'+(kind==="ok"?"Норма":"Отклонение")+'</figcaption></figure>').join("")+'</div>';
+  if(paths.length)photos='<div class="custom-example-photos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+paths.map(([kind,path])=>'<figure style="margin:0;max-width:140px"><img src="./'+esc(path)+'" alt="Пример '+(kind==="ok"?"нормы":"отклонения")+'" loading="lazy" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="window.open(this.src)"><figcaption class="muted">'+(kind==="ok"?"Норма":"Отклонение")+'</figcaption></figure>').join("")+'</div>';
  }
  return '<div class="form-group" style="margin:12px 0"><label for="'+id+'">'+label+(field.required?' *':'')+'</label>'+control+(field.hint?'<small>'+esc(field.hint)+'</small>':'')+(field.explain?'<p class="muted">'+esc(field.explain)+'</p>':'')+photos+'</div>';
 }
