@@ -148,7 +148,38 @@ function renderRisk(){
  $('dpRiskFile2').onchange=async()=>{const file=$('dpRiskFile2').files[0];if(file)try{await loadRiskWorkbook(file);}catch(e){alert(e.message);}};
  $('dpEditor').querySelectorAll('[data-risk-r]').forEach(input=>input.onchange=()=>{const cell=ws.getCell(Number(input.dataset.riskR),Number(input.dataset.riskC)),old=cell.value,v=input.value;cell.value=typeof old==='number'&&v.trim()!==''&&Number.isFinite(Number(v))?Number(v):v;riskDirty=true;status('Изменения книги пока не опубликованы');});
  $('dpRiskExport').onclick=async()=>{try{const buf=await riskWb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zona_riska.xlsx';a.click();URL.revokeObjectURL(url);}catch(e){alert('Не удалось сформировать Excel: '+e.message);}};
- $('dpRiskPublish').onclick=async()=>{const btn=$('dpRiskPublish');btn.disabled=true;try{const buf=await riskWb.xlsx.writeBuffer();if(buf.byteLength>3500000)throw Error('Размер книги после сохранения превышает 3,5 МБ');let binary='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const dataBase64=btoa(binary);const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к авторизации Supabase');status('Публикация Excel…');const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'risk',dataBase64}});if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация книги не выполнена');riskDirty=false;status('Книга опубликована · '+(data.commit||'commit').slice(0,10));renderRisk();}catch(e){status('Ошибка публикации Excel: '+e.message);alert('Не удалось опубликовать книгу: '+e.message);}finally{btn.disabled=false;}};
+ function validateRiskNodeRules(ws){
+ const schema=riskNodeSchema(ws),c=schema.cols,errors=[],warnings=[],allowedSheets=['комплексный','кмб','тт','би','гидродемпферы'];
+ const norm=v=>String(v==null?'':v).replace(/ё/g,'е').replace(/\\s+/g,' ').trim().toLowerCase();
+ const compact=v=>norm(v).replace(/\\s+/g,'');
+ const seen=new Map();
+ for(let r=schema.header+1;r<=ws.rowCount;r++){
+  const get=k=>c[k]>=1?riskCellValue(ws.getCell(r,c[k])).trim():'';
+  const sheet=get('sheet'),series=get('series'),number=get('number'),depot=get('depot'),mode=get('mode'),nodes=get('nodes');
+  if(![sheet,series,number,depot,mode,nodes,get('comment')].some(Boolean))continue;
+  const row='Строка '+r+': ';
+  const nodeList=nodes.split(/[;\\n]+/).map(x=>x.trim()).filter(Boolean);
+  if(!nodeList.length)errors.push(row+'не указан ни один узел.');
+  if(sheet&&!norm(sheet).startsWith('все')&&!allowedSheets.includes(norm(sheet)))errors.push(row+'неизвестный чек-лист «'+sheet+'».');
+  if(mode&&!/^(только|кроме|исключить|искл|без|не\\s)/i.test(norm(mode)))errors.push(row+'неизвестное действие «'+mode+'»; используйте «Только» или «Кроме».');
+  if(number){
+   const parts=number.replace(/\\s+/g,'').split(/[;,]+/).filter(Boolean);
+   for(const part of parts){
+    const range=/^(\\d+)[-–—](\\d+)$/.exec(part);
+    if(/^\\d+$/.test(part))continue;
+    if(range&&Number(range[1])<=Number(range[2]))continue;
+    errors.push(row+'некорректный номер или диапазон «'+part+'»; используйте число или диапазон, например 591-620.');
+   }
+  }
+  const key=[norm(sheet),compact(series),compact(number),norm(depot),/^(кроме|искл|без|не\\s)/i.test(norm(mode))?'except':'only',nodeList.map(norm).sort().join(';')].join('|');
+  if(seen.has(key))warnings.push(row+'похоже на дубликат правила из строки '+seen.get(key)+'.');
+  else seen.set(key,r);
+  const unique=new Set(nodeList.map(norm));
+  if(unique.size!==nodeList.length)warnings.push(row+'в списке узлов есть повторяющиеся названия.');
+ }
+ return {errors,warnings};
+}
+$('dpRiskPublish').onclick=async()=>{const btn=$('dpRiskPublish');const check=validateRiskNodeRules(riskWb.getWorksheet('Узлы'));if(check.errors.length){alert('Публикация отменена. Исправьте ошибки на листе «Узлы»:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Найдены предупреждения на листе «Узлы»:\\n\\n'+check.warnings.join('\\n')+'\\n\\nВсё равно опубликовать книгу?'))return;btn.disabled=true;try{const buf=await riskWb.xlsx.writeBuffer();if(buf.byteLength>3500000)throw Error('Размер книги после сохранения превышает 3,5 МБ');let binary='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const dataBase64=btoa(binary);const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к авторизации Supabase');status('Публикация Excel…');const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'risk',dataBase64}});if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация книги не выполнена');riskDirty=false;status('Книга опубликована · '+(data.commit||'commit').slice(0,10));renderRisk();}catch(e){status('Ошибка публикации Excel: '+e.message);alert('Не удалось опубликовать книгу: '+e.message);}finally{btn.disabled=false;}};
 }
 function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?cfg.checklists:[];}
 function renderList(){
