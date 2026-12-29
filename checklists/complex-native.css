@@ -1601,3 +1601,18 @@ body:has(#complexChecklistRoot) #content{
   border-radius:0;
   padding-top:max(5px,env(safe-area-inset-top));
 }
+
+
+/* Definitive sticky fix: the progress bar is inside #nativeApp, not a direct
+   child of #complexChecklistRoot. Override legacy top offsets and positioning. */
+#complexChecklistRoot #nativeApp>.stat-bar{
+  position:-webkit-sticky!important;
+  position:sticky!important;
+  top:0!important;
+  z-index:80!important;
+  align-self:flex-start;
+  margin-top:0!important;
+}
+#complexChecklistRoot #nativeApp{
+  overflow:visible!important;
+}
