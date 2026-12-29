@@ -226,3 +226,34 @@
  #devPanel .dp-nav-item{padding:5px 7px!important}
  #devPanel .dp-list button{font-size:12px}
 }
+
+
+/* Phone layout: keep the editor full-screen; open navigation only on demand */
+@media(max-width:720px){
+ #devPanel .dp-top{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #devPanel .dp-top strong{grid-column:1;align-self:center}
+ #devPanel #dpMobileMenu{display:inline-flex;grid-column:2;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;white-space:nowrap}
+ #devPanel .dp-top .dp-status{grid-column:1/-1}
+ #devPanel .dp-layout{display:block;position:relative;flex:1;min-height:0}
+ #devPanel .dp-side{position:fixed!important;z-index:12;top:0;bottom:0;left:0;width:min(86vw,340px);max-height:none!important;height:100%;box-sizing:border-box;overflow-y:auto!important;overflow-x:hidden!important;padding:16px 12px max(20px,env(safe-area-inset-bottom))!important;border:0;border-right:1px solid var(--line,#dbe3ec);box-shadow:12px 0 34px #061b2d30;transform:translateX(-105%);transition:transform .22s ease;visibility:hidden;background:var(--panel,#fff)}
+ #devPanel.mobile-nav-open .dp-side{transform:translateX(0);visibility:visible}
+ #devPanel.mobile-nav-open:after{content:"";position:fixed;z-index:11;inset:0;background:#07152280}
+ #devPanel .dp-nav{display:grid!important;grid-template-columns:1fr;gap:5px;overflow:visible;padding:0}
+ #devPanel .dp-nav-caption{display:block;font-size:10px;padding:12px 10px 5px}
+ #devPanel .dp-nav-item{width:100%;min-height:48px!important;justify-content:flex-start;padding:9px 10px!important}
+ #devPanel .dp-nav-icon{display:grid!important;flex:0 0 30px;height:30px}
+ #devPanel .dp-nav-item small{display:block}
+ #devPanel .dp-side-divider{margin:14px 2px 10px!important}
+ #devPanel .dp-side h3{font-size:14px!important;margin:0 0 8px!important}
+ #devPanel .dp-list{display:flex;flex-direction:column;gap:5px;overflow:visible;padding:0}
+ #devPanel .dp-list button{width:100%;max-width:none;min-height:42px!important;margin:0;text-align:left}
+ #devPanel #dpAdd{width:100%!important;margin-top:8px!important;min-height:44px!important}
+ #devPanel .dp-main{height:100%;box-sizing:border-box;overflow:auto;padding:12px 10px max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-width:390px){
+ #devPanel .dp-top{grid-template-columns:minmax(0,1fr) auto}
+ #devPanel .dp-top strong{font-size:13px}
+ #devPanel #dpMobileMenu{font-size:12px;padding:7px 9px}
+}
+@media(min-width:721px){#devPanel #dpMobileMenu{display:none}}
+@media(prefers-reduced-motion:reduce){#devPanel .dp-side{transition:none}}
