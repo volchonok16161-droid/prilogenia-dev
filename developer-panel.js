@@ -31,7 +31,30 @@ async function load(){
  }
 }
 function save(){cfg.version=2;cfg.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Черновик сохранён на этом устройстве');renderList();}
-async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
+function validateConfig(){
+ const errors=[],warnings=[];
+ const checkIds=(items,label)=>{const seen=new Set();(items||[]).forEach((x,i)=>{const id=String(x.id||'').trim();if(!id)errors.push(label+' №'+(i+1)+': не задан идентификатор');else if(seen.has(id))errors.push(label+': повторяется идентификатор «'+id+'»');else seen.add(id);if(!String(x.title||'').trim())errors.push(label+' '+(id||('#'+(i+1)))+': не задано название');});};
+ checkIds(cfg.equipment,'Оборудование');checkIds(cfg.checklists,'Чек-лист');
+ const equipmentIds=new Set((cfg.equipment||[]).map(x=>String(x.id||'').trim()).filter(Boolean));
+ (cfg.equipment||[]).forEach(x=>validateFields(x.fields||[],'Оборудование «'+(x.title||x.id)+'»',errors,warnings));
+ (cfg.checklists||[]).forEach(x=>{
+  (x.equipment||[]).forEach(id=>{if(!equipmentIds.has(String(id)))errors.push('Чек-лист «'+(x.title||x.id)+'»: не найдено оборудование «'+id+'»');});
+  validateFields(x.fields||[],'Чек-лист «'+(x.title||x.id)+'»',errors,warnings);
+ });
+ return {errors,warnings};
+}
+function validateFields(fields,owner,errors,warnings){
+ const keys=new Set();
+ (fields||[]).forEach((f,i)=>{
+  const key=String(f.key||'').trim(),label=String(f.label||'').trim();
+  if(!key)errors.push(owner+', поле №'+(i+1)+': не задан ключ');
+  else if(keys.has(key))errors.push(owner+': повторяется ключ поля «'+key+'»');else keys.add(key);
+  if(!label)errors.push(owner+', поле '+(key||('#'+(i+1)))+': не задано название');
+  if((f.type||'select')==='select'&&(!Array.isArray(f.options)||!f.options.length))errors.push(owner+', поле «'+(label||key)+'»: у списка нет вариантов');
+  if((f.ok||[]).some(v=>!(f.options||[]).includes(v)))warnings.push(owner+', поле «'+(label||key)+'»: правильное значение отсутствует среди вариантов');
+ });
+}
+async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}const check=validateConfig();if(check.errors.length){status('Публикация остановлена: найдены ошибки конфигурации');alert('Исправьте ошибки перед публикацией:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Есть предупреждения:\\n\\n'+check.warnings.join('\\n')+'\\n\\nПродолжить публикацию?'))return;const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
 async function loadExamples(){
  const r=await fetch('./examples.json?t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw Error('Не удалось загрузить examples.json');
