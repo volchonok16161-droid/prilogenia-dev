@@ -1757,7 +1757,9 @@ function init(){
 
     var wrap=document.createElement("div"); wrap.className="route-view";
     var head=document.createElement("div"); head.className="route-view-header";
-    head.innerHTML="<b>\u{1F6E4}\uFE0F Маршрут по операциям</b> \u00B7 Всего шагов: <b>"+steps.length+"</b>";
+    var visibleCount=steps.length;
+    head.className="route-view-header";
+    head.innerHTML='<div class="route-view-summary"><div><strong>\u{1F6E4}\uFE0F Маршрут по операциям</strong><small>Последовательность осмотра по зонам и оборудованию</small></div><span class="route-total">'+visibleCount+' шагов</span></div><div class="route-view-actions"><button type="button" class="route-next-empty">Следующая незаполненная позиция</button><span class="route-hint">Заполняйте пункты по порядку — изменения сохраняются автоматически</span></div>';
     wrap.appendChild(head);
 
     var lastSec=null, lastZone=null, lastEqId=null, lastIid=null, num=0;
@@ -1803,6 +1805,26 @@ function init(){
       wrap.appendChild(em);
     }
     root.appendChild(wrap);
+    var nextEmpty=wrap.querySelector(".route-next-empty");
+    if(nextEmpty) nextEmpty.addEventListener("click",function(){
+      var candidates=Array.from(wrap.querySelectorAll(".route-step")).filter(function(row){
+        if(row.style.display==="none") return false;
+        var control=row.querySelector(".frow select:not(:disabled),.frow input:not(:disabled):not([type=file])");
+        if(!control) return false;
+        return !String(control.value||"").trim();
+      });
+      if(!candidates.length){
+        nextEmpty.textContent="Все доступные позиции заполнены";
+        nextEmpty.disabled=true;
+        return;
+      }
+      var target=candidates[0];
+      target.scrollIntoView({behavior:"smooth",block:"center"});
+      target.classList.add("route-step-focus");
+      setTimeout(function(){target.classList.remove("route-step-focus");},1800);
+      var control=target.querySelector(".frow select:not(:disabled),.frow input:not(:disabled):not([type=file])");
+      if(control) setTimeout(function(){control.focus({preventScroll:true});},350);
+    });
 
     /* Первичная инициализация видимости/блокировок */
     var allRows = document.querySelectorAll(".route-view .route-step");
@@ -1875,22 +1897,29 @@ function init(){
 
   function addBtn(){
     if (document.getElementById("btnRouteView")) return;
-    var brand=document.querySelector(".topbar .brand"); if(!brand) return;
+    var app=document.getElementById("nativeApp");
+    var top=document.querySelector("#nativeApp > .topbar");
+    if(!app||!top) return;
+    var tools=document.createElement("div");
+    tools.className="checklist-tools";
     var btn=document.createElement("button");
     btn.id="btnRouteView"; btn.className="mode-picker-btn"; btn.type="button";
-    btn.style.marginLeft="14px";
-    btn.innerHTML='<span class="ico">\u{1F6E4}\uFE0F</span><span id="routeViewLabel">Маршрут по операциям</span>';
+    btn.setAttribute("aria-pressed","false");
+    btn.innerHTML='<span class="ico">\u{1F6E4}\uFE0F</span><span id="routeViewLabel">Маршрут по операциям</span><span class="route-chevron">›</span>';
     btn.onclick=function(){
       window.ROUTE_VIEW_MODE=!window.ROUTE_VIEW_MODE;
+      btn.setAttribute("aria-pressed",String(!!window.ROUTE_VIEW_MODE));
       var lbl=document.getElementById("routeViewLabel");
       var ico=btn.querySelector(".ico");
+      var chevron=btn.querySelector(".route-chevron");
       if(lbl) lbl.textContent=window.ROUTE_VIEW_MODE?"Обычный вид":"Маршрут по операциям";
       if(ico) ico.textContent=window.ROUTE_VIEW_MODE?"\u{1F4CB}":"\u{1F6E4}\uFE0F";
+      if(chevron) chevron.textContent=window.ROUTE_VIEW_MODE?"‹":"›";
       renderEquip();
+      if(window.ROUTE_VIEW_MODE) document.getElementById("equipRoot")?.scrollIntoView({behavior:"smooth",block:"start"});
     };
-    var ts=document.getElementById("themeSwitch");
-    if(ts && ts.parentNode===brand.parentNode) brand.parentNode.insertBefore(btn, ts);
-    else brand.appendChild(btn);
+    tools.appendChild(btn);
+    top.insertAdjacentElement("afterend",tools);
   }
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded", addBtn);
   else addBtn();
@@ -1898,6 +1927,29 @@ function init(){
 
   var css=document.createElement("style");
   css.textContent=[
+    "#complexChecklistRoot .topbar{display:flex;align-items:center;justify-content:flex-start;padding:16px clamp(14px,3vw,30px);min-height:88px;}",
+    "#complexChecklistRoot .topbar .brand{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;min-width:0;}",
+    "#complexChecklistRoot .topbar .brand .tag{display:grid;place-items:center;min-width:68px;min-height:48px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.08em;}",
+    "#complexChecklistRoot .topbar .brand .title-block{min-width:0;}",
+    "#complexChecklistRoot .topbar .brand .title-block h1{font-size:clamp(16px,2.4vw,23px);line-height:1.2;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere;}",
+    "#complexChecklistRoot .topbar .brand .title-block small{display:block;margin-top:5px;font-size:12px;line-height:1.4;opacity:.82;}",
+    "#complexChecklistRoot .checklist-tools{padding:0 clamp(14px,3vw,30px) 13px;background:linear-gradient(180deg,#0c4a8c,#0c4a8c);}",
+    "#complexChecklistRoot .checklist-tools .mode-picker-btn{display:flex;width:100%;justify-content:flex-start;gap:11px;min-height:44px;margin:0;padding:11px 14px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff16;color:#fff;text-align:left;font-size:13px;}",
+    "#complexChecklistRoot .checklist-tools .mode-picker-btn[aria-pressed=true]{background:#ffffff28;border-color:#ffffff75;}",
+    "#complexChecklistRoot .checklist-tools .route-chevron{margin-left:auto;font-size:20px;line-height:1;}",
+    "#complexChecklistRoot .route-view{padding:8px 0;}",
+    "#complexChecklistRoot .route-view-header{position:sticky;top:6px;z-index:5;padding:14px 15px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;box-shadow:0 6px 20px rgba(20,46,73,.08);}",
+    "#complexChecklistRoot .route-view-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;}",
+    "#complexChecklistRoot .route-view-summary strong{display:block;font-size:15px;color:var(--ink);}",
+    "#complexChecklistRoot .route-view-summary small{display:block;margin-top:4px;color:var(--ink-dim);font-size:11px;line-height:1.35;}",
+    "#complexChecklistRoot .route-total{flex:0 0 auto;padding:6px 10px;border-radius:20px;background:var(--panel2);color:var(--amber);font-size:12px;font-weight:800;}",
+    "#complexChecklistRoot .route-view-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}",
+    "#complexChecklistRoot .route-next-empty{min-height:40px;padding:9px 13px;border:0;border-radius:9px;background:var(--amber);color:#fff;font:600 12px var(--sans);cursor:pointer;}",
+    "#complexChecklistRoot .route-next-empty:disabled{opacity:.55;}",
+    "#complexChecklistRoot .route-hint{font-size:10px;color:var(--ink-dim);line-height:1.35;}",
+    "#complexChecklistRoot .route-step-focus{border-radius:12px;background:var(--gold-light);box-shadow:0 0 0 2px var(--amber);}",
+    ".route-section-header{scroll-margin-top:90px;}",
+    "@media(max-width:640px){#complexChecklistRoot .topbar{min-height:0;padding:13px 14px 11px;}#complexChecklistRoot .topbar .brand{grid-template-columns:auto minmax(0,1fr);gap:10px;}#complexChecklistRoot .topbar .brand .tag{min-width:58px;min-height:42px;padding:7px 9px;font-size:11px;}#complexChecklistRoot .topbar .brand .title-block h1{font-size:16px;line-height:1.22;}#complexChecklistRoot .topbar .brand .title-block small{font-size:10.5px;}#complexChecklistRoot .checklist-tools{padding:0 14px 12px;}#complexChecklistRoot .route-view-header{top:4px;padding:12px;}#complexChecklistRoot .route-view-summary strong{font-size:13px;}#complexChecklistRoot .route-view-actions{align-items:stretch;flex-direction:column;gap:7px;}#complexChecklistRoot .route-next-empty{width:100%;min-height:44px;}#complexChecklistRoot .route-hint{font-size:10px;}}",
     ".route-view{padding:8px 0;}",
     ".route-view-header{padding:12px 16px;background:var(--panel2);border-radius:8px;margin-bottom:16px;font-size:14px;}",
     ".route-section-header{margin:32px 0 12px;padding:14px 18px;background:linear-gradient(90deg,var(--amber) 0%,var(--amber-dim) 100%);color:#fff;font-size:16px;font-weight:700;border-radius:8px;text-align:center;}",
