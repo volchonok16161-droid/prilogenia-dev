@@ -1,6 +1,5 @@
 {
   "version": 2,
-  "updated": "2026-12-29T00:00:00.000Z",
   "equipment": [
     {
       "id": "c_mvs318ku",
@@ -565,19 +564,6 @@
           "explain": "Проверку произвести согласно п. 4.2.6.4 ИДМБ.661142.009РЭ8 (норма - Да, Нет - Нет)"
         }
       ]
-    },
-    {
-      "id": "eq_8e30a0edcb",
-      "title": "Новое оборудование",
-      "checklists": [],
-      "layout": {
-        "scope": "all",
-        "blocks": [
-          "Точка 1"
-        ],
-        "count": 1
-      },
-      "fields": []
     }
   ],
   "checklists": [
@@ -623,22 +609,7 @@
         "c_mx748yv4",
         "c_mx75122j"
       ]
-    },
-    {
-      "id": "ck_02d6f0f946",
-      "title": "Новочеркасск",
-      "subtitle": "Тр",
-      "icon": "📋",
-      "sheet": "",
-      "equipment": []
-    },
-    {
-      "id": "ck_b1db9aa15b",
-      "title": "Новый чек-лист",
-      "subtitle": "",
-      "icon": "📋",
-      "sheet": "",
-      "equipment": []
     }
-  ]
+  ],
+  "updated": "2026-12-29T09:31:05.965Z"
 }
