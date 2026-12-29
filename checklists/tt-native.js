@@ -2088,6 +2088,7 @@ window.__checklistActivate.tt();
 
  return result;
 };
-window.__NATIVE_CHECKLIST_EDITOR__={mode:'tt',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
+const __nativeChecklistEditorApi={mode:'tt',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
+window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['tt']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
 })();
