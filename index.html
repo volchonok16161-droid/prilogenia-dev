@@ -621,6 +621,16 @@ async function renderCustomDeveloperChecklist(config,template){
  const storageKey=customChecklistStorageKey(template);
  let draft={answers:{},general:{},status:"working"};
  try{draft=JSON.parse(localStorage.getItem(storageKey)||"null")||draft;}catch(e){}
+ try{
+  if(navigator.onLine){
+   const {data:cloudDraft,error}=await db.from("checklists").select("payload,updated_at").eq("equipment_type","custom:"+String(template.id)).maybeSingle();
+   if(error)throw error;
+   if(cloudDraft?.payload&&(!draft.updatedAt||Date.parse(cloudDraft.updated_at||0)>=Date.parse(draft.updatedAt||0))){
+    draft={answers:cloudDraft.payload.answers||{},general:cloudDraft.payload.general||{},result:cloudDraft.payload.result||null,status:cloudDraft.payload.status||"working",updatedAt:cloudDraft.updated_at,savedAt:cloudDraft.updated_at};
+    localStorage.setItem(storageKey,JSON.stringify(draft));
+   }
+  }
+ }catch(error){console.warn("Не удалось восстановить облачный черновик формы:",error.message||error);}
  $("content").innerHTML=header(esc(template.title||"Чек-лист"),esc(template.subtitle||"Форма проверки"),'<button class="btn btn-light" id="customChecklistBack">← К списку</button>')+
  '<section class="panel"><div class="panel-body"><div class="notice">Заполнение сохраняется в вашем личном кабинете. Общая форма доступна всем пользователям.</div><div class="form-group"><label>Номер электровоза / объекта</label><input id="customGeneralNumber" value="'+esc(draft.general?.number||"")+'" placeholder="Введите номер"></div><div id="customChecklistFields"></div><div id="customChecklistResult" class="notice" style="margin-top:16px">Расчёт результата появится после заполнения полей.</div><div class="dp-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn btn-primary" id="customChecklistSave">Сохранить черновик</button><button class="btn btn-light" id="customChecklistComplete">Завершить проверку</button><span id="customChecklistStatus" class="muted">Черновик хранится на этом устройстве</span></div></div></section>';
  $("customChecklistBack").onclick=()=>renderChecklists();
