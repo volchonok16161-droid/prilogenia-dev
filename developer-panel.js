@@ -220,7 +220,7 @@ function renderRisk(){
   if(depot&&placesWs&&knownDepots.size&&!knownDepots.has(norm(depot)))warnings.push(row+'приписка «'+depot+'» отсутствует в справочнике листа «Места осмотра»; правило может не сработать.');
   if(mode&&!/^(только|кроме|исключить|искл|без|не\\s)/i.test(norm(mode)))errors.push(row+'неизвестное действие «'+mode+'»; используйте «Только» или «Кроме».');
   if(number){
-   const selectedSheets=sheet?checklistSheets.filter(([label])=>norm(label)===norm(sheet)).map(x=>x[1]):checklistSheets.map(x=>x[1]);
+   const selectedSheets=sheet&&!norm(sheet).startsWith('все')?checklistSheets.filter(([label])=>norm(label)===norm(sheet)).map(x=>x[1]):checklistSheets.map(x=>x[1]);
    if(series||selectedSheets.length){
     const checks=selectedSheets.map(name=>({name,coverage:checkNumberCoverage(name,series,number)})).filter(x=>x.coverage);
     if(checks.length){
