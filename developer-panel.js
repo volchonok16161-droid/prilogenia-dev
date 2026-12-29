@@ -87,7 +87,7 @@ function photoHintKey(base,title){
 }
 function photoHintTitle(key){
  const marker='__hint_';const field=String(key||'').split('|')[2]||'';const at=field.indexOf(marker);if(at<0)return '';
- try{const raw=field.slice(at+marker.length).replace(/-/g,'+').replace(/_/g,'/');return decodeURIComponent(escape(atob(raw+'='.repeat((4-raw.length%4)%4)));}
+ try{const raw=field.slice(at+marker.length).replace(/-/g,'+').replace(/_/g,'/');return decodeURIComponent(escape(atob(raw+'='.repeat((4-raw.length%4)%4))));}
  catch(_){return field.slice(at+marker.length).replace(/[_-]+/g,' ');}
 }
 function renderExamples(){
