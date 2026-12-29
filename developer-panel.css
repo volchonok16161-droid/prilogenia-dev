@@ -265,3 +265,18 @@
  #devPanel .dp-top #dpClose{min-height:40px}
 }
 @media(min-width:721px){#devPanel .dp-mobile-actions{display:none}}
+
+
+/* Clearer editing: primary settings first, technical options collapsed */
+#devPanel .dp-guide{margin:12px 0;padding:13px 15px;border:1px solid var(--line,#dbe3ec);border-radius:11px;background:var(--panel2,#f7f9fc);color:var(--ink,#17283d)}
+#devPanel .dp-guide ol{margin:8px 0 7px;padding-left:22px;line-height:1.55;font-size:13px}
+#devPanel .dp-guide small,#devPanel .dp-help{color:var(--muted,#596b7d);line-height:1.5}
+#devPanel .dp-help{margin:5px 0 12px;font-size:13px}
+#devPanel .dp-advanced{margin:10px 0;padding:9px 11px;border:1px solid var(--line,#dbe3ec);border-radius:9px;background:var(--panel2,#f7f9fc)}
+#devPanel .dp-advanced summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--focus,#075aa7);padding:3px 0}
+#devPanel .dp-advanced[open] summary{margin-bottom:10px}
+#devPanel .dp-advanced .muted{font-size:12px;line-height:1.45}
+#devPanel .dp-check-row{display:flex;align-items:flex-start;gap:9px;margin-top:10px!important;line-height:1.45;font-size:13px}
+#devPanel .dp-check-row input{margin-top:1px}
+:root[data-theme="dark"] #devPanel .dp-guide,:root[data-theme="dark"] #devPanel .dp-advanced{background:var(--panel2,#202f3e);border-color:var(--line,#344454);color:var(--ink,#e7edf4)}
+@media(max-width:720px){#devPanel .dp-guide{padding:11px 12px}#devPanel .dp-guide ol{font-size:12px}#devPanel .dp-advanced{padding:8px 9px}}
