@@ -164,22 +164,24 @@ function renderRisk(){
   if(registryCache.has(sheetName))return registryCache.get(sheetName);
   const registryWs=ws.workbook.getWorksheet(sheetName),entries=[];
   if(!registryWs){registryCache.set(sheetName,null);return null;}
-  let header=1,cols={series:-1,number:-1};
+  let header=1,cols={series:-1,number:-1,depot:-1};
   const headerNorm=v=>String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9№]/g,'');
   for(let rr=1;rr<=Math.min(registryWs.rowCount,10);rr++){
-   const found={series:-1,number:-1};
+   const found={series:-1,number:-1,depot:-1};
    registryWs.getRow(rr).eachCell({includeEmpty:true},(cell,col)=>{
     const value=headerNorm(riskCellValue(cell));
     if(found.series<0&&/сери/.test(value))found.series=col;
     if(found.number<0&&/(номер|№)/.test(value))found.number=col;
+    if(found.depot<0&&/(приписк|депо)/.test(value))found.depot=col;
    });
    if(found.number>=0){header=rr;cols=found;break;}
   }
-  if(cols.number<0)cols={series:1,number:2};
+  if(cols.number<0)cols={series:1,number:2,depot:3};
   for(let rr=header+1;rr<=registryWs.rowCount;rr++){
    const ser=cols.series>=1?riskCellValue(registryWs.getCell(rr,cols.series)).trim():'';
    const num=cols.number>=1?riskCellValue(registryWs.getCell(rr,cols.number)).trim():'';
-   if(ser||num)entries.push({series:normSeries(ser),number:num});
+   const dep=cols.depot>=1?riskCellValue(registryWs.getCell(rr,cols.depot)).trim():'';
+   if(ser||num)entries.push({series:normSeries(ser),number:num,depot:dep});
   }
   registryCache.set(sheetName,entries);return entries;
  };
@@ -193,18 +195,23 @@ function renderRisk(){
   }
   return !cell;
  };
- const checkNumberCoverage=(sheetName,seriesValue,numberValue)=>{
+ const checkNumberCoverage=(sheetName,seriesValue,numberValue,depotValue)=>{
   const registry=readRegistry(sheetName);if(!registry)return null;
   const targetSeries=seriesValue?normSeries(seriesValue):'';
-  const tokens=splitNumbers(numberValue),results=[];
+  const targetDepot=norm(depotValue),tokens=splitNumbers(numberValue),results=[];
   for(const token of tokens){
    const range=/^(\\d+)[-–—](\\d+)$/.exec(token);
    const from=range?Number(range[1]):Number(token),to=range?Number(range[2]):Number(token);
-   let found=false;
+   let found=false,depotFound=false,hasDepotData=false;
    for(let n=from;n<=to&&n-from<=20000;n++){
-    if(registry.some(entry=>(!targetSeries||entry.series===targetSeries)&&registryMatches(entry.number,n))){found=true;break;}
+    registry.forEach(entry=>{
+     if((!targetSeries||entry.series===targetSeries)&&registryMatches(entry.number,n)){
+      found=true;
+      if(entry.depot){hasDepotData=true;if(norm(entry.depot)===targetDepot)depotFound=true;}
+     }
+    });
    }
-   results.push({token,found});
+   results.push({token,found,depotMismatch:!!(found&&targetDepot&&hasDepotData&&!depotFound)});
   }
   return results;
  };
@@ -222,10 +229,11 @@ function renderRisk(){
   if(number){
    const selectedSheets=sheet&&!norm(sheet).startsWith('все')?checklistSheets.filter(([label])=>norm(label)===norm(sheet)).map(x=>x[1]):checklistSheets.map(x=>x[1]);
    if(series||selectedSheets.length){
-    const checks=selectedSheets.map(name=>({name,coverage:checkNumberCoverage(name,series,number)})).filter(x=>x.coverage);
+    const checks=selectedSheets.map(name=>({name,coverage:checkNumberCoverage(name,series,number,depot)})).filter(x=>x.coverage);
     if(checks.length){
      const allFound=checks.some(x=>x.coverage.every(y=>y.found));
      if(!allFound)warnings.push(row+'номера «'+number+'» не найдены в реестре локомотивов'+(series?' для серии '+series:'')+' на выбранном листе'+(sheet?' «'+sheet+'»':'ах чек-листов')+'. Проверьте правило.');
+     if(depot&&checks.some(x=>x.coverage.some(y=>y.depotMismatch)))warnings.push(row+'приписка «'+depot+'» не совпадает с припиской локомотива в реестре для указанной серии/номеров. Проверьте ограничение.');
     }
    }
    const parts=number.split(/[;,\\s]+/).filter(Boolean);
