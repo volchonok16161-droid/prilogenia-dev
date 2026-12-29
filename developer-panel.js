@@ -4,7 +4,7 @@ const KEY='cabinet_developer_config_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'_'+(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,10):Math.random().toString(36).slice(2,12));
-let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false;
+let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='';
 function auth(){const a=window.__CABINET_AUTH__;return a&&a.userId&&a.role==='developer';}
 function status(s){$('dpStatus').textContent=s;}
 function clone(v){return JSON.parse(JSON.stringify(v));}
@@ -32,14 +32,45 @@ async function load(){
 }
 function save(){cfg.version=2;cfg.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Черновик сохранён на этом устройстве');renderList();}
 async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
-function list(){return kind==='equipment'?cfg.equipment:cfg.checklists;}
+async function loadExamples(){
+ const r=await fetch('./examples.json?t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw Error('Не удалось загрузить examples.json');
+ const j=await r.json();if(!j||!j.items||typeof j.items!=='object')throw Error('Некорректный индекс примеров');
+ examples=j;return j;
+}
+function exampleUrl(path){return 'https://raw.githubusercontent.com/volchonok16161-droid/prilogenia-dev/main/'+String(path||'').split('/').map(encodeURIComponent).join('/');}
+async function publishExample(key,side,file){
+ const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к серверу авторизации');
+ const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=()=>reject(Error('Не удалось прочитать изображение'));r.readAsDataURL(file);});
+ const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'examples',operation:'save',key,side,dataBase64:dataUrl}});
+ if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация фото не выполнена');
+ await loadExamples();status('Фото опубликовано · '+key+' · '+side.toUpperCase());renderExamples();
+}
+async function removeExample(key,side){
+ if(!confirm('Удалить фото «'+side.toUpperCase()+'» для '+key+'?'))return;
+ const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к серверу авторизации');
+ const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'examples',operation:'remove',key,side}});
+ if(error)throw error;if(!data?.ok)throw Error(data?.error||'Удаление не выполнено');
+ await loadExamples();status('Фото удалено · '+key);renderExamples();
+}
+function renderExamples(){
+ const keys=Object.keys(examples.items||{}).sort();
+ const filtered=keys.filter(k=>!exampleFilter||k.toLowerCase().includes(exampleFilter.toLowerCase()));
+ $('dpEditor').innerHTML='<div class="dp-card"><h3>Фото-примеры · норма и отклонение</h3><p class="muted">Изображения используются в чек-листах. Публикация сохраняет индекс examples.json; новые фото становятся доступны всем пользователям.</p><div class="dp-grid"><div><label>Поиск по ключу</label><input id="dpExSearch" placeholder="Например: cx|vb8|f4" value="'+esc(exampleFilter)+'"></div><div><label>Добавить ключ примера</label><div style="display:flex;gap:8px"><input id="dpExNewKey" placeholder="семейство|оборудование|поле"><button id="dpExAddKey" type="button">Добавить</button></div></div></div><p class="muted">Найдено: '+filtered.length+' из '+keys.length+'</p></div><div id="dpExList">'+filtered.map(key=>{const it=examples.items[key]||{};return '<div class="dp-card"><h3>'+esc(key)+'</h3><div class="dp-grid">'+['ok','nok'].map(side=>'<div class="dp-card"><strong>'+(side==='ok'?'✅ Норма':'⚠️ Отклонение')+'</strong>'+(it[side]?'<img src="'+esc(exampleUrl(it[side]))+'" alt="" style="display:block;width:100%;max-height:210px;object-fit:contain;margin:10px 0;border-radius:8px;background:#111" loading="lazy"><small class="muted">'+esc(it[side])+'</small>':'<p class="muted">Фото не добавлено</p>')+'<label style="display:block;margin-top:10px">Загрузить JPEG<input type="file" accept="image/jpeg,.jpg,.jpeg" data-ex-upload="'+esc(key)+'" data-side="'+side+'"></label>'+(it[side]?'<button type="button" data-ex-remove="'+esc(key)+'" data-side="'+side+'">Удалить фото</button>':'')+'</div>').join('')+'</div></div>';}).join('')+(filtered.length?'':'<div class="dp-card"><p>По этому запросу примеры не найдены.</p></div>')+'</div>';
+ $('dpExSearch').oninput=e=>{exampleFilter=e.target.value;renderExamples();const x=$('dpExSearch');x.focus();x.setSelectionRange(x.value.length,x.value.length);};
+ $('dpExAddKey').onclick=()=>{const key=$('dpExNewKey').value.trim();if(!/^[a-z0-9_:-]+\|[a-z0-9_:-]+\|[a-z0-9_:-]+$/i.test(key)){alert('Формат ключа: семейство|оборудование|поле');return;}if(!examples.items[key])examples.items[key]={};exampleFilter=key;renderExamples();};
+ $('dpEditor').querySelectorAll('[data-ex-upload]').forEach(el=>el.onchange=async()=>{const f=el.files&&el.files[0];if(!f)return;if(f.type!=='image/jpeg'){alert('Выберите JPEG-файл.');el.value='';return;}if(f.size>3500000){alert('Размер фото не должен превышать 3,5 МБ.');el.value='';return;}el.disabled=true;status('Загрузка фото…');try{await publishExample(el.dataset.exUpload,el.dataset.side,f);}catch(e){status('Ошибка публикации фото: '+(e.message||e));alert('Не удалось опубликовать фото: '+(e.message||e));}finally{el.disabled=false;}});
+ $('dpEditor').querySelectorAll('[data-ex-remove]').forEach(el=>el.onclick=async()=>{el.disabled=true;try{await removeExample(el.dataset.exRemove,el.dataset.side);}catch(e){status('Ошибка удаления: '+(e.message||e));alert('Не удалось удалить фото: '+(e.message||e));}finally{el.disabled=false;}});
+}
+function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?cfg.checklists:[];}
 function renderList(){
- const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';
+ const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';$('dpListTitle').style.display=kind==='examples'?'none':'';$('dpList').style.display=kind==='examples'?'none':'';$('dpAdd').style.display=kind==='examples'?'none':'';
  $('dpList').innerHTML=arr.map((x,i)=>'<button type="button" class="'+(i===selected?'active':'')+'" data-index="'+i+'"><span>'+(kind==='equipment'?'⚙️':'📋')+'</span><span>'+esc(x.title||'Без названия')+'</span></button>').join('');
  $('dpList').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.index);renderList();renderEditor();});
 }
 function fieldInput(label,value,attr){return '<div><label>'+label+'</label><input '+(attr||'')+' value="'+esc(value||'')+'"></div>';}
 function renderEditor(){
+ if(kind==='examples'){renderExamples();return;}
  const arr=list(),item=arr[selected];
  if(!item){$('dpEditor').innerHTML='<div class="dp-card"><h3>Пока нет элементов</h3><p>Создайте первый элемент кнопкой слева.</p></div>';return;}
  if(kind==='equipment'){
@@ -74,13 +105,14 @@ function bind(){
  $('devPanelFab').onclick=open;$('dpClose').onclick=close;
  $('dpKindEquipment').onclick=()=>{kind='equipment';selected=0;render();};
  $('dpKindChecklists').onclick=()=>{kind='checklists';selected=0;render();};
+ $('dpKindExamples').onclick=async()=>{kind='examples';render();status('Загрузка фото-примеров…');try{await loadExamples();renderExamples();status('Фото-примеры загружены');}catch(e){status('Ошибка загрузки примеров: '+e.message);}};
  $('dpAdd').onclick=()=>{if(kind==='equipment')cfg.equipment.push({id:uid('eq'),title:'Новое оборудование',checklists:[],layout:{scope:'all',blocks:['Точка 1'],count:1},fields:[]});else cfg.checklists.push({id:uid('ck'),title:'Новый чек-лист',subtitle:'',icon:'📋',sheet:'',equipment:[]});selected=list().length-1;dirty=true;render();};
  $('dpSave').onclick=save;$('dpPublish').onclick=publish;$('dpExport').onclick=download;$('dpImport').onclick=()=>$('dpFile').click();
  $('dpFile').onchange=()=>{if($('dpFile').files[0])importFile($('dpFile').files[0]);$('dpFile').value='';};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('devPanel').classList.contains('open'))close();});
 }
 function mount(){
- if(!$('devPanelFab')){document.body.insertAdjacentHTML('beforeend','<button id="devPanelFab" type="button">🛠 Разработчик</button><section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
+ if(!$('devPanelFab')){document.body.insertAdjacentHTML('beforeend','<button id="devPanelFab" type="button">🛠 Разработчик</button><section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button><button id="dpKindExamples">Фото-примеры</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
  bind();load().then(()=>{status('Конфигурация готова');});
  const update=()=>{$('devPanelFab').classList.toggle('show',auth());};
  update();setInterval(update,1500);
