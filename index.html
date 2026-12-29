@@ -552,6 +552,7 @@ const nativeChecklistNodes={tt:null,hydro:null,complex:null,housings:null};
 const nativeChecklistScripts={tt:false,hydro:false,complex:false,housings:false};
 const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1",complex:"checklist_2es5k_v1",housings:"checklist_housings_v4"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
+// Опубликованные формы запускаются штатным движком чек-листов с отдельным хранилищем на каждый шаблон.
 let publishedDeveloperConfig=null;
 async function loadPublishedDeveloperConfig(){
  if(publishedDeveloperConfig)return publishedDeveloperConfig;
