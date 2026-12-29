@@ -11,9 +11,24 @@ function clone(v){return JSON.parse(JSON.stringify(v));}
 function normalize(x){if(!x||typeof x!=='object')throw Error('Некорректный JSON');return {version:2,equipment:Array.isArray(x.equipment)?x.equipment:[],checklists:Array.isArray(x.checklists)?x.checklists:[]};}
 async function load(){
  let local=null;try{local=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
- if(local){cfg=normalize(local);status('Загружен локальный черновик');return;}
- try{const r=await fetch('./oborudovanie.json',{cache:'no-store'});if(r.ok)cfg=normalize(await r.json());else throw Error('Файл конфигурации пока не опубликован');}
- catch(e){cfg={version:2,equipment:[],checklists:[]};status('Создана пустая конфигурация');}
+ try{
+  const response=await fetch('./oborudovanie.json',{cache:'no-store'});
+  if(!response.ok)throw Error('Файл конфигурации пока не опубликован');
+  const remote=normalize(await response.json());
+  if(local){
+   const draft=normalize(local);
+   const merge=(published,localItems)=>{
+    const map=new Map((published||[]).map(x=>[x.id,x]));
+    (localItems||[]).forEach(x=>map.set(x.id,x));
+    return Array.from(map.values());
+   };
+   cfg={version:2,equipment:merge(remote.equipment,draft.equipment),checklists:merge(remote.checklists,draft.checklists),updated:draft.updated||remote.updated};
+   status('Загружена публикация и объединён локальный черновик');
+  }else{cfg=remote;status('Загружена опубликованная конфигурация');}
+ }catch(e){
+  if(local){cfg=normalize(local);status('Сеть недоступна: загружен локальный черновик');}
+  else{cfg={version:2,equipment:[],checklists:[]};status('Создана пустая конфигурация');}
+ }
 }
 function save(){cfg.version=2;cfg.updated=new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Черновик сохранён на этом устройстве');renderList();}
 async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
