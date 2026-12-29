@@ -1456,3 +1456,36 @@
     top:0;
   }
 }
+
+
+/* Checklist mode: merge the cabinet masthead with the checklist heading.
+   On scroll, the entire masthead leaves the viewport and only progress stays pinned. */
+body:has(#complexChecklistRoot) > header.topbar{
+  position:relative;
+  top:auto;
+  z-index:20;
+  box-shadow:none;
+  background:linear-gradient(110deg,#0d3154,#0a5eb0);
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head{
+  position:static;
+  top:auto;
+  z-index:auto;
+  isolation:auto;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  position:relative;
+  top:auto;
+  z-index:auto;
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:linear-gradient(110deg,#0d3154,#0a5eb0);
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.stat-bar{
+  position:sticky;
+  top:0;
+  z-index:55;
+  padding-top:max(5px,env(safe-area-inset-top));
+}
