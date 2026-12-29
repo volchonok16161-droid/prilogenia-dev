@@ -35,11 +35,44 @@ Deno.serve(async(req:Request)=>{
  const {data:profile,error:profileError}=await admin.from("profiles").select("role").eq("id",authData.user.id).maybeSingle();
  if(profileError||profile?.role!=="developer")return json({error:"Публикация доступна только разработчику"},403);
  let body:Record<string,unknown>;try{body=await req.json();}catch{return json({error:"Некорректный JSON"},400);}
+ const headers={"Authorization":"Bearer "+githubToken,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"prilogenia-dev-config-publisher"};
+ const action=body.action==="examples"?"examples":"config";
+ if(action==="examples"){
+  const key=typeof body.key==="string"?body.key:"";
+  const side=body.side==="ok"||body.side==="nok"?body.side:"";
+  const operation=body.operation==="remove"?"remove":"save";
+  if(!key||key.length>180||!side||!/^[a-z0-9_:-]+\\|[a-z0-9_:-]+\\|[a-z0-9_:-]+$/i.test(key))return json({error:"Некорректный ключ фото-примера"},400);
+  const indexUrl="https://api.github.com/repos/volchonok16161-droid/prilogenia-dev/contents/examples.json";
+  const current=await fetch(indexUrl+"?ref=main",{headers});
+  if(!current.ok)return json({error:"Не удалось прочитать индекс фото-примеров"},502);
+  const currentFile=await current.json();
+  let index:{version:number;updated?:string;items:Record<string,{ok?:string;nok?:string}>};
+  try{const raw=atob(String(currentFile.content||"").replace(/\\s+/g,""));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));index=JSON.parse(new TextDecoder().decode(bytes));}
+  catch{return json({error:"Индекс фото-примеров повреждён"},502);}
+  if(!index.items||typeof index.items!=="object"||Array.isArray(index.items))return json({error:"Некорректная структура индекса"},502);
+  if(operation==="remove"){
+   const old=index.items[key]?.[side];if(index.items[key]){delete index.items[key][side];if(!index.items[key].ok&&!index.items[key].nok)delete index.items[key];}
+   if(!old)return json({error:"Такой пример уже отсутствует"},404);
+  }else{
+   const data=typeof body.dataBase64==="string"?body.dataBase64:"";
+   if(!data||data.length>5_000_000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return json({error:"Фото отсутствует или превышает лимит 3,5 МБ"},400);
+   const path="examples/e_"+crypto.randomUUID().replace(/-/g,"").slice(0,12)+"_"+side+"_"+Date.now().toString(36)+".jpg";
+   const upload=await fetch("https://api.github.com/repos/volchonok16161-droid/prilogenia-dev/contents/"+path,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Обновление фото-примера: "+key,content:data,branch:"main"})});
+   if(!upload.ok){console.error("Example image upload failed",upload.status,(await upload.text()).slice(0,300));return json({error:"GitHub не принял изображение"},502);}
+   index.items[key]=index.items[key]||{};index.items[key][side]=path;
+  }
+  index.version=1;index.updated=new Date().toISOString();
+  const serialized=JSON.stringify(index,null,2)+"\\n";
+  if(new TextEncoder().encode(serialized).length>500000)return json({error:"Индекс фото-примеров слишком большой"},413);
+  const update=await fetch(indexUrl,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:operation==="remove"?"Удаление фото-примера":"Публикация фото-примера",content:base64Utf8(serialized),sha:currentFile.sha,branch:"main"})});
+  if(!update.ok){console.error("Examples index update failed",update.status,(await update.text()).slice(0,300));return json({error:"Не удалось обновить индекс фото-примеров. Изображение могло загрузиться, повторите действие после обновления."},502);}
+  const result=await update.json();
+  return json({ok:true,action:"examples",operation,key,side,commit:result.commit?.sha||null,updatedAt:index.updated});
+ }
  if(!validConfig(body?.config))return json({error:"Структура конфигурации не прошла проверку"},400);
  const serialized=JSON.stringify({...body.config,updated:new Date().toISOString()},null,2);
  if(new TextEncoder().encode(serialized).length>500000)return json({error:"Конфигурация слишком большая (лимит 500 КБ)"},413);
  const apiUrl="https://api.github.com/repos/volchonok16161-droid/prilogenia-dev/contents/oborudovanie.json";
- const headers={"Authorization":"Bearer "+githubToken,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"prilogenia-dev-config-publisher"};
  const current=await fetch(apiUrl+"?ref=main",{headers});
  if(!current.ok){console.error("GitHub read failed",current.status);return json({error:"Не удалось прочитать текущую конфигурацию GitHub"},502);}
  const currentFile=await current.json();if(typeof currentFile.sha!=="string")return json({error:"GitHub не вернул SHA конфигурации"},502);
