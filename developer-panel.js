@@ -299,6 +299,15 @@ function renderRisk(){
   });
   return out;
  };
+ const scopeContains=(outer,inner)=>{
+  if(outer.sheet&&outer.sheet!==inner.sheet)return false;
+  if(outer.series&&outer.series!==inner.series)return false;
+  if(outer.depot&&outer.depot!==inner.depot)return false;
+  const outerRanges=numberRanges(outer.number),innerRanges=numberRanges(inner.number);
+  if(!outerRanges)return true;
+  if(!innerRanges)return false;
+  return innerRanges.every(([lo,hi])=>outerRanges.some(([a,b])=>a<=lo&&b>=hi));
+ };
  const scopesOverlap=(a,b)=>{
   if(a.sheet&&b.sheet&&a.sheet!==b.sheet)return false;
   if(a.series&&b.series&&a.series!==b.series)return false;
@@ -309,6 +318,13 @@ function renderRisk(){
  };
  for(let i=0;i<rulesForConflict.length;i++)for(let j=i+1;j<rulesForConflict.length;j++){
   const a=rulesForConflict[i],b=rulesForConflict[j];
+  if(a.except===b.except&&scopeContains(a,b)&&[...b.nodes].every(node=>a.nodes.has(node))&&
+     (a.sheet!==b.sheet||a.series!==b.series||a.depot!==b.depot||compact(a.number)!==compact(b.number)||a.nodes.size!==b.nodes.size)){
+   warnings.push('Строка '+b.row+' избыточна относительно строки '+a.row+': правило с тем же действием полностью покрывает его условия и узлы. Проверьте, нужно ли оставлять обе записи.');
+  }else if(a.except===b.except&&scopeContains(b,a)&&[...a.nodes].every(node=>b.nodes.has(node))&&
+     (a.sheet!==b.sheet||a.series!==b.series||a.depot!==b.depot||compact(a.number)!==compact(b.number)||a.nodes.size!==b.nodes.size)){
+   warnings.push('Строка '+a.row+' избыточна относительно строки '+b.row+': правило с тем же действием полностью покрывает его условия и узлы. Проверьте, нужно ли оставлять обе записи.');
+  }
   if(a.except===b.except||!scopesOverlap(a,b))continue;
   const common=[...a.nodes].filter(node=>b.nodes.has(node));
   if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Проверьте приоритет правил.');
