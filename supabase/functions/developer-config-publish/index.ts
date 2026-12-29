@@ -47,7 +47,7 @@ Deno.serve(async(req:Request)=>{
   if(!current.ok)return json({error:"Не удалось прочитать индекс фото-примеров"},502);
   const currentFile=await current.json();
   let index:{version:number;updated?:string;items:Record<string,{ok?:string;nok?:string}>};
-  try{const raw=atob(String(currentFile.content||"").replace(/\\s+/g,""));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));index=JSON.parse(new TextDecoder().decode(bytes));}
+  try{const raw=atob(String(currentFile.content||"").replace(/\s+/g,""));const bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));index=JSON.parse(new TextDecoder().decode(bytes));}
   catch{return json({error:"Индекс фото-примеров повреждён"},502);}
   if(!index.items||typeof index.items!=="object"||Array.isArray(index.items))return json({error:"Некорректная структура индекса"},502);
   if(operation==="remove"){
