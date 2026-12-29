@@ -1937,5 +1937,12 @@ window.__checklistActivate=window.__checklistActivate||{};
 window.__checklistActivate.complex=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
 window.__checklistActivate.complex();
 
+window.__setCustomChecklistContext=function(checklist,equipment){
+ window.CUSTOM_CHECKLIST=checklist||null;
+ window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
+ LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
+ MODE="complex";window.__MODE__="complex";
+ dialogShown=false;
+};
 
 })();
