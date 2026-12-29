@@ -149,7 +149,7 @@ function renderRisk(){
  $('dpEditor').querySelectorAll('[data-risk-r]').forEach(input=>input.onchange=()=>{const cell=ws.getCell(Number(input.dataset.riskR),Number(input.dataset.riskC)),old=cell.value,v=input.value;cell.value=typeof old==='number'&&v.trim()!==''&&Number.isFinite(Number(v))?Number(v):v;riskDirty=true;status('Изменения книги пока не опубликованы');});
  $('dpRiskExport').onclick=async()=>{try{const buf=await riskWb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zona_riska.xlsx';a.click();URL.revokeObjectURL(url);}catch(e){alert('Не удалось сформировать Excel: '+e.message);}};
  function validateRiskNodeRules(ws){
- const schema=riskNodeSchema(ws),c=schema.cols,errors=[],warnings=[],allowedSheets=['комплексный','кмб','тт','би','гидродемпферы'];
+ const schema=riskNodeSchema(ws),c=schema.cols,errors=[],warnings=[],allowedSheets=new Set((ws.workbook.worksheets||[]).map(x=>String(x.name||'').replace(/ё/g,'е').trim().toLowerCase()).filter(x=>x&&x!=='узлы'));
  const norm=v=>String(v==null?'':v).replace(/ё/g,'е').replace(/\\s+/g,' ').trim().toLowerCase();
  const compact=v=>norm(v).replace(/\\s+/g,'');
  const seen=new Map();
@@ -160,10 +160,10 @@ function renderRisk(){
   const row='Строка '+r+': ';
   const nodeList=nodes.split(/[;\\n]+/).map(x=>x.trim()).filter(Boolean);
   if(!nodeList.length)errors.push(row+'не указан ни один узел.');
-  if(sheet&&!norm(sheet).startsWith('все')&&!allowedSheets.includes(norm(sheet)))errors.push(row+'неизвестный чек-лист «'+sheet+'».');
+  if(sheet&&!norm(sheet).startsWith('все')&&!allowedSheets.has(norm(sheet)))errors.push(row+'лист «'+sheet+'» отсутствует в этой книге Excel.');
   if(mode&&!/^(только|кроме|исключить|искл|без|не\\s)/i.test(norm(mode)))errors.push(row+'неизвестное действие «'+mode+'»; используйте «Только» или «Кроме».');
   if(number){
-   const parts=number.replace(/\\s+/g,'').split(/[;,]+/).filter(Boolean);
+   const parts=number.split(/[;,\\s]+/).filter(Boolean);
    for(const part of parts){
     const range=/^(\\d+)[-–—](\\d+)$/.exec(part);
     if(/^\\d+$/.test(part))continue;
