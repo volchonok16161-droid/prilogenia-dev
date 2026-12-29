@@ -1943,4 +1943,34 @@ window.__setCustomChecklistContext=function(checklist,equipment){
  if(typeof updateModePicker==="function")updateModePicker();
 };
 
+
+/* Настройки встроенной формы из конструктора разработчика. */
+function __applyNativeChecklistEditorConfig(){
+ const config=window.__NATIVE_CHECKLIST_EDITOR_CONFIG__;
+ if(!config||config.mode!=='complex'||!Array.isArray(EQUIPMENT))return;
+ const overrides=Array.isArray(config.fieldOverrides)?config.fieldOverrides:[];
+ EQUIPMENT.forEach(eq=>{
+  const eqTitle=(config.equipmentOverrides||[]).find(x=>x.equipmentId===eq.id);
+  if(eqTitle&&eqTitle.title)eq.title=eqTitle.title;
+  (eq.fields||[]).forEach(field=>{
+   const item=overrides.find(x=>x.equipmentId===eq.id&&x.key===field.key);
+   if(!item)return;
+   if(typeof item.label==='string'&&item.label.trim())field.label=item.label.trim();
+   if(typeof item.hint==='string')field.hint=item.hint;
+   if(Array.isArray(item.options)&&item.options.length)field.options=item.options.slice();
+   if(Array.isArray(item.ok))field.ok=item.ok.slice();
+   if(typeof item.calc==='boolean')field.calc=item.calc;
+   if(item.photo==='never')field.photo=false;
+   else if(item.photo==='always'||item.photo==='deviation')field.photo=true;
+  });
+ });
+}
+const __nativeBuildEquipmentOriginal=buildEquipment;
+buildEquipment=function(){
+ const result=__nativeBuildEquipmentOriginal.apply(this,arguments);
+ __applyNativeChecklistEditorConfig();
+ return result;
+};
+window.__NATIVE_CHECKLIST_EDITOR__={mode:'complex',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
+__applyNativeChecklistEditorConfig();
 })();
