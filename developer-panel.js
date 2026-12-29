@@ -99,7 +99,7 @@ function renderRisk(){
 }
 function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?cfg.checklists:[];}
 function renderList(){
- const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';$('dpListTitle').style.display=kind==='examples'?'none':'';$('dpList').style.display=kind==='examples'?'none':'';$('dpAdd').style.display=kind==='examples'?'none':'';
+ const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';const noList=kind==='examples'||kind==='risk';$('dpListTitle').style.display=noList?'none':'';$('dpList').style.display=noList?'none':'';$('dpAdd').style.display=noList?'none':'';
  $('dpList').innerHTML=arr.map((x,i)=>'<button type="button" class="'+(i===selected?'active':'')+'" data-index="'+i+'"><span>'+(kind==='equipment'?'⚙️':'📋')+'</span><span>'+esc(x.title||'Без названия')+'</span></button>').join('');
  $('dpList').querySelectorAll('button').forEach(b=>b.onclick=()=>{selected=Number(b.dataset.index);renderList();renderEditor();});
 }
