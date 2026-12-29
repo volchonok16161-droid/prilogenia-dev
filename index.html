@@ -839,7 +839,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
  const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
  $("content").innerHTML=(mode==="complex"?'<div class="loading">Загружаем форму…</div>':header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>');
- const nativeBackButton=$("nativeBackBtn");if(nativeBackButton)nativeBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
+ 
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
@@ -880,6 +880,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
   nativeChecklistNode=nativeChecklistNodes[mode];
   $("content").querySelector(".loading")?.remove();
   $("content").appendChild(nativeChecklistNode);
+  const nativeBackButton=$("nativeBackBtn");if(nativeBackButton)nativeBackButton.addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
   applyCabinetTheme(document.documentElement.dataset.theme||"tmh");
   observeChecklistHeader();
   if(!document.getElementById(mode+"NativeCss")){
