@@ -571,10 +571,13 @@ async function renderChecklists(){
   {id:"hydro",title:"Гидродемпферы",desc:"Осмотр гидродемпферов при ТР-50/ТР-250",icon:"⌁",ready:true}
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
+ if(profile&&profile.role==="developer")html+='<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Инструменты разработчика</h2><p>Настройка чек-листов, оборудования, фото-примеров и зон риска</p></div><button type="button" class="btn btn-primary" id="openDeveloperWorkspace">Открыть панель</button></div></section>';
  html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
  html+='<section class="panel" data-published-checklists><div class="panel-head"><div><h2>Опубликованные чек-листы</h2><p>Формы, добавленные разработчиком</p></div><span class="status done">Общие формы</span></div><div class="grid checklist-native-grid" data-published-checklist-grid><div class="loading">Загружаем опубликованные формы…</div></div></section>';
  $("content").innerHTML=html;
  const contentNode=$("content");
+ const developerOpenButton=contentNode.querySelector("#openDeveloperWorkspace");
+ if(developerOpenButton)developerOpenButton.addEventListener("click",()=>{if(typeof window.__OPEN_DEVELOPER_PANEL==="function")window.__OPEN_DEVELOPER_PANEL();});
  contentNode.querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
