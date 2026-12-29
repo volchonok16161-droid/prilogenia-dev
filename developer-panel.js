@@ -335,6 +335,43 @@ function renderRisk(){
   const common=[...a.nodes].filter(node=>b.nodes.has(node));
   if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Оба правила применяются одновременно: приложение не задаёт приоритет между «Только» и «Кроме», а показывает узел в обеих группах. Уточните условия или удалите противоречие.');
  }
+ // Проверяем реальные записи реестров: какие правила одновременно срабатывают на один локомотив.
+ const matchRuleNumber=(ruleValue,locomotiveNumber)=>{
+  if(!ruleValue)return true;
+  const target=String(locomotiveNumber||'').trim();
+  if(!target)return false;
+  return splitNumbers(ruleValue).some(part=>{
+   if(part===target)return true;
+   const range=/^(\\d+)[-–—](\\d+)$/.exec(part);
+   return !!(range&&/^\\d+$/.test(target)&&Number(target)>=Number(range[1])&&Number(target)<=Number(range[2]));
+  });
+ };
+ const actualConflicts=[];
+ checklistSheets.forEach(([sheetName])=>{
+  const registry=readRegistry(sheetName)||[];
+  registry.forEach(loco=>{
+   if(!loco.series||!loco.number)return;
+   const matching=rulesForConflict.filter(rule=>
+    (!rule.sheet||rule.sheet.startsWith('все')||rule.sheet===norm(sheetName))&&
+    (!rule.series||rule.series===loco.series)&&
+    matchRuleNumber(rule.number,loco.number)&&
+    (!rule.depot||rule.depot===norm(loco.depot))
+   );
+   const include=new Map(),exclude=new Map();
+   matching.forEach(rule=>(rule.except?exclude:include).set(rule.except?exclude:include,rule));
+   const included=new Set(),excluded=new Set();
+   matching.forEach(rule=>(rule.except?rule.nodes.forEach(node=>excluded.add(node)):rule.nodes.forEach(node=>included.add(node))));
+   const both=[...included].filter(node=>excluded.has(node));
+   if(both.length)actualConflicts.push({sheet:sheetName,series:loco.series,number:loco.number,depot:loco.depot,rows:matching.map(rule=>rule.row),nodes:both});
+  });
+ });
+ const conflictSeen=new Set();
+ actualConflicts.forEach(item=>{
+  const key=[item.sheet,item.series,item.number,item.depot,item.nodes.slice().sort().join('|')].join('¦');
+  if(conflictSeen.has(key))return;conflictSeen.add(key);
+  warnings.push('Реальный конфликт для '+item.series+' № '+item.number+(item.depot?' ('+item.depot+')':'')+' в чек-листе «'+item.sheet+'»: одновременно срабатывают строки '+item.rows.join(', ')+', узлы попадают и в «Только», и в «Кроме»: '+item.nodes.map(node=>'«'+node+'»').join(', ')+'.');
+ });
+ if(conflictSeen.size>30)warnings.push('И ещё '+(conflictSeen.size-30)+' реальных сочетаний с конфликтами. Сначала устраните перечисленные выше.');
  return {errors,warnings};
 }
 $('dpRiskPublish').onclick=async()=>{const btn=$('dpRiskPublish');const check=validateRiskNodeRules(riskWb.getWorksheet('Узлы'));if(check.errors.length){alert('Публикация отменена. Исправьте ошибки на листе «Узлы»:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Найдены предупреждения на листе «Узлы»:\\n\\n'+check.warnings.join('\\n')+'\\n\\nВсё равно опубликовать книгу?'))return;btn.disabled=true;try{const buf=await riskWb.xlsx.writeBuffer();if(buf.byteLength>3500000)throw Error('Размер книги после сохранения превышает 3,5 МБ');let binary='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const dataBase64=btoa(binary);const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к авторизации Supabase');status('Публикация Excel…');const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'risk',dataBase64}});if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация книги не выполнена');riskDirty=false;status('Книга опубликована · '+(data.commit||'commit').slice(0,10));renderRisk();}catch(e){status('Ошибка публикации Excel: '+e.message);alert('Не удалось опубликовать книгу: '+e.message);}finally{btn.disabled=false;}};
