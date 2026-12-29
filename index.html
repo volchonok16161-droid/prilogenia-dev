@@ -653,7 +653,7 @@ async function renderChecklists(){
  let html=header("Чек-листы","Выберите форму для заполнения.");
  if(profile&&profile.role==="developer")html+='<section class="panel" style="margin-bottom:18px"><div class="panel-head"><div><h2>Инструменты разработчика</h2><p>Настройка чек-листов, оборудования, фото-примеров и зон риска</p></div><button type="button" class="btn btn-primary" id="openDeveloperWorkspace">Открыть панель</button></div></section>';
  html+='<div class="grid checklist-native-grid" data-published-checklist-grid>'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
- html+='<div class="grid checklist-native-grid" data-published-checklist-grid><div class="loading">Загружаем чек-листы…</div></div>';
+
  $("content").innerHTML=html;
  const contentNode=$("content");
  const developerOpenButton=contentNode.querySelector("#openDeveloperWorkspace");
