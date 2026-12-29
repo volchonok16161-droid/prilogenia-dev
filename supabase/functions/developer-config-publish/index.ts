@@ -37,6 +37,20 @@ Deno.serve(async(req:Request)=>{
  let body:Record<string,unknown>;try{body=await req.json();}catch{return json({error:"Некорректный JSON"},400);}
  const headers={"Authorization":"Bearer "+githubToken,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"prilogenia-dev-config-publisher"};
  const action=body.action==="examples"?"examples":"config";
+ if(action==="risk"){
+  const data=typeof body.dataBase64==="string"?body.dataBase64:"";
+  if(!data||data.length>5_000_000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return json({error:"Файл Excel отсутствует или превышает лимит 3,5 МБ"},400);
+  const bytes=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  if(bytes.length<100||bytes[0]!==0x50||bytes[1]!==0x4b||bytes[2]!==0x03||bytes[3]!==0x04)return json({error:"Файл не распознан как XLSX"},400);
+  const path="checklists/zona_riska.xlsx",apiUrl="https://api.github.com/repos/volchonok16161-droid/prilogenia-dev/contents/"+path;
+  const current=await fetch(apiUrl+"?ref=main",{headers});
+  if(!current.ok)return json({error:"Не удалось прочитать текущую книгу Excel"},502);
+  const currentFile=await current.json();if(typeof currentFile.sha!=="string")return json({error:"GitHub не вернул SHA книги"},502);
+  const update=await fetch(apiUrl,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:"Обновление справочника зон риска и локомотивов из панели разработчика",content:data,sha:currentFile.sha,branch:"main"})});
+  if(!update.ok){const details=await update.text();console.error("Risk workbook update failed",update.status,details.slice(0,400));return json({error:update.status===409||update.status===422?"Книга Excel изменилась параллельно. Обновите её и повторите публикацию.":"GitHub отклонил публикацию книги Excel"},502);}
+  const result=await update.json();
+  return json({ok:true,action:"risk",path,branch:"main",commit:result.commit?.sha||null,updatedAt:new Date().toISOString(),bytes:bytes.length});
+ }
  if(action==="examples"){
   const key=typeof body.key==="string"?body.key:"";
   const side=body.side==="ok"||body.side==="nok"?body.side:"";
