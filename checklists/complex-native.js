@@ -1909,6 +1909,7 @@ function init(){
     back.onclick=function(){
       try{if(typeof saveState==="function")saveState(true);}catch(e){}
       window.ROUTE_VIEW_MODE=false;
+      if(btn){btn.setAttribute("aria-pressed","false");var routeLabel=btn.querySelector("#routeViewLabel");if(routeLabel)routeLabel.textContent="Маршрут по операциям";}
       if(typeof window.__CHECKLIST_BACK_TO_LIST==="function")window.__CHECKLIST_BACK_TO_LIST();
       else location.reload();
     };
@@ -1991,6 +1992,18 @@ function init(){
     ".route-step-body{min-width:0;}",
     ".route-step-body .frow{border-top:none;padding:4px 0;}",
     "@media(max-width:640px){.route-step{grid-template-columns:34px 1fr;gap:8px;padding-left:14px;}.route-step-num{width:28px;height:28px;font-size:12px;}.route-section-header{font-size:14px;padding:10px 14px;}.route-zone-header{font-size:13px;padding:9px 14px;}}"
+    "#complexChecklistRoot .topbar{padding:19px clamp(14px,3vw,30px) 15px!important;min-height:0!important;border:0!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 24px rgba(5,42,79,.16)!important;}",
+    "#complexChecklistRoot .topbar .brand{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;margin:0!important;}",
+    "#complexChecklistRoot .topbar .brand .logo-block{display:none!important;}",
+    "#complexChecklistRoot .topbar .brand .tag{display:grid!important;place-items:center!important;min-width:68px!important;min-height:48px!important;padding:8px 12px!important;border-radius:12px!important;background:#fff!important;color:#0a5eb0!important;font-size:13px!important;}",
+    "#complexChecklistRoot .topbar .brand .title-block h1{color:#fff!important;font-size:clamp(18px,2.7vw,25px)!important;line-height:1.18!important;}",
+    "#complexChecklistRoot .topbar .brand .title-block small{color:#d8eaff!important;font-size:12px!important;}",
+    "#complexChecklistRoot .checklist-tools{display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:9px!important;padding:12px clamp(14px,3vw,30px) 14px!important;background:#0c4a8c!important;}",
+    "#complexChecklistRoot .checklist-tools button{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important;min-height:46px!important;margin:0!important;padding:9px 11px!important;border:1px solid #ffffff42!important;border-radius:12px!important;background:#ffffff16!important;color:#fff!important;font:600 12.5px var(--sans)!important;white-space:normal!important;}",
+    "#complexChecklistRoot .checklist-tools .mode-picker-btn[aria-pressed=true]{background:#ffffff30!important;border-color:#ffffff90!important;}",
+    "#complexChecklistRoot .checklist-tools .route-chevron{margin-left:auto!important;font-size:20px!important;}",
+    "#complexChecklistRoot .stat-bar{top:0!important;}",
+    "@media(max-width:640px){#complexChecklistRoot .topbar{padding:16px 15px 13px!important;border-radius:0 0 18px 18px!important;}#complexChecklistRoot .topbar .brand{grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important;}#complexChecklistRoot .topbar .brand .tag{min-width:56px!important;min-height:42px!important;padding:7px 8px!important;font-size:11px!important;}#complexChecklistRoot .topbar .brand .title-block h1{font-size:17px!important;line-height:1.2!important;}#complexChecklistRoot .topbar .brand .title-block small{font-size:10px!important;}#complexChecklistRoot .checklist-tools{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:7px!important;padding:10px 13px 12px!important;}#complexChecklistRoot .checklist-tools button{min-height:44px!important;padding:8px!important;font-size:11.5px!important;}}",
   ].join("");
   document.head.appendChild(css);
 })();
@@ -2022,6 +2035,9 @@ window.__checklistActivate.complex=function(){window.saveState=saveState;window.
 window.__checklistActivate.complex();
 
 window.__setCustomChecklistContext=function(checklist,equipment){
+ window.ROUTE_VIEW_MODE=false;
+ var routeButton=document.getElementById("btnRouteView");
+ if(routeButton){routeButton.setAttribute("aria-pressed","false");var routeLabel=routeButton.querySelector("#routeViewLabel");if(routeLabel)routeLabel.textContent="Маршрут по операциям";}
  window.CUSTOM_CHECKLIST=checklist||null;
  window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
  LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
