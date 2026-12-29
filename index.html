@@ -1966,3 +1966,19 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
 <script src="./developer-panel.js?v=1" defer></script>
 </body>
 </html>
+
+/* Keep the four-section navigation dropdown above page content and sticky panels. */
+body>header.topbar{
+  position:sticky!important;
+  top:0!important;
+  z-index:1000000!important;
+  isolation:isolate;
+}
+body>header.topbar .top-nav{
+  position:relative!important;
+  z-index:1000001!important;
+}
+body>header.topbar .top-nav-menu{
+  position:absolute!important;
+  z-index:1000002!important;
+}
