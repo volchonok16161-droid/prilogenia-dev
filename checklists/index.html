@@ -20855,7 +20855,7 @@ html[data-theme="dark"] #xlPager{color:var(--ink-dim,#8ea0b0)}
 html[data-theme="dark"] .xl-modal{background:var(--panel,#1a222c);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
 html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a;color:#ffe0dc}
 html[data-theme="dark"] #xlTable tr.warn td{background:#3a2f12;color:#ffedc2}
-html[data-theme="dark"] .nav-btn{color:#fff}
+html[data-theme="dark"] .nav-btn{color:#2b210b}
 html[data-theme="dark"] .nav-btn:hover{filter:brightness(1.12)}
 html[data-theme="dark"] .inst,
 html[data-theme="dark"] .card,
@@ -20865,6 +20865,9 @@ html[data-theme="dark"] .frow-bad select{background:#3a1f1a;color:#ffe0dc}
 html[data-theme="dark"] .frow-ok select{background:#173425;color:#d4f5df}
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder{color:var(--ink-dim,#8ea0b0);opacity:1}
+/* Contrast correction: gold action buttons need dark foreground text. */
+.nav-btn,#btnFindUnfilled{color:#2b210b!important}
+#btnFindUnfilled .badge-find{color:#2b210b;background:rgba(255,255,255,.55)}
 </style>
 </body>
 </html>
