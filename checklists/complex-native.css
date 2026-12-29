@@ -1528,3 +1528,13 @@ body:has(#complexChecklistRoot) > header.topbar{
     padding:5px 7px;
   }
 }
+
+
+/* The progress strip is a sibling of the short masthead container,
+   so sticky positioning is bounded by the full checklist root. */
+#complexChecklistRoot>.stat-bar{
+  position:sticky;
+  top:0;
+  z-index:55;
+  padding-top:max(5px,env(safe-area-inset-top));
+}
