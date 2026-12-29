@@ -159,6 +159,39 @@ function renderRisk(){
  if(placesWs){for(let rr=1;rr<=placesWs.rowCount;rr++){const value=riskCellValue(placesWs.getCell(rr,1)).trim();if(!value)continue;if(rr===1&&/(приписк|депо)/i.test(value))continue;knownDepots.add(norm(value));}}
  const seen=new Map();
  const checklistSheets=[['Комплексный','Комплексный'],['КМБ','КМБ'],['ТТ','ТТ'],['БИ','БИ'],['Гидродемпферы','Гидродемпферы']];
+ const catalogCache=new Map();
+ const nodeNorm=v=>String(v==null?'':v).toLowerCase().replace(/ё/g,'е').replace(/[\\s\\u00a0]+/g,'');
+ const nodeMatches=(candidate,rule)=>{
+  if(!rule||rule.length<3)return false;
+  let at=candidate.indexOf(rule);
+  while(at>=0){
+   const before=at?candidate.charAt(at-1):'',after=candidate.charAt(at+rule.length);
+   const digit=c=>c>='0'&&c<='9';
+   if((!before||!digit(before)||!digit(rule.charAt(0)))&&(!after||!digit(after)||!digit(rule.charAt(rule.length-1))))return true;
+   at=candidate.indexOf(rule,at+1);
+  }
+  return false;
+ };
+ const readNodeCatalog=sheetName=>{
+  if(catalogCache.has(sheetName))return catalogCache.get(sheetName);
+  const values=[],source=ws.workbook.getWorksheet(sheetName);
+  if(source)for(let rr=1;rr<=source.rowCount;rr++)source.getRow(rr).eachCell(cell=>{const v=riskCellValue(cell).trim();if(v)values.push(nodeNorm(v));});
+  const configItems=(typeof cfg!=='undefined'&&Array.isArray(cfg.equipment))?cfg.equipment:[];
+  configItems.forEach(item=>{
+   const applies=!Array.isArray(item.checklists)||!item.checklists.length||item.checklists.indexOf('complex')>=0;
+   if(applies)[item.title,item.id].concat((item.fields||[]).map(field=>field.label)).forEach(v=>{if(v)values.push(nodeNorm(v));});
+  });
+  catalogCache.set(sheetName,values);return values;
+ };
+ const checkNodeCoverage=(sheetValue,nodes)=>{
+  const selected=sheetValue&&!norm(sheetValue).startsWith('все')?checklistSheets.filter(x=>norm(x[0])===norm(sheetValue)).map(x=>x[1]):checklistSheets.map(x=>x[1]);
+  const catalogs=selected.map(readNodeCatalog),missing=[];
+  nodes.forEach(name=>{
+   const rule=nodeNorm(name);
+   if(!catalogs.some(catalog=>catalog.some(candidate=>nodeMatches(candidate,rule))))missing.push(name);
+  });
+  return missing;
+ };
  const registryCache=new Map();
  const readRegistry=sheetName=>{
   if(registryCache.has(sheetName))return registryCache.get(sheetName);
@@ -222,6 +255,10 @@ function renderRisk(){
   const row='Строка '+r+': ';
   const nodeList=nodes.split(/[;\\n]+/).map(x=>x.trim()).filter(Boolean);
   if(!nodeList.length)errors.push(row+'не указан ни один узел.');
+  else{
+   const missingNodes=checkNodeCoverage(sheet,nodeList);
+   if(missingNodes.length)warnings.push(row+'узлы не удалось сопоставить с каталогом выбранного чек-листа: '+missingNodes.map(x=>'«'+x+'»').join(', ')+'. Проверьте написание и применимость правила.');
+  }
   if(sheet&&!norm(sheet).startsWith('все')&&!allowedSheets.has(norm(sheet)))errors.push(row+'лист «'+sheet+'» отсутствует в этой книге Excel.');
   if(series&&!allowedSeries.has(normSeries(series)))errors.push(row+'серия «'+series+'» не поддерживается приложением; допустимы 2ЭС5К, 3ЭС5К, 4ЭС5К.');
   if(depot&&placesWs&&knownDepots.size&&!knownDepots.has(norm(depot)))warnings.push(row+'приписка «'+depot+'» отсутствует в справочнике листа «Места осмотра»; правило может не сработать.');
