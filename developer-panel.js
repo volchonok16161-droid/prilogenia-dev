@@ -327,7 +327,7 @@ function renderRisk(){
   }
   if(a.except===b.except||!scopesOverlap(a,b))continue;
   const common=[...a.nodes].filter(node=>b.nodes.has(node));
-  if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Проверьте приоритет правил.');
+  if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Оба правила применяются одновременно: приложение не задаёт приоритет между «Только» и «Кроме», а показывает узел в обеих группах. Уточните условия или удалите противоречие.');
  }
  return {errors,warnings};
 }
