@@ -691,39 +691,7 @@ async function loadPublishedChecklistExamples(){
  return publishedChecklistExamples;
 }
 function customChecklistStorageKey(template){return "custom_checklist_draft_v1_"+String(template.id||"");}
-function photoHintTitleFromKey(key){
- const field=String(key||"").split("|")[2]||"",marker="__hint_",at=field.indexOf(marker);if(at<0)return "";
- const raw=field.slice(at+marker.length).replace(/-/g,"+").replace(/_/g,"/");
- try{return decodeURIComponent(escape(atob(raw+"=".repeat((4-raw.length%4)%4))));}catch(e){return field.slice(at+marker.length).replace(/[_-]+/g," ");}
-}
-function photoHintsForField(index,family,equipmentId,fieldKey){
- const baseKey=family+"|"+equipmentId+"|"+fieldKey,base=index[baseKey]||{},prefix=baseKey+"__hint_";
- const extra=Object.keys(index||{}).filter(key=>key.startsWith(prefix)).map(key=>({title:photoHintTitleFromKey(key),path:index[key]?.ok})).filter(item=>item.path&&String(item.path).startsWith("examples/")&&!String(item.path).includes(".."));
- return {base,extra};
-}
-let nativePhotoHintsObserver=null;
-async function attachNativePhotoHints(mode){
- if(nativePhotoHintsObserver){nativePhotoHintsObserver.disconnect();nativePhotoHintsObserver=null;}
- const index=await loadPublishedChecklistExamples(),family=mode==="bi"?"bi":"cx",root=$("content");
- if(!root)return;
- const scan=()=>{
-  root.querySelectorAll(".frow[data-field-key],.field-row[data-field-key]").forEach(row=>{
-   if(row.querySelector(".native-photo-example-hints"))return;
-   const card=row.closest("[data-iid]"),iid=String(card?.dataset.iid||""),equipmentId=iid.split("|")[0],fieldKey=String(row.dataset.fieldKey||"");
-   if(!equipmentId||!fieldKey)return;
-   const {base,extra}=photoHintsForField(index,family,equipmentId,fieldKey),items=[];
-   [["Норма",base.ok],["Отклонение",base.nok]].forEach(([title,path])=>{if(path&&String(path).startsWith("examples/")&&!String(path).includes(".."))items.push({title,path});});
-   extra.forEach(item=>items.push(item));
-   if(!items.length)return;
-   const box=document.createElement("div");box.className="native-photo-example-hints";box.style.cssText="display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px";
-   items.forEach(item=>{const figure=document.createElement("figure");figure.style.cssText="margin:0;width:112px;max-width:30%";const img=document.createElement("img");img.src="./"+item.path;img.alt="Фото-подсказка: "+item.title;img.loading="lazy";img.style.cssText="display:block;width:100%;height:82px;object-fit:cover;border-radius:8px;cursor:zoom-in";img.addEventListener("click",()=>window.open(img.src,"_blank","noopener"));const caption=document.createElement("figcaption");caption.textContent=item.title;caption.style.cssText="font-size:11px;margin-top:4px;color:var(--ink-dim,#666)";figure.append(img,caption);box.appendChild(figure);});
-   row.appendChild(box);
-  });
- };
- scan();
- nativePhotoHintsObserver=new MutationObserver(scan);nativePhotoHintsObserver.observe(root,{childList:true,subtree:true});
-}
-function customChecklistInput(field,name,value,example,extraExamples=[]){
+function customChecklistInput(field,name,value,example){
  const type=field.type||"select",label=esc(field.label||field.key||"Поле"),id="custom_"+Math.random().toString(36).slice(2);
  let control="";
  if(type==="select"){
@@ -738,13 +706,9 @@ function customChecklistInput(field,name,value,example,extraExamples=[]){
   control='<input id="'+id+'" type="'+inputType+'" data-answer="'+esc(name)+'" value="'+esc(value??"")+'" '+(field.placeholder?'placeholder="'+esc(field.placeholder)+'"':'')+'>';
  }
  let photos="";
- if(field.photo!=="never"){
-  const paths=[];
-  if(example?.ok)paths.push(["Норма",example.ok]);
-  if(example?.nok)paths.push(["Отклонение",example.nok]);
-  (extraExamples||[]).forEach(item=>paths.push([item.title,item.path]));
-  const valid=paths.filter(x=>x[1]&&String(x[1]).startsWith("examples/")&&!String(x[1]).includes(".."));
-  if(valid.length)photos='<div class="custom-example-photos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+valid.map(([title,path])=>'<figure style="margin:0;max-width:140px"><img src="./'+esc(path)+'" alt="Фото-подсказка: '+esc(title)+'" loading="lazy" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="window.open(this.src)"><figcaption class="muted">'+esc(title)+'</figcaption></figure>').join("")+'</div>';
+ if(field.photo!=="never"&&example){
+  const paths=[["ok",example.ok],["nok",example.nok]].filter(x=>x[1]&&String(x[1]).startsWith("examples/")&&!String(x[1]).includes(".."));
+  if(paths.length)photos='<div class="custom-example-photos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+paths.map(([kind,path])=>'<figure style="margin:0;max-width:140px"><img src="./'+esc(path)+'" alt="Пример '+(kind==="ok"?"нормы":"отклонения")+'" loading="lazy" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="window.open(this.src,\\'_blank\\')"><figcaption class="muted">'+(kind==="ok"?"Норма":"Отклонение")+'</figcaption></figure>').join("")+'</div>';
  }
  return '<div class="form-group" style="margin:12px 0"><label for="'+id+'">'+label+(field.required?' *':'')+'</label>'+control+(field.hint?'<small>'+esc(field.hint)+'</small>':'')+(field.explain?'<p class="muted">'+esc(field.explain)+'</p>':'')+photos+'</div>';
 }
@@ -782,7 +746,7 @@ async function renderCustomDeveloperChecklist(config,template){
   if(!fieldDefs.length)return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title)+'</h3></div><div class="panel-body"><div class="empty">Для этого оборудования разработчик ещё не добавил поля проверки.</div></div></div>';
   return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title||"Оборудование")+'</h3></div><div class="panel-body">'+Array.from({length:count},(_,n)=>{
    const block=blocks[n]||("Точка "+(n+1));
-   return '<section style="padding:10px 0;border-bottom:1px solid var(--border,#ddd)"><h4>'+esc(block)+'</h4>'+fieldDefs.map(f=>customChecklistInput(f,eq.id+"__"+n+"__"+(f.key||f.label),draft.answers?.[eq.id+"__"+n+"__"+(f.key||f.label)],photoHintsForField(exampleIndex,"cx",eq.id,f.key).base,photoHintsForField(exampleIndex,"cx",eq.id,f.key).extra)).join("")+'</section>';
+   return '<section style="padding:10px 0;border-bottom:1px solid var(--border,#ddd)"><h4>'+esc(block)+'</h4>'+fieldDefs.map(f=>customChecklistInput(f,eq.id+"__"+n+"__"+(f.key||f.label),draft.answers?.[eq.id+"__"+n+"__"+(f.key||f.label)],exampleIndex["cx|"+eq.id+"|"+f.key])).join("")+'</section>';
   }).join("")+'</div></div>';
  }).join("");
  const calcDefs=[];
@@ -954,7 +918,6 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
   if(mode==="complex"&&window.__setCustomChecklistContext)window.__setCustomChecklistContext(customTemplate,customConfig?.equipment||[]);
   if(window.__checklistForceStart?.[mode])window.__checklistForceStart[mode]();
   if(window.__checklistActivate?.[mode])window.__checklistActivate[mode]();
-  attachNativePhotoHints(mode).catch(error=>console.warn("Не удалось показать фото-подсказки:",error.message||error));
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть чек-лист")+'</div>');
  }
@@ -1020,7 +983,6 @@ async function renderBiChecklist(){
    }
   }
   if(window.__checklistForceStart?.bi)window.__checklistForceStart.bi();
-  attachNativePhotoHints("bi").catch(error=>console.warn("Не удалось показать фото-подсказки БИ:",error.message||error));
  }catch(error){
   $("content").insertAdjacentHTML("beforeend",'<div class="notice error">'+esc(error.message||"Не удалось открыть форму БИ")+'</div>');
  }
