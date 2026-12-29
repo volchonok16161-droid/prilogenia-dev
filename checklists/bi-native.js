@@ -2336,19 +2336,11 @@ function __applyNativeChecklistEditorConfig(){
  EQUIPMENT.forEach(eq=>{
   const eqTitle=(config.equipmentOverrides||[]).find(x=>x.equipmentId===eq.id);
   if(eqTitle&&eqTitle.title)eq.title=eqTitle.title;
-  (eq.fields||[]).forEach(field=>{
-   const item=overrides.find(x=>x.equipmentId===eq.id&&x.key===field.key);
-   if(!item)return;
-   if(typeof item.label==='string'&&item.label.trim())field.label=item.label.trim();
-   if(typeof item.hint==='string')field.hint=item.hint;
-   if(Array.isArray(item.options)&&item.options.length)field.options=item.options.slice();
-   if(Array.isArray(item.ok))field.ok=item.ok.slice();
-   if(typeof item.calc==='boolean')field.calc=item.calc;
-   if(item.photo==='never')field.photo=false;
-   else if(item.photo==='always'||item.photo==='deviation')field.photo=true;
-  });
+  const applyOverride=(target,field)=>{const item=overrides.find(x=>x.equipmentId===target.id&&x.key===field.key);if(!item)return;if(typeof item.label==='string'&&item.label.trim())field.label=item.label.trim();if(typeof item.hint==='string')field.hint=item.hint;if(Array.isArray(item.options)&&item.options.length)field.options=item.options.slice();if(Array.isArray(item.ok))field.ok=item.ok.slice();if(typeof item.calc==='boolean')field.calc=item.calc;field.hidden=item.hidden===true;if(item.photo==='never')field.photo=false;else if(item.photo==='always'||item.photo==='deviation')field.photo=true;};
+  if(!Array.isArray(eq.fields)&&typeof eq.getFields==='function'&&!eq.__nativeGetFieldsWrapped){const original=eq.getFields.bind(eq);eq.getFields=function(){const fields=original.apply(this,arguments)||[];fields.forEach(field=>applyOverride(eq,field));const order=new Map(overrides.filter(x=>x.equipmentId===eq.id&&Number.isFinite(Number(x.order))).map(x=>[x.key,Number(x.order)]));if(order.size)fields.sort((left,right)=>(order.has(left.key)?order.get(left.key):Number.MAX_SAFE_INTEGER)-(order.has(right.key)?order.get(right.key):Number.MAX_SAFE_INTEGER));return fields;};eq.__nativeGetFieldsWrapped=true;}
+  (eq.fields||[]).forEach(field=>applyOverride(eq,field));
   const order=new Map(overrides.filter(x=>x.equipmentId===eq.id&&Number.isFinite(Number(x.order))).map(x=>[x.key,Number(x.order)]));
-  if(order.size)eq.fields.sort((left,right)=>(order.has(left.key)?order.get(left.key):Number.MAX_SAFE_INTEGER)-(order.has(right.key)?order.get(right.key):Number.MAX_SAFE_INTEGER));
+  if(order.size&&eq.fields)eq.fields.sort((left,right)=>(order.has(left.key)?order.get(left.key):Number.MAX_SAFE_INTEGER)-(order.has(right.key)?order.get(right.key):Number.MAX_SAFE_INTEGER));
  });
 }
 const __nativeBuildEquipmentOriginal=buildEquipment;
@@ -2357,7 +2349,7 @@ buildEquipment=function(){
  __applyNativeChecklistEditorConfig();
  return result;
 };
-const __nativeChecklistEditorApi={mode:'bi',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
+const __nativeChecklistEditorApi={mode:'bi',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||(eq.getFields?eq.getFields({}):[])).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['bi']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
 
