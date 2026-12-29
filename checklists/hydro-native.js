@@ -3982,6 +3982,8 @@ function __applyNativeChecklistEditorConfig(){
    if(item.photo==='never')field.photo=false;
    else if(item.photo==='always'||item.photo==='deviation')field.photo=true;
   });
+  const order=new Map(overrides.filter(x=>x.equipmentId===eq.id&&Number.isFinite(Number(x.order))).map(x=>[x.key,Number(x.order)]));
+  if(order.size)eq.fields.sort((left,right)=>(order.has(left.key)?order.get(left.key):Number.MAX_SAFE_INTEGER)-(order.has(right.key)?order.get(right.key):Number.MAX_SAFE_INTEGER));
  });
 }
 const __nativeBuildEquipmentOriginal=buildEquipment;
