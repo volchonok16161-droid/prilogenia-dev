@@ -167,7 +167,7 @@ function close(){if(dirty&&!confirm('Есть несохранённые изм�
 function download(){const blob=new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oborudovanie.json';a.click();URL.revokeObjectURL(url);}
 function importFile(file){const r=new FileReader();r.onload=()=>{try{cfg=normalize(JSON.parse(r.result));selected=0;dirty=true;render();status('Импортирован файл. Сохраните черновик.');}catch(e){alert('Не удалось прочитать конфигурацию: '+e.message);}};r.readAsText(file);}
 function bind(){
- $('devPanelFab').onclick=open;$('dpClose').onclick=close;
+ $('dpClose').onclick=close;
  $('dpKindEquipment').onclick=()=>{kind='equipment';selected=0;render();};
  $('dpKindChecklists').onclick=()=>{kind='checklists';selected=0;render();};
  $('dpKindExamples').onclick=async()=>{kind='examples';render();status('Загрузка фото-примеров…');try{await loadExamples();renderExamples();status('Фото-примеры загружены');}catch(e){status('Ошибка загрузки примеров: '+e.message);}};
@@ -178,10 +178,9 @@ function bind(){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('devPanel').classList.contains('open'))close();});
 }
 function mount(){
- if(!$('devPanelFab')){document.body.insertAdjacentHTML('beforeend','<button id="devPanelFab" type="button">🛠 Разработчик</button><section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button><button id="dpKindExamples">Фото-примеры</button><button id="dpKindRisk">Зоны риска / локомотивы</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
+ if(!$('devPanel')){document.body.insertAdjacentHTML('beforeend','<section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button><button id="dpKindExamples">Фото-примеры</button><button id="dpKindRisk">Зоны риска / локомотивы</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
  bind();load().then(()=>{status('Конфигурация готова');});
- const update=()=>{$('devPanelFab').classList.toggle('show',auth());};
- update();setInterval(update,1500);
+ window.__OPEN_DEVELOPER_PANEL=open;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount);else mount();
 })();
