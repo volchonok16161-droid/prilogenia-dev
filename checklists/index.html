@@ -1039,40 +1039,7 @@ html[data-theme="tmh"] .mode-picker-btn:hover{
 <style>#loginModal{display:none!important}</style>
 
 
-<style id="checklist-theme-consistency-v1">
-/* Не допускаем белые вспышки и несогласованные поверхности во встроенных окнах */
-#embeddedFrame,#helpFrame,#devPreview iframe{background:var(--bg,#eef4fb)}
-#helpOverlay{background:var(--bg,#eef4fb);color:var(--ink,#16324f)}
-html[data-theme="dark"] #embeddedFrame,
-html[data-theme="dark"] #helpFrame,
-html[data-theme="dark"] #devPreview iframe{background:var(--bg,#12181f)}
-html[data-theme="dark"] #helpOverlay{background:var(--bg,#12181f);color:var(--ink,#e8edf2)}
-html[data-theme="dark"] #xlOverlay,
-html[data-theme="dark"] #xlPaste{background:var(--bg,#12181f);color:var(--ink,#e8edf2)}
-html[data-theme="dark"] #xlTabs,
-html[data-theme="dark"] #xlTool{background:var(--panel2,#212b37);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
-html[data-theme="dark"] #xlTable{background:var(--panel,#1a222c);color:var(--ink,#e8edf2)}
-html[data-theme="dark"] #xlTable td{color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
-html[data-theme="dark"] #xlTable input,
-html[data-theme="dark"] #xlTool input,
-html[data-theme="dark"] #xlTool select,
-html[data-theme="dark"] .xl-modal textarea{background:var(--panel2,#212b37);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
-html[data-theme="dark"] #xlInfo,
-html[data-theme="dark"] #xlPager{color:var(--ink-dim,#8ea0b0)}
-html[data-theme="dark"] .xl-modal{background:var(--panel,#1a222c);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
-html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a;color:#ffe0dc}
-html[data-theme="dark"] #xlTable tr.warn td{background:#3a2f12;color:#ffedc2}
-html[data-theme="dark"] .nav-btn{color:#fff}
-html[data-theme="dark"] .nav-btn:hover{filter:brightness(1.12)}
-html[data-theme="dark"] .inst,
-html[data-theme="dark"] .card,
-html[data-theme="dark"] .equip{color:var(--ink,#e8edf2)}
-html[data-theme="dark"] .frow.photo-required-field,
-html[data-theme="dark"] .frow-bad select{background:#3a1f1a;color:#ffe0dc}
-html[data-theme="dark"] .frow-ok select{background:#173425;color:#d4f5df}
-html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder{color:var(--ink-dim,#8ea0b0);opacity:1}
-</style>
+
 </head>
 <body>
 <div id="cabinetPageBar" style="position:sticky;top:0;z-index:10000;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#0d3154;color:#fff;font:600 13px system-ui;box-shadow:0 2px 10px #102f5030"><span>Личный кабинет · Чек-листы</span><button type="button" onclick="location.href='../index.html'" style="border:1px solid #ffffff55;border-radius:9px;padding:9px 13px;background:#ffffff18;color:#fff;font:inherit;cursor:pointer">← Назад в кабинет</button></div>
@@ -20865,5 +20832,39 @@ html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a}html[data-theme="d
 })();
 </script>
 
+<style id="checklist-theme-consistency-v1">
+/* Не допускаем белые вспышки и несогласованные поверхности во встроенных окнах */
+#embeddedFrame,#helpFrame,#devPreview iframe{background:var(--bg,#eef4fb)}
+#helpOverlay{background:var(--bg,#eef4fb);color:var(--ink,#16324f)}
+html[data-theme="dark"] #embeddedFrame,
+html[data-theme="dark"] #helpFrame,
+html[data-theme="dark"] #devPreview iframe{background:var(--bg,#12181f)}
+html[data-theme="dark"] #helpOverlay{background:var(--bg,#12181f);color:var(--ink,#e8edf2)}
+html[data-theme="dark"] #xlOverlay,
+html[data-theme="dark"] #xlPaste{background:var(--bg,#12181f);color:var(--ink,#e8edf2)}
+html[data-theme="dark"] #xlTabs,
+html[data-theme="dark"] #xlTool{background:var(--panel2,#212b37);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
+html[data-theme="dark"] #xlTable{background:var(--panel,#1a222c);color:var(--ink,#e8edf2)}
+html[data-theme="dark"] #xlTable td{color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
+html[data-theme="dark"] #xlTable input,
+html[data-theme="dark"] #xlTool input,
+html[data-theme="dark"] #xlTool select,
+html[data-theme="dark"] .xl-modal textarea{background:var(--panel2,#212b37);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
+html[data-theme="dark"] #xlInfo,
+html[data-theme="dark"] #xlPager{color:var(--ink-dim,#8ea0b0)}
+html[data-theme="dark"] .xl-modal{background:var(--panel,#1a222c);color:var(--ink,#e8edf2);border-color:var(--line,#2c3a48)}
+html[data-theme="dark"] #xlTable tr.err td{background:#3a1d1a;color:#ffe0dc}
+html[data-theme="dark"] #xlTable tr.warn td{background:#3a2f12;color:#ffedc2}
+html[data-theme="dark"] .nav-btn{color:#fff}
+html[data-theme="dark"] .nav-btn:hover{filter:brightness(1.12)}
+html[data-theme="dark"] .inst,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .equip{color:var(--ink,#e8edf2)}
+html[data-theme="dark"] .frow.photo-required-field,
+html[data-theme="dark"] .frow-bad select{background:#3a1f1a;color:#ffe0dc}
+html[data-theme="dark"] .frow-ok select{background:#173425;color:#d4f5df}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder{color:var(--ink-dim,#8ea0b0);opacity:1}
+</style>
 </body>
 </html>
