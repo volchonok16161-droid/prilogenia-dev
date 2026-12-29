@@ -595,8 +595,15 @@ async function renderChecklists(){
   console.warn("Не удалось загрузить опубликованные чек-листы:",error);
  }
 }
+let publishedChecklistExamples=null;
+async function loadPublishedChecklistExamples(){
+ if(publishedChecklistExamples)return publishedChecklistExamples;
+ try{const response=await fetch("./examples.json",{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();publishedChecklistExamples=data.items||{};}
+ catch(error){console.warn("Не удалось загрузить фото-примеры:",error.message||error);publishedChecklistExamples={};}
+ return publishedChecklistExamples;
+}
 function customChecklistStorageKey(template){return "custom_checklist_draft_v1_"+String(template.id||"");}
-function customChecklistInput(field,name,value){
+function customChecklistInput(field,name,value,example){
  const type=field.type||"select",label=esc(field.label||field.key||"Поле"),id="custom_"+Math.random().toString(36).slice(2);
  let control="";
  if(type==="select"){
@@ -610,7 +617,12 @@ function customChecklistInput(field,name,value){
   const inputType=["number","date"].includes(type)?type:"text";
   control='<input id="'+id+'" type="'+inputType+'" data-answer="'+esc(name)+'" value="'+esc(value??"")+'" '+(field.placeholder?'placeholder="'+esc(field.placeholder)+'"':'')+'>';
  }
- return '<div class="form-group" style="margin:12px 0"><label for="'+id+'">'+label+(field.required?' *':'')+'</label>'+control+(field.hint?'<small>'+esc(field.hint)+'</small>':'')+(field.explain?'<p class="muted">'+esc(field.explain)+'</p>':'')+'</div>';
+ let photos="";
+ if(field.photo!=="never"&&example){
+  const paths=[["ok",example.ok],["nok",example.nok]].filter(x=>x[1]&&String(x[1]).startsWith("examples/")&&!String(x[1]).includes(".."));
+  if(paths.length)photos='<div class="custom-example-photos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">'+paths.map(([kind,path])=>'<figure style="margin:0;max-width:140px"><img src="./'+esc(path)+'" alt="Пример '+(kind==="ok"?"нормы":"отклонения")+'" loading="lazy" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in" onclick="window.open(this.src,\'_blank\')"><figcaption class="muted">'+(kind==="ok"?"Норма":"Отклонение")+'</figcaption></figure>').join("")+'</div>';
+ }
+ return '<div class="form-group" style="margin:12px 0"><label for="'+id+'">'+label+(field.required?' *':'')+'</label>'+control+(field.hint?'<small>'+esc(field.hint)+'</small>':'')+(field.explain?'<p class="muted">'+esc(field.explain)+'</p>':'')+photos+'</div>';
 }
 async function renderCustomDeveloperChecklist(config,template){
  if(!session?.user?.id){return;}
@@ -618,6 +630,7 @@ async function renderCustomDeveloperChecklist(config,template){
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  activeView="checklists";
  const linked=(template.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)).filter(Boolean);
+ const exampleIndex=await loadPublishedChecklistExamples();
  const storageKey=customChecklistStorageKey(template);
  let draft={answers:{},general:{},status:"working"};
  try{draft=JSON.parse(localStorage.getItem(storageKey)||"null")||draft;}catch(e){}
@@ -638,20 +651,21 @@ async function renderCustomDeveloperChecklist(config,template){
  const groups=[...(Array.isArray(template.fields)&&template.fields.length?[{id:"__general",title:"Общие поля",layout:{blocks:["Общие данные"],count:1},fields:template.fields}]:[]),...linked];
  if(!groups.length)groups.push({id:"general",title:"Проверка",layout:{blocks:["Основная проверка"],count:1},fields:[]});
  fields.innerHTML=groups.map(eq=>{
-  const blocks=Array.isArray(eq.layout?.blocks)&&eq.layout.blocks.length?eq.layout.blocks:["Проверка"];
-  const count=Math.max(1,Math.min(100,Number(eq.layout?.count)||blocks.length||1));
+  const configuredBlocks=Array.isArray(eq.layout?.blocks)?eq.layout.blocks:[];
+  const count=Math.max(1,Math.min(100,configuredBlocks.length||Number(eq.layout?.count)||1));
+  const blocks=configuredBlocks.length?configuredBlocks:Array.from({length:count},(_,n)=>"Точка "+(n+1));
   const fieldDefs=Array.isArray(eq.fields)?eq.fields:[];
   if(!fieldDefs.length)return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title)+'</h3></div><div class="panel-body"><div class="empty">Для этого оборудования разработчик ещё не добавил поля проверки.</div></div></div>';
   return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title||"Оборудование")+'</h3></div><div class="panel-body">'+Array.from({length:count},(_,n)=>{
    const block=blocks[n]||("Точка "+(n+1));
-   return '<section style="padding:10px 0;border-bottom:1px solid var(--border,#ddd)"><h4>'+esc(block)+'</h4>'+fieldDefs.map(f=>customChecklistInput(f,eq.id+"__"+n+"__"+(f.key||f.label),draft.answers?.[eq.id+"__"+n+"__"+(f.key||f.label)])).join("")+'</section>';
+   return '<section style="padding:10px 0;border-bottom:1px solid var(--border,#ddd)"><h4>'+esc(block)+'</h4>'+fieldDefs.map(f=>customChecklistInput(f,eq.id+"__"+n+"__"+(f.key||f.label),draft.answers?.[eq.id+"__"+n+"__"+(f.key||f.label)],exampleIndex["cx|"+eq.id+"|"+f.key])).join("")+'</section>';
   }).join("")+'</div></div>';
  }).join("");
  const calcDefs=[];
  (Array.isArray(template.fields)?template.fields:[]).forEach(f=>calcDefs.push({key:"__general__0__"+(f.key||f.label),field:f}));
  linked.forEach(eq=>{
-  const blocks=Array.isArray(eq.layout?.blocks)&&eq.layout.blocks.length?eq.layout.blocks:["Проверка"];
-  const count=Math.max(1,Math.min(100,Number(eq.layout?.count)||blocks.length||1));
+  const blocks=Array.isArray(eq.layout?.blocks)?eq.layout.blocks:[];
+  const count=Math.max(1,Math.min(100,blocks.length||Number(eq.layout?.count)||1));
   for(let n=0;n<count;n++)(eq.fields||[]).forEach(f=>calcDefs.push({key:eq.id+"__"+n+"__"+(f.key||f.label),field:f}));
  });
  const calculateResult=()=>{
