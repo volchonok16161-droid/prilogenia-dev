@@ -1192,7 +1192,7 @@ function updateModePicker(){
     if(!btn||!label)return;
     if(!MODE){btn.style.display='none';return;}
     btn.style.display='';
-    label.textContent = MODE_NAMES[MODE]||MODE;
+    label.textContent = (typeof CUSTOM_CHECKLIST!=='undefined'&&CUSTOM_CHECKLIST&&CUSTOM_CHECKLIST.title)?CUSTOM_CHECKLIST.title:(MODE_NAMES[MODE]||MODE);
 }
 // ========================================================================
 // ДИАЛОГ "ПРОДОЛЖИТЬ / НОВЫЙ"
@@ -1944,8 +1944,11 @@ window.__setCustomChecklistContext=function(checklist,equipment){
  window.CUSTOM_CHECKLIST=checklist||null;
  window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
  LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
+ // Движок использует общий комплексный рендерер, но форма имеет собственную идентичность и хранилище.
  MODE="complex";window.__MODE__="complex";
  dialogShown=false;
+ updateModeTitle();
+ if(typeof updateModePicker==="function")updateModePicker();
 };
 
 })();
