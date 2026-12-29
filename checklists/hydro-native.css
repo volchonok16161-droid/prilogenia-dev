@@ -1700,3 +1700,11 @@
  #hydroChecklistRoot .mini-stat span{font-size:8px!important}
 }
 
+
+
+/* Dark-theme correction for the pinned statistics strip. */
+#hydroChecklistRoot[data-theme="dark"] .stat-bar{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 5px 16px rgba(0,0,0,.28)!important}
+#hydroChecklistRoot[data-theme="dark"] .stat-bar .mini-stat,
+#hydroChecklistRoot[data-theme="dark"] .stat-bar .mini-stat b,
+#hydroChecklistRoot[data-theme="dark"] .stat-bar .mini-stat span{color:var(--ink)!important}
+#hydroChecklistRoot[data-theme="dark"] .stat-bar .mini-stat{border-color:var(--line)!important}
