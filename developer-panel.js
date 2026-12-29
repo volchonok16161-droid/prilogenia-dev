@@ -32,6 +32,7 @@ function renderEditor(){
  const scope=$('dpEditor').querySelector('[data-prop="scope"]');scope.value=item.layout?.scope||'all';
  $('dpEditor').querySelectorAll('[data-prop]').forEach(el=>el.addEventListener('change',()=>{const p=el.dataset.prop;if(p==='scope')item.layout.scope=el.value;else if(p==='count')item.layout.count=Math.max(1,Number(el.value)||1);else if(p==='blocks')item.layout.blocks=el.value.split('\n').map(s=>s.trim()).filter(Boolean);else item[p]=el.value;dirty=true;}));
  $('dpAddField').onclick=()=>{item.fields=item.fields||[];item.fields.push({key:uid('f'),label:'Новое поле',type:'select',options:['Да','Нет'],ok:['Да'],photo:'deviation',calc:true});dirty=true;renderEditor();};
+ $('dpFields').querySelectorAll('[data-row]').forEach(row=>{const sel=row.querySelector('[data-field="type"]');if(sel)sel.value=item.fields[Number(row.dataset.row)]?.type||'select';});
  $('dpFields').querySelectorAll('[data-field]').forEach(el=>el.addEventListener('change',()=>{const f=item.fields[Number(el.closest('[data-row]').dataset.row)],p=el.dataset.field;if(p==='options'||p==='ok')f[p]=el.value.split(',').map(s=>s.trim()).filter(Boolean);else if(p==='calc')f.calc=el.checked;else f[p]=el.value;dirty=true;}));
  $('dpFields').querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{item.fields.splice(Number(b.dataset.remove),1);dirty=true;renderEditor();});
  $('dpDelete').onclick=()=>{if(confirm('Удалить оборудование?')){cfg.equipment.splice(selected,1);selected=Math.max(0,selected-1);dirty=true;renderList();renderEditor();}};
