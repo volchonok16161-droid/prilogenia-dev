@@ -36,7 +36,7 @@ Deno.serve(async(req:Request)=>{
  if(profileError||profile?.role!=="developer")return json({error:"Публикация доступна только разработчику"},403);
  let body:Record<string,unknown>;try{body=await req.json();}catch{return json({error:"Некорректный JSON"},400);}
  const headers={"Authorization":"Bearer "+githubToken,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"prilogenia-dev-config-publisher"};
- const action=body.action==="examples"?"examples":"config";
+ const action=body.action==="examples"?"examples":body.action==="risk"?"risk":"config";
  if(action==="risk"){
   const data=typeof body.dataBase64==="string"?body.dataBase64:"";
   if(!data||data.length>5_000_000||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))return json({error:"Файл Excel отсутствует или превышает лимит 3,5 МБ"},400);
