@@ -158,6 +158,56 @@ function renderRisk(){
  const knownDepots=new Set();
  if(placesWs){for(let rr=1;rr<=placesWs.rowCount;rr++){const value=riskCellValue(placesWs.getCell(rr,1)).trim();if(!value)continue;if(rr===1&&/(приписк|депо)/i.test(value))continue;knownDepots.add(norm(value));}}
  const seen=new Map();
+ const checklistSheets=[['Комплексный','Комплексный'],['КМБ','КМБ'],['ТТ','ТТ'],['БИ','БИ'],['Гидродемпферы','Гидродемпферы']];
+ const registryCache=new Map();
+ const readRegistry=sheetName=>{
+  if(registryCache.has(sheetName))return registryCache.get(sheetName);
+  const registryWs=ws.workbook.getWorksheet(sheetName),entries=[];
+  if(!registryWs){registryCache.set(sheetName,null);return null;}
+  let header=1,cols={series:-1,number:-1};
+  const headerNorm=v=>String(v||'').toLowerCase().replace(/ё/g,'е').replace(/[^а-яa-z0-9№]/g,'');
+  for(let rr=1;rr<=Math.min(registryWs.rowCount,10);rr++){
+   const found={series:-1,number:-1};
+   registryWs.getRow(rr).eachCell({includeEmpty:true},(cell,col)=>{
+    const value=headerNorm(riskCellValue(cell));
+    if(found.series<0&&/сери/.test(value))found.series=col;
+    if(found.number<0&&/(номер|№)/.test(value))found.number=col;
+   });
+   if(found.number>=0){header=rr;cols=found;break;}
+  }
+  if(cols.number<0)cols={series:1,number:2};
+  for(let rr=header+1;rr<=registryWs.rowCount;rr++){
+   const ser=cols.series>=1?riskCellValue(registryWs.getCell(rr,cols.series)).trim():'';
+   const num=cols.number>=1?riskCellValue(registryWs.getCell(rr,cols.number)).trim():'';
+   if(ser||num)entries.push({series:normSeries(ser),number:num});
+  }
+  registryCache.set(sheetName,entries);return entries;
+ };
+ const splitNumbers=v=>String(v||'').split(/[;,\\s]+/).filter(Boolean);
+ const registryMatches=(cell,n)=>{
+  const candidate=String(n);
+  for(const part of splitNumbers(cell)){
+   if(part===candidate)return true;
+   const range=/^(\\d+)\\s*[-–—]\\s*(\\d+)$/.exec(part);
+   if(range&&Number(candidate)>=Number(range[1])&&Number(candidate)<=Number(range[2]))return true;
+  }
+  return !cell;
+ };
+ const checkNumberCoverage=(sheetName,seriesValue,numberValue)=>{
+  const registry=readRegistry(sheetName);if(!registry)return null;
+  const targetSeries=seriesValue?normSeries(seriesValue):'';
+  const tokens=splitNumbers(numberValue),results=[];
+  for(const token of tokens){
+   const range=/^(\\d+)[-–—](\\d+)$/.exec(token);
+   const from=range?Number(range[1]):Number(token),to=range?Number(range[2]):Number(token);
+   let found=false;
+   for(let n=from;n<=to&&n-from<=20000;n++){
+    if(registry.some(entry=>(!targetSeries||entry.series===targetSeries)&&registryMatches(entry.number,n))){found=true;break;}
+   }
+   results.push({token,found});
+  }
+  return results;
+ };
  for(let r=schema.header+1;r<=ws.rowCount;r++){
   const get=k=>c[k]>=1?riskCellValue(ws.getCell(r,c[k])).trim():'';
   const sheet=get('sheet'),series=get('series'),number=get('number'),depot=get('depot'),mode=get('mode'),nodes=get('nodes');
@@ -170,6 +220,14 @@ function renderRisk(){
   if(depot&&placesWs&&knownDepots.size&&!knownDepots.has(norm(depot)))warnings.push(row+'приписка «'+depot+'» отсутствует в справочнике листа «Места осмотра»; правило может не сработать.');
   if(mode&&!/^(только|кроме|исключить|искл|без|не\\s)/i.test(norm(mode)))errors.push(row+'неизвестное действие «'+mode+'»; используйте «Только» или «Кроме».');
   if(number){
+   const selectedSheets=sheet?checklistSheets.filter(([label])=>norm(label)===norm(sheet)).map(x=>x[1]):checklistSheets.map(x=>x[1]);
+   if(series||selectedSheets.length){
+    const checks=selectedSheets.map(name=>({name,coverage:checkNumberCoverage(name,series,number)})).filter(x=>x.coverage);
+    if(checks.length){
+     const allFound=checks.some(x=>x.coverage.every(y=>y.found));
+     if(!allFound)warnings.push(row+'номера «'+number+'» не найдены в реестре локомотивов'+(series?' для серии '+series:'')+' на выбранном листе'+(sheet?' «'+sheet+'»':'ах чек-листов')+'. Проверьте правило.');
+    }
+   }
    const parts=number.split(/[;,\\s]+/).filter(Boolean);
    for(const part of parts){
     const range=/^(\\d+)[-–—](\\d+)$/.exec(part);
