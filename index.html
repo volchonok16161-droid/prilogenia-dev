@@ -668,6 +668,7 @@ async function renderChecklists(){
   if($("content")!==contentNode||activeView!=="checklists")return;
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
   if(!grid)return;
+  (config.nativeChecklists||[]).forEach(item=>{const card=grid.querySelector('[data-native-checklist="'+item.mode+'"]');if(!card)return;const h=card.querySelector('h2'),p=card.querySelector('p');if(h&&item.title)h.textContent=item.title;if(p&&item.subtitle)p.textContent=item.subtitle;});
   const customCards=config.checklists.map((item,index)=>{
    const linked=(item.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
@@ -850,7 +851,9 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
- const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
+ let nativeEditorConfig=null;if(!customTemplate){try{const published=customConfig||await loadPublishedDeveloperConfig();nativeEditorConfig=(published.nativeChecklists||[]).find(x=>x.mode===mode)||null;}catch(e){console.warn('Не удалось загрузить настройки встроенного чек-листа:',e.message||e);}}
+ const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:nativeEditorConfig?[nativeEditorConfig.title||titles[mode][0],nativeEditorConfig.subtitle||titles[mode][1]]:titles[mode];
+ window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=nativeEditorConfig;
  $("content").innerHTML='<div class="loading">Загружаем форму…</div>';
  
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
@@ -900,6 +903,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
    const css=document.createElement("link");css.id=mode+"NativeCss";css.rel="stylesheet";css.href="./checklists/"+mode+"-native.css";document.head.appendChild(css);
   }
   window.__MODE__=mode;
+  window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=nativeEditorConfig;
   if(!nativeChecklistScripts[mode]){
    // Основной интерфейс чек-листа не должен зависеть от доступности CDN ExcelJS.
    // Сначала запускаем сам чек-лист; библиотеку экспорта загружаем отдельно.
@@ -920,6 +924,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
 
 async function renderBiChecklist(){
  window.__MODE__="bi";
+ try{const published=await loadPublishedDeveloperConfig();window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=(published.nativeChecklists||[]).find(x=>x.mode==='bi')||null;}catch(e){window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=null;console.warn('Не удалось загрузить настройки БИ:',e.message||e);}
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  activeView="checklists";
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
