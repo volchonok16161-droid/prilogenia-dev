@@ -295,3 +295,13 @@
 .dp-wizard-choice span{display:grid;gap:4px}.dp-wizard-choice small{color:var(--dp-muted,#718096);font-size:12px}
 .dp-wizard-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid var(--dp-border,#d7dee8)}
 @media(max-width:600px){.dp-wizard-equipment{grid-template-columns:1fr}.dp-wizard-actions{position:sticky;bottom:0;background:var(--dp-panel-bg,#fff);padding:12px 0 calc(12px + env(safe-area-inset-bottom));}.dp-wizard-actions button{flex:1;min-height:46px}}
+
+
+/* Built-in checklist editor: visually group existing checks by equipment */
+#devPanel .dp-native-group{margin:14px 0 18px;padding:12px;border:1px solid var(--line,#dbe3ec);border-radius:12px;background:var(--panel2,#f7f9fc)}
+#devPanel .dp-native-group>h4{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;font-size:14px;font-weight:750;color:var(--ink,#17283d)}
+#devPanel .dp-native-group>h4 span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 7px;border-radius:20px;background:var(--panel,#fff);border:1px solid var(--line,#dbe3ec);font-size:11px;color:var(--muted,#596b7d)}
+#devPanel .dp-native-group>.dp-field{margin:9px 0;background:var(--panel,#fff)}
+:root[data-theme="dark"] #devPanel .dp-native-group{background:var(--panel2,#202f3e);border-color:var(--line,#344454)}
+:root[data-theme="dark"] #devPanel .dp-native-group>.dp-field{background:var(--panel,#172432)}
+@media(max-width:720px){#devPanel .dp-native-group{padding:9px;margin:10px 0 14px}#devPanel .dp-native-group>h4{font-size:13px}}
