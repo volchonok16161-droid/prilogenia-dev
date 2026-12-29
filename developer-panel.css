@@ -93,3 +93,50 @@
 :root[data-theme="dark"] #devPanel .dp-home-ok{background:#20382e;border-color:#365f4c;color:#a6e1bf}
 @media(max-width:720px){#devPanel .dp-home-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#devPanel .dp-home-stat{padding:11px}#devPanel .dp-home-stat b{font-size:22px}#devPanel .dp-home-grid{gap:7px}#devPanel .dp-home-card{min-height:160px;padding:11px}#devPanel .dp-home-head{margin-bottom:13px}#devPanel .dp-home-mark{flex-basis:44px;height:44px}}
 @media(max-width:390px){#devPanel .dp-home-grid{grid-template-columns:1fr}#devPanel .dp-home-card{min-height:135px}}
+
+/* Единая цветовая схема панели разработчика */
+#devPanel{background:var(--bg,#f3f6fa);color:var(--ink,#17283d);color-scheme:light}
+#devPanel .dp-layout{background:var(--bg,#f3f6fa)}
+#devPanel .dp-side,#devPanel .dp-card,#devPanel .dp-home-stat,
+#devPanel .dp-home-card,#devPanel .dp-home-status-card{background:var(--panel,#fff);color:var(--ink,#17283d);border-color:var(--line,#dbe3ec)}
+#devPanel .dp-nav-item{color:var(--ink,#17283d)}
+#devPanel .dp-nav-item small,#devPanel .dp-home-card-desc,
+#devPanel .dp-home-status-card small{color:var(--muted,#718096)}
+#devPanel .dp-list button.active{background:var(--surface-hover,#eaf3fc);color:var(--focus,#075aa7)}
+#devPanel .dp-field{background:var(--panel2,#f7f9fc);border-color:var(--line,#dbe3ec)}
+#devPanel input,#devPanel select,#devPanel textarea{background:var(--panel2,#f7f9fc);color:var(--ink,#17283d);border-color:var(--line,#dbe3ec)}
+#devPanel input::placeholder,#devPanel textarea::placeholder{color:var(--muted,#718096);opacity:1}
+#devPanel button:focus-visible,#devPanel input:focus-visible,
+#devPanel select:focus-visible,#devPanel textarea:focus-visible{outline:2px solid var(--focus,#2d78b7);outline-offset:2px}
+#devPanel .dp-risk-table thead th{background:var(--panel2,#edf2f7);color:var(--ink,#17283d)}
+#devPanel .dp-risk-table tbody th{background:var(--panel,#fff);color:var(--ink,#17283d)}
+#devPanel .dp-home-issue{background:#fff7f6;color:#923b34}
+#devPanel .dp-home-warning{background:#fffaf0;color:#805b17}
+#devPanel .dp-home-ok{background:#f4fbf7;color:#236747}
+:root[data-theme="dark"] #devPanel{color-scheme:dark;background:var(--bg,#101923);color:var(--ink,#e7edf4)}
+:root[data-theme="dark"] #devPanel .dp-layout{background:var(--bg,#101923)}
+:root[data-theme="dark"] #devPanel .dp-side,
+:root[data-theme="dark"] #devPanel .dp-card,
+:root[data-theme="dark"] #devPanel .dp-home-stat,
+:root[data-theme="dark"] #devPanel .dp-home-card,
+:root[data-theme="dark"] #devPanel .dp-home-status-card{background:var(--panel,#1a2734);color:var(--ink,#e7edf4);border-color:var(--line,#344454)}
+:root[data-theme="dark"] #devPanel .dp-nav-item{color:var(--ink,#e7edf4)}
+:root[data-theme="dark"] #devPanel .dp-nav-item small,
+:root[data-theme="dark"] #devPanel .dp-home-card-desc,
+:root[data-theme="dark"] #devPanel .dp-home-status-card small{color:var(--ink-dim,#a1b1c2)}
+:root[data-theme="dark"] #devPanel .dp-nav-item:hover{background:#25394d!important}
+:root[data-theme="dark"] #devPanel .dp-nav-item.active{background:#263f58!important;color:#a9d2fa;border-color:#3e607e!important}
+:root[data-theme="dark"] #devPanel .dp-nav-icon,
+:root[data-theme="dark"] #devPanel .dp-home-mark,
+:root[data-theme="dark"] #devPanel .dp-home-card-icon{background:#29445d;color:#a9d4fa}
+:root[data-theme="dark"] #devPanel .dp-field{background:var(--panel2,#202f3e);border-color:var(--line,#344454)}
+:root[data-theme="dark"] #devPanel input,
+:root[data-theme="dark"] #devPanel select,
+:root[data-theme="dark"] #devPanel textarea{background:var(--panel2,#202f3e);color:var(--ink,#e7edf4);border-color:#42566a}
+:root[data-theme="dark"] #devPanel input::placeholder,
+:root[data-theme="dark"] #devPanel textarea::placeholder{color:#8fa1b2}
+:root[data-theme="dark"] #devPanel .dp-risk-table thead th,
+:root[data-theme="dark"] #devPanel .dp-risk-table tbody th{background:var(--panel2,#202f3e);color:var(--ink,#e7edf4)}
+:root[data-theme="dark"] #devPanel .dp-home-issue{background:#382a2a;border-color:#704441;color:#ffc2bb}
+:root[data-theme="dark"] #devPanel .dp-home-warning{background:#382f20;border-color:#705b32;color:#f5d48e}
+:root[data-theme="dark"] #devPanel .dp-home-ok{background:#20382e;border-color:#365f4c;color:#a6e1bf}
