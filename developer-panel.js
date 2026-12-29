@@ -4,7 +4,7 @@ const KEY='cabinet_developer_config_v1';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'_'+(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,10):Math.random().toString(36).slice(2,12));
-let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='';
+let cfg={version:2,equipment:[],checklists:[]},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false;
 function auth(){const a=window.__CABINET_AUTH__;return a&&a.userId&&a.role==='developer';}
 function status(s){$('dpStatus').textContent=s;}
 function clone(v){return JSON.parse(JSON.stringify(v));}
@@ -62,6 +62,41 @@ function renderExamples(){
  $('dpEditor').querySelectorAll('[data-ex-upload]').forEach(el=>el.onchange=async()=>{const f=el.files&&el.files[0];if(!f)return;if(f.type!=='image/jpeg'){alert('Выберите JPEG-файл.');el.value='';return;}if(f.size>3500000){alert('Размер фото не должен превышать 3,5 МБ.');el.value='';return;}el.disabled=true;status('Загрузка фото…');try{await publishExample(el.dataset.exUpload,el.dataset.side,f);}catch(e){status('Ошибка публикации фото: '+(e.message||e));alert('Не удалось опубликовать фото: '+(e.message||e));}finally{el.disabled=false;}});
  $('dpEditor').querySelectorAll('[data-ex-remove]').forEach(el=>el.onclick=async()=>{el.disabled=true;try{await removeExample(el.dataset.exRemove,el.dataset.side);}catch(e){status('Ошибка удаления: '+(e.message||e));alert('Не удалось удалить фото: '+(e.message||e));}finally{el.disabled=false;}});
 }
+async function ensureExcelJS(){
+ if(window.ExcelJS)return window.ExcelJS;
+ await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';script.onload=resolve;script.onerror=()=>reject(Error('Не удалось загрузить ExcelJS'));document.head.appendChild(script);});
+ if(!window.ExcelJS)throw Error('Библиотека ExcelJS не загрузилась');return window.ExcelJS;
+}
+async function loadRiskWorkbook(file){
+ const ExcelJS=await ensureExcelJS();let buffer;
+ if(file)buffer=await file.arrayBuffer();
+ else{const response=await fetch('./checklists/zona_riska.xlsx?v='+Date.now(),{cache:'no-store'});if(!response.ok)throw Error('Не удалось загрузить checklists/zona_riska.xlsx');buffer=await response.arrayBuffer();}
+ const wb=new ExcelJS.Workbook();await wb.xlsx.load(buffer);if(!wb.worksheets.length)throw Error('В книге нет листов');
+ riskWb=wb;riskSheet=wb.worksheets[0].name;riskPage=0;riskDirty=false;renderRisk();
+ status('Книга загружена · листов: '+wb.worksheets.length);
+}
+function riskCellValue(cell){if(cell.value==null)return '';if(typeof cell.value==='object')return cell.text||'';return String(cell.value);}
+function renderRisk(){
+ if(!riskWb){$('dpEditor').innerHTML='<div class="dp-card"><h3>Справочник зон риска и локомотивов</h3><p>Загрузите текущую книгу <b>checklists/zona_riska.xlsx</b>. Все листы и их структура сохраняются; можно менять значения ячеек, добавлять строки и публиковать обновлённую книгу.</p><button id="dpRiskLoad" type="button">Загрузить опубликованную книгу</button><label style="display:block;margin-top:12px">Или открыть файл Excel с устройства<input id="dpRiskFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label></div>'; 
+ $('dpRiskLoad').onclick=async()=>{try{status('Загрузка книги…');await loadRiskWorkbook();}catch(e){status('Ошибка: '+e.message);alert(e.message);}};
+ $('dpRiskFile').onchange=async()=>{const file=$('dpRiskFile').files[0];if(file)try{await loadRiskWorkbook(file);}catch(e){alert(e.message);}};return;}
+ const ws=riskWb.getWorksheet(riskSheet)||riskWb.worksheets[0];riskSheet=ws.name;
+ const totalRows=ws.rowCount||0,totalCols=Math.min(ws.columnCount||0,24),pageSize=60,pages=Math.max(1,Math.ceil(totalRows/pageSize)),start=riskPage*pageSize+1,end=Math.min(totalRows,start+pageSize-1);
+ const summaries=riskWb.worksheets.map(sh=>'<option value="'+esc(sh.name)+'" '+(sh.name===riskSheet?'selected':'')+'>'+esc(sh.name)+' · '+sh.rowCount+' строк</option>').join('');
+ let table='<div class="dp-risk-table-wrap"><table class="dp-risk-table"><thead><tr><th>Строка</th>'+Array.from({length:totalCols},(_,c)=>'<th>'+c+1+'</th>').join('')+'</tr></thead><tbody>';
+ for(let r=start;r<=end;r++){table+='<tr><th>'+r+'</th>';for(let c=1;c<=totalCols;c++){const cell=ws.getCell(r,c),v=riskCellValue(cell),locked=cell.value&&typeof cell.value==='object'&&('formula'in cell.value||'sharedFormula'in cell.value);table+='<td><input data-risk-r="'+r+'" data-risk-c="'+c+'" value="'+esc(v)+'" '+(locked?'disabled title="Формула — редактирование отключено"':'')+'></td>';}table+='</tr>';}
+ table+='</tbody></table></div>';
+ $('dpEditor').innerHTML='<div class="dp-card"><h3>Зоны риска · справочник локомотивов · пробег</h3><p>Редактируется исходная Excel-книга целиком. Листы «Комплексный», «КМБ», «ТТ», «БИ», «Гидродемпферы» задают списки локомотивов и приписок; «Узлы» — правила осмотра; «Места осмотра» — площадки; «Пробег» — минимальные значения. Остальные листы также сохраняются.</p><div class="dp-grid"><div><label>Лист Excel</label><select id="dpRiskSheet">'+summaries+'</select></div><div><label>Файл</label><div><button id="dpRiskReload" type="button">Перезагрузить с сайта</button> <button id="dpRiskImport" type="button">Открыть файл</button><input id="dpRiskFile2" type="file" accept=".xlsx" hidden></div></div></div><p class="muted">'+esc(ws.name)+' · '+totalRows+' строк · '+totalCols+' столбцов · страница '+(riskPage+1)+'/'+pages+(riskDirty?' · есть несохранённые изменения':'')+'</p><div style="display:flex;gap:8px;align-items:center;margin:10px 0"><button id="dpRiskPrev" type="button" '+(riskPage===0?'disabled':'')+'>← Назад</button><button id="dpRiskNext" type="button" '+(riskPage>=pages-1?'disabled':'')+'>Далее →</button><button id="dpRiskExport" type="button">Скачать Excel</button><button id="dpRiskPublish" class="primary" type="button">Опубликовать книгу</button></div></div>'+table+'<div class="dp-card"><p class="muted">Показаны строки '+start+'–'+end+'. Формульные ячейки заблокированы. После публикации приложение перечитает обновлённую книгу при следующем открытии чек-листа.</p></div>';
+ $('dpRiskSheet').onchange=()=>{riskSheet=$('dpRiskSheet').value;riskPage=0;renderRisk();};
+ $('dpRiskPrev').onclick=()=>{riskPage=Math.max(0,riskPage-1);renderRisk();};
+ $('dpRiskNext').onclick=()=>{riskPage=Math.min(pages-1,riskPage+1);renderRisk();};
+ $('dpRiskReload').onclick=async()=>{if(riskDirty&&!confirm('Отбросить несохранённые изменения и загрузить опубликованную книгу?'))return;try{await loadRiskWorkbook();}catch(e){alert(e.message);}};
+ $('dpRiskImport').onclick=()=>$('dpRiskFile2').click();
+ $('dpRiskFile2').onchange=async()=>{const file=$('dpRiskFile2').files[0];if(file)try{await loadRiskWorkbook(file);}catch(e){alert(e.message);}};
+ $('dpEditor').querySelectorAll('[data-risk-r]').forEach(input=>input.onchange=()=>{const cell=ws.getCell(Number(input.dataset.riskR),Number(input.dataset.riskC)),old=cell.value,v=input.value;cell.value=typeof old==='number'&&v.trim()!==''&&Number.isFinite(Number(v))?Number(v):v;riskDirty=true;status('Изменения книги пока не опубликованы');});
+ $('dpRiskExport').onclick=async()=>{try{const buf=await riskWb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='zona_riska.xlsx';a.click();URL.revokeObjectURL(url);}catch(e){alert('Не удалось сформировать Excel: '+e.message);}};
+ $('dpRiskPublish').onclick=async()=>{const btn=$('dpRiskPublish');btn.disabled=true;try{const buf=await riskWb.xlsx.writeBuffer();if(buf.byteLength>3500000)throw Error('Размер книги после сохранения превышает 3,5 МБ');let binary='';const bytes=new Uint8Array(buf);for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));const dataBase64=btoa(binary);const client=window.__CABINET_SUPABASE__;if(!client)throw Error('Нет подключения к авторизации Supabase');status('Публикация Excel…');const {data,error}=await client.functions.invoke('developer-config-publish',{body:{action:'risk',dataBase64}});if(error)throw error;if(!data?.ok)throw Error(data?.error||'Публикация книги не выполнена');riskDirty=false;status('Книга опубликована · '+(data.commit||'commit').slice(0,10));renderRisk();}catch(e){status('Ошибка публикации Excel: '+e.message);alert('Не удалось опубликовать книгу: '+e.message);}finally{btn.disabled=false;}};
+}
 function list(){return kind==='equipment'?cfg.equipment:kind==='checklists'?cfg.checklists:[];}
 function renderList(){
  const arr=list();$('dpListTitle').textContent=kind==='equipment'?'Оборудование':'Чек-листы';$('dpListTitle').style.display=kind==='examples'?'none':'';$('dpList').style.display=kind==='examples'?'none':'';$('dpAdd').style.display=kind==='examples'?'none':'';
@@ -71,6 +106,7 @@ function renderList(){
 function fieldInput(label,value,attr){return '<div><label>'+label+'</label><input '+(attr||'')+' value="'+esc(value||'')+'"></div>';}
 function renderEditor(){
  if(kind==='examples'){renderExamples();return;}
+ if(kind==='risk'){renderRisk();return;}
  const arr=list(),item=arr[selected];
  if(!item){$('dpEditor').innerHTML='<div class="dp-card"><h3>Пока нет элементов</h3><p>Создайте первый элемент кнопкой слева.</p></div>';return;}
  if(kind==='equipment'){
@@ -106,13 +142,14 @@ function bind(){
  $('dpKindEquipment').onclick=()=>{kind='equipment';selected=0;render();};
  $('dpKindChecklists').onclick=()=>{kind='checklists';selected=0;render();};
  $('dpKindExamples').onclick=async()=>{kind='examples';render();status('Загрузка фото-примеров…');try{await loadExamples();renderExamples();status('Фото-примеры загружены');}catch(e){status('Ошибка загрузки примеров: '+e.message);}};
+ $('dpKindRisk').onclick=async()=>{kind='risk';render();if(!riskWb)try{status('Загрузка книги Excel…');await loadRiskWorkbook();}catch(e){status('Ошибка загрузки книги: '+e.message);$('dpEditor').innerHTML='<div class=\"dp-card\"><p>Не удалось загрузить книгу: '+esc(e.message)+'</p><button id=\"dpRiskRetry\">Повторить</button></div>';$('dpRiskRetry').onclick=()=>loadRiskWorkbook().catch(x=>alert(x.message));}};
  $('dpAdd').onclick=()=>{if(kind==='equipment')cfg.equipment.push({id:uid('eq'),title:'Новое оборудование',checklists:[],layout:{scope:'all',blocks:['Точка 1'],count:1},fields:[]});else cfg.checklists.push({id:uid('ck'),title:'Новый чек-лист',subtitle:'',icon:'📋',sheet:'',equipment:[]});selected=list().length-1;dirty=true;render();};
  $('dpSave').onclick=save;$('dpPublish').onclick=publish;$('dpExport').onclick=download;$('dpImport').onclick=()=>$('dpFile').click();
  $('dpFile').onchange=()=>{if($('dpFile').files[0])importFile($('dpFile').files[0]);$('dpFile').value='';};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('devPanel').classList.contains('open'))close();});
 }
 function mount(){
- if(!$('devPanelFab')){document.body.insertAdjacentHTML('beforeend','<button id="devPanelFab" type="button">🛠 Разработчик</button><section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button><button id="dpKindExamples">Фото-примеры</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
+ if(!$('devPanelFab')){document.body.insertAdjacentHTML('beforeend','<button id="devPanelFab" type="button">🛠 Разработчик</button><section id="devPanel" role="dialog" aria-modal="true" aria-label="Панель разработчика"><div class="dp-top"><strong>Панель разработчика · Конструктор</strong><span class="dp-status" id="dpStatus"></span><button id="dpSave" class="primary">Сохранить черновик</button><button id="dpPublish" class="primary">Опубликовать на GitHub</button><button id="dpExport">Экспорт JSON</button><button id="dpImport">Импорт JSON</button><button id="dpClose">Закрыть</button><input id="dpFile" type="file" accept=".json,application/json" hidden></div><div class="dp-layout"><aside class="dp-side"><div class="dp-tabs"><button id="dpKindEquipment" class="primary">Оборудование</button><button id="dpKindChecklists">Чек-листы</button><button id="dpKindExamples">Фото-примеры</button><button id="dpKindRisk">Зоны риска / локомотивы</button></div><h3 id="dpListTitle">Оборудование</h3><div id="dpList" class="dp-list"></div><button id="dpAdd" class="primary" style="width:100%;margin-top:8px">＋ Добавить</button></aside><main id="dpEditor" class="dp-main"></main></div></section>');}
  bind();load().then(()=>{status('Конфигурация готова');});
  const update=()=>{$('devPanelFab').classList.toggle('show',auth());};
  update();setInterval(update,1500);
