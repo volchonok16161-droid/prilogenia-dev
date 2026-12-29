@@ -41,7 +41,7 @@ Deno.serve(async(req:Request)=>{
   const key=typeof body.key==="string"?body.key:"";
   const side=body.side==="ok"||body.side==="nok"?body.side:"";
   const operation=body.operation==="remove"?"remove":"save";
-  if(!key||key.length>180||!side||!/^[a-z0-9_:-]+\\|[a-z0-9_:-]+\\|[a-z0-9_:-]+$/i.test(key))return json({error:"Некорректный ключ фото-примера"},400);
+  if(!key||key.length>180||!side||!/^[a-z0-9_:-]+\|[a-z0-9_:-]+\|[a-z0-9_:-]+$/i.test(key))return json({error:"Некорректный ключ фото-примера"},400);
   const indexUrl="https://api.github.com/repos/volchonok16161-droid/prilogenia-dev/contents/examples.json";
   const current=await fetch(indexUrl+"?ref=main",{headers});
   if(!current.ok)return json({error:"Не удалось прочитать индекс фото-примеров"},502);
@@ -62,7 +62,7 @@ Deno.serve(async(req:Request)=>{
    index.items[key]=index.items[key]||{};index.items[key][side]=path;
   }
   index.version=1;index.updated=new Date().toISOString();
-  const serialized=JSON.stringify(index,null,2)+"\\n";
+  const serialized=JSON.stringify(index,null,2)+"\n";
   if(new TextEncoder().encode(serialized).length>500000)return json({error:"Индекс фото-примеров слишком большой"},413);
   const update=await fetch(indexUrl,{method:"PUT",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify({message:operation==="remove"?"Удаление фото-примера":"Публикация фото-примера",content:base64Utf8(serialized),sha:currentFile.sha,branch:"main"})});
   if(!update.ok){console.error("Examples index update failed",update.status,(await update.text()).slice(0,300));return json({error:"Не удалось обновить индекс фото-примеров. Изображение могло загрузиться, повторите действие после обновления."},502);}
