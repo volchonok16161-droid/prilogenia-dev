@@ -1301,3 +1301,11 @@
  #biChecklistRoot .mini-stat b{font-size:13px!important}
  #biChecklistRoot .mini-stat span{font-size:8px!important}
 }
+
+
+/* Dark-theme correction for the pinned statistics strip. */
+#biChecklistRoot[data-theme="dark"] .stat-bar{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 5px 16px rgba(0,0,0,.28)!important}
+#biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat,
+#biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat b,
+#biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat span{color:var(--ink)!important}
+#biChecklistRoot[data-theme="dark"] .stat-bar .mini-stat{border-color:var(--line)!important}
