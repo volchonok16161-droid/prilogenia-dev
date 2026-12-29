@@ -2,17 +2,17 @@
 #devPanelFab.show{display:block}
 #devPanel{position:fixed;inset:0;z-index:4200;display:none;flex-direction:column;background:var(--bg,#f3f6fa);color:var(--ink,#17283d);font:14px Inter,system-ui,sans-serif}
 #devPanel.open{display:flex}
-#devPanel .dp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:#102f50;color:white}
+#devPanel .dp-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(110deg,#102f50,#174d78);color:white;box-shadow:0 3px 14px #061b2d35;z-index:2}#devPanel .dp-top strong{font-size:15px;letter-spacing:-.01em}#devPanel .dp-top button{border-color:#ffffff38;background:#ffffff14;color:#fff}#devPanel .dp-top button.primary{background:#fff;color:#164b78;border-color:#fff}#devPanel .dp-top button:hover{background:#ffffff2b}#devPanel .dp-top button.primary:hover{background:#eaf4ff}
 #devPanel .dp-top strong{flex:1}
 #devPanel button,#devPanel input,#devPanel select,#devPanel textarea{font:inherit}
 #devPanel button{border:1px solid var(--line,#dbe3ec);border-radius:8px;padding:8px 11px;background:var(--panel,#fff);color:inherit;cursor:pointer}
 #devPanel button.primary{background:#0a5eb0;color:#fff;border-color:#0a5eb0}
-#devPanel .dp-layout{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:0;flex:1}
-#devPanel .dp-side{overflow:auto;padding:12px;background:var(--panel2,#edf2f7);border-right:1px solid var(--line,#dbe3ec)}
+#devPanel .dp-layout{display:grid;grid-template-columns:258px minmax(0,1fr);min-height:0;flex:1;background:var(--bg,#f3f6fa)}
+#devPanel .dp-side{overflow:auto;padding:16px 12px;background:var(--panel,#fff);border-right:1px solid var(--line,#dbe3ec)}
 #devPanel .dp-main{overflow:auto;padding:18px;min-width:0}
-#devPanel .dp-tabs{display:flex;gap:8px;margin-bottom:12px}
+#devPanel .dp-nav{display:grid;gap:5px}#devPanel .dp-nav-caption{padding:7px 10px 5px;color:#8292a4;font-size:10px;font-weight:800;letter-spacing:.12em}#devPanel .dp-nav-caption-spaced{margin-top:14px}#devPanel .dp-nav-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:1px solid transparent!important;border-radius:11px!important;background:transparent!important;text-align:left;transition:background .16s,border-color .16s,transform .16s}#devPanel .dp-nav-item:hover{background:#f2f7fc!important;transform:translateX(2px)}#devPanel .dp-nav-item.active{background:#eaf3fc!important;border-color:#d5e7f8!important;color:#075aa7;box-shadow:inset 3px 0 #2580cf}#devPanel .dp-nav-item>span:last-child{min-width:0}#devPanel .dp-nav-item b,#devPanel .dp-nav-item small{display:block}#devPanel .dp-nav-item b{font-size:13px;font-weight:750}#devPanel .dp-nav-item small{margin-top:3px;color:#8494a5;font-size:10px;line-height:1.35}#devPanel .dp-nav-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:10px;background:#edf4fb;font-size:17px}#devPanel .dp-side-divider{height:1px;background:var(--line,#dbe3ec);margin:16px 2px 12px}#devPanel .dp-tabs{display:flex;gap:8px;margin-bottom:12px;align-items:center}
 #devPanel .dp-list button{display:flex;width:100%;text-align:left;margin:5px 0;gap:8px}
-#devPanel .dp-list button.active{outline:2px solid #0a5eb0}
+#devPanel .dp-list button.active{outline:2px solid #0a5eb0;background:#eaf3fc;color:#075aa7}
 #devPanel .dp-card{background:var(--panel,#fff);border:1px solid var(--line,#dbe3ec);border-radius:12px;padding:14px;margin:0 0 12px}
 #devPanel .dp-card h3{margin:0 0 12px}
 #devPanel .dp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
@@ -23,7 +23,7 @@
 #devPanel .dp-field{border:1px solid var(--line,#dbe3ec);border-radius:10px;padding:12px;margin:10px 0;background:var(--panel2,#f8fafc)}
 #devPanel .dp-note{padding:10px;border-radius:8px;background:#fff4dc;color:#704b00;margin-bottom:12px}
 #devPanel .dp-status{font-size:12px;opacity:.85}
-@media(max-width:720px){#devPanel .dp-layout{grid-template-columns:1fr;grid-template-rows:minmax(110px,28%) minmax(0,1fr)}#devPanel .dp-side{border-right:0;border-bottom:1px solid var(--line,#dbe3ec)}#devPanel .dp-main{padding:12px}#devPanel .dp-top{padding:10px}#devPanelFab{left:8px;bottom:72px}}
+@media(max-width:720px){#devPanel .dp-layout{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}#devPanel .dp-side{padding:9px 10px;border-right:0;border-bottom:1px solid var(--line,#dbe3ec)}#devPanel .dp-nav{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 7px;scrollbar-width:thin}#devPanel .dp-nav-caption{display:none}#devPanel .dp-nav-item{flex:0 0 auto;width:auto;min-width:130px;padding:8px;border-color:var(--line,#dbe3ec)!important;background:var(--panel2,#f7f9fc)!important}#devPanel .dp-nav-item.active{background:#eaf3fc!important;border-color:#b9d4ed!important}#devPanel .dp-nav-icon{flex-basis:30px;height:30px}#devPanel .dp-nav-item small{display:none}#devPanel .dp-side-divider{margin:4px 2px 8px}#devPanel .dp-side h3{margin:0 0 7px;font-size:14px}#devPanel .dp-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:5px}#devPanel .dp-list button{flex:0 0 auto;width:auto;max-width:210px;margin:0}#devPanel #dpAdd{width:auto!important;margin-top:6px!important}#devPanel .dp-main{padding:12px}#devPanel .dp-top{padding:9px;gap:6px}#devPanel .dp-top strong{flex:1 1 100%;font-size:14px}#devPanel .dp-top .dp-status{order:2;flex:1 1 100%}#devPanel .dp-top button{flex:1 1 auto;padding:7px 8px;font-size:12px}#devPanelFab{left:8px;bottom:72px}}
 
 /* Таблицы справочников и правил: удобная прокрутка на телефонах */
 #devPanel .dp-risk-table-wrap{width:100%;max-width:100%;overflow:auto;overscroll-behavior-x:contain;border:1px solid var(--line,#dbe3ec);border-radius:10px}
@@ -41,3 +41,13 @@
  #devPanel .dp-actions{justify-content:stretch}
  #devPanel .dp-actions button{flex:1 1 140px}
 }
+
+/* Тёмная тема навигации панели разработчика */
+:root[data-theme="dark"] #devPanel .dp-side{background:#172534;border-color:#354b60}
+:root[data-theme="dark"] #devPanel .dp-nav-caption{color:#8fa4b9}
+:root[data-theme="dark"] #devPanel .dp-nav-item{color:#dce7f1}
+:root[data-theme="dark"] #devPanel .dp-nav-item:hover{background:#25394d!important}
+:root[data-theme="dark"] #devPanel .dp-nav-item.active{background:#263f58!important;border-color:#3e607e!important;color:#a9d2fa}
+:root[data-theme="dark"] #devPanel .dp-nav-item small{color:#9bb0c3}
+:root[data-theme="dark"] #devPanel .dp-nav-icon{background:#29445d}
+:root[data-theme="dark"] #devPanel .dp-side-divider{background:#354b60}
