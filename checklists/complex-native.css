@@ -1433,3 +1433,26 @@
   #complexChecklistRoot .checklist-nav-actions{grid-template-columns:1fr}
   #complexChecklistRoot .checklist-nav-btn{width:100%}
 }
+
+
+/* Keep the masthead and progress strip as one non-overlapping sticky unit */
+#complexChecklistRoot #nativeApp>.checklist-sticky-head{
+  position:sticky;top:0;z-index:60;
+  isolation:isolate;
+  width:100%;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  position:relative;top:auto;z-index:auto;
+  border-radius:0;
+  box-shadow:none;
+}
+#complexChecklistRoot #nativeApp>.checklist-sticky-head>.stat-bar{
+  position:relative;top:auto;z-index:auto;
+  box-shadow:0 3px 12px rgba(10,42,77,.10);
+  padding-top:5px;
+}
+@media(max-width:760px){
+  #complexChecklistRoot #nativeApp>.checklist-sticky-head{
+    top:0;
+  }
+}
