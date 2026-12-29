@@ -1368,3 +1368,11 @@
  #complexChecklistRoot .mini-stat span{font-size:8px!important}
 }
 
+
+
+/* Dark-theme correction for the pinned statistics strip. */
+#complexChecklistRoot[data-theme="dark"] .stat-bar{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;box-shadow:0 5px 16px rgba(0,0,0,.28)!important}
+#complexChecklistRoot[data-theme="dark"] .stat-bar .mini-stat,
+#complexChecklistRoot[data-theme="dark"] .stat-bar .mini-stat b,
+#complexChecklistRoot[data-theme="dark"] .stat-bar .mini-stat span{color:var(--ink)!important}
+#complexChecklistRoot[data-theme="dark"] .stat-bar .mini-stat{border-color:var(--line)!important}
