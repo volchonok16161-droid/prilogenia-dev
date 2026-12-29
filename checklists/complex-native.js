@@ -1757,9 +1757,7 @@ function init(){
 
     var wrap=document.createElement("div"); wrap.className="route-view";
     var head=document.createElement("div"); head.className="route-view-header";
-    var visibleCount=steps.length;
-    head.className="route-view-header";
-    head.innerHTML='<div class="route-view-summary"><div><strong>\u{1F6E4}\uFE0F Маршрут по операциям</strong><small>Последовательность осмотра по зонам и оборудованию</small></div><span class="route-total">'+visibleCount+' шагов</span></div><div class="route-view-actions"><button type="button" class="route-next-empty">Следующая незаполненная позиция</button><span class="route-hint">Заполняйте пункты по порядку — изменения сохраняются автоматически</span></div>';
+    head.innerHTML="<b>\u{1F6E4}\uFE0F Маршрут по операциям</b> \u00B7 Всего шагов: <b>"+steps.length+"</b>";
     wrap.appendChild(head);
 
     var lastSec=null, lastZone=null, lastEqId=null, lastIid=null, num=0;
@@ -1805,26 +1803,6 @@ function init(){
       wrap.appendChild(em);
     }
     root.appendChild(wrap);
-    var nextEmpty=wrap.querySelector(".route-next-empty");
-    if(nextEmpty) nextEmpty.addEventListener("click",function(){
-      var candidates=Array.from(wrap.querySelectorAll(".route-step")).filter(function(row){
-        if(row.style.display==="none") return false;
-        var control=row.querySelector(".frow select:not(:disabled),.frow input:not(:disabled):not([type=file])");
-        if(!control) return false;
-        return !String(control.value||"").trim();
-      });
-      if(!candidates.length){
-        nextEmpty.textContent="Все доступные позиции заполнены";
-        nextEmpty.disabled=true;
-        return;
-      }
-      var target=candidates[0];
-      target.scrollIntoView({behavior:"smooth",block:"center"});
-      target.classList.add("route-step-focus");
-      setTimeout(function(){target.classList.remove("route-step-focus");},1800);
-      var control=target.querySelector(".frow select:not(:disabled),.frow input:not(:disabled):not([type=file])");
-      if(control) setTimeout(function(){control.focus({preventScroll:true});},350);
-    });
 
     /* Первичная инициализация видимости/блокировок */
     var allRows = document.querySelectorAll(".route-view .route-step");
@@ -1897,41 +1875,22 @@ function init(){
 
   function addBtn(){
     if (document.getElementById("btnRouteView")) return;
-    var app=document.getElementById("nativeApp");
-    var top=document.querySelector("#nativeApp > .topbar");
-    if(!app||!top) return;
-    var tools=document.createElement("nav");
-    tools.className="checklist-tools";
-    tools.setAttribute("aria-label","Навигация по чек-листу");
-    var back=document.createElement("button");
-    back.id="btnChecklistBack"; back.className="checklist-back-btn"; back.type="button";
-    back.innerHTML='<span aria-hidden="true">←</span><span>Все чек-листы</span>';
-    back.onclick=function(){
-      try{if(typeof saveState==="function")saveState(true);}catch(e){}
-      window.ROUTE_VIEW_MODE=false;
-      if(btn){btn.setAttribute("aria-pressed","false");var routeLabel=btn.querySelector("#routeViewLabel");if(routeLabel)routeLabel.textContent="Маршрут по операциям";}
-      if(typeof window.__CHECKLIST_BACK_TO_LIST==="function")window.__CHECKLIST_BACK_TO_LIST();
-      else location.reload();
-    };
+    var brand=document.querySelector(".topbar .brand"); if(!brand) return;
     var btn=document.createElement("button");
     btn.id="btnRouteView"; btn.className="mode-picker-btn"; btn.type="button";
-    btn.setAttribute("aria-pressed","false");
-    btn.innerHTML='<span class="ico">\u{1F6E4}\uFE0F</span><span id="routeViewLabel">Маршрут по операциям</span><span class="route-chevron">›</span>';
+    btn.style.marginLeft="14px";
+    btn.innerHTML='<span class="ico">\u{1F6E4}\uFE0F</span><span id="routeViewLabel">Маршрут по операциям</span>';
     btn.onclick=function(){
       window.ROUTE_VIEW_MODE=!window.ROUTE_VIEW_MODE;
-      btn.setAttribute("aria-pressed",String(!!window.ROUTE_VIEW_MODE));
       var lbl=document.getElementById("routeViewLabel");
       var ico=btn.querySelector(".ico");
-      var chevron=btn.querySelector(".route-chevron");
       if(lbl) lbl.textContent=window.ROUTE_VIEW_MODE?"Обычный вид":"Маршрут по операциям";
       if(ico) ico.textContent=window.ROUTE_VIEW_MODE?"\u{1F4CB}":"\u{1F6E4}\uFE0F";
-      if(chevron) chevron.textContent=window.ROUTE_VIEW_MODE?"‹":"›";
       renderEquip();
-      if(window.ROUTE_VIEW_MODE) document.getElementById("equipRoot")?.scrollIntoView({behavior:"smooth",block:"start"});
     };
-    tools.appendChild(back);
-    tools.appendChild(btn);
-    top.insertAdjacentElement("afterend",tools);
+    var ts=document.getElementById("themeSwitch");
+    if(ts && ts.parentNode===brand.parentNode) brand.parentNode.insertBefore(btn, ts);
+    else brand.appendChild(btn);
   }
   if (document.readyState==="loading") document.addEventListener("DOMContentLoaded", addBtn);
   else addBtn();
@@ -1939,47 +1898,6 @@ function init(){
 
   var css=document.createElement("style");
   css.textContent=[
-    "#complexChecklistRoot .topbar{display:flex;align-items:center;justify-content:flex-start;padding:19px clamp(14px,3vw,30px) 15px;min-height:0;border:0;border-radius:0 0 22px 22px;box-shadow:0 8px 24px rgba(5,42,79,.16);}",
-    "#complexChecklistRoot .topbar .brand{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;min-width:0;margin:0;}",
-    "#complexChecklistRoot .topbar .brand .tag{display:grid;place-items:center;min-width:68px;min-height:48px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.08em;}",
-    "#complexChecklistRoot .topbar .brand .title-block{min-width:0;}",
-    "#complexChecklistRoot .topbar .brand .title-block h1{font-size:clamp(18px,2.7vw,25px);line-height:1.18;letter-spacing:-.03em;margin:0;overflow-wrap:anywhere;}",
-    "#complexChecklistRoot .topbar .brand .title-block small{display:block;margin-top:6px;font-size:12px;line-height:1.4;opacity:.82;}",
-    "#complexChecklistRoot .checklist-tools{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;padding:12px clamp(14px,3vw,30px) 14px;background:linear-gradient(180deg,#0c4a8c,#0c4a8c);}",
-    "#complexChecklistRoot .checklist-tools button{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;min-height:46px;padding:10px 13px;border:1px solid #ffffff42;border-radius:12px;background:#ffffff16;color:#fff;font:600 13px var(--sans);cursor:pointer;}",
-    "#complexChecklistRoot .checklist-tools button:active{background:#ffffff30;}",
-    "#complexChecklistRoot .checklist-tools .checklist-back-btn{background:#ffffff0d;}",
-    "#complexChecklistRoot .checklist-tools .mode-picker-btn[aria-pressed=true]{background:#ffffff2b;border-color:#ffffff85;}",
-    "#complexChecklistRoot .checklist-tools .route-chevron{margin-left:auto;font-size:20px;line-height:1;}",
-    "#complexChecklistRoot .topbar .brand .logo-block{display:none!important;}",
-    "#complexChecklistRoot .topbar .brand .title-block h1{color:#fff!important;}",
-    "#complexChecklistRoot .topbar .brand .title-block small{color:#d8eaff!important;}",
-    "#complexChecklistRoot .topbar .brand .tag{background:#fff!important;color:#0a5eb0!important;}",
-    "#complexChecklistRoot .checklist-tools{position:relative;z-index:2;}",
-    "#complexChecklistRoot .stat-bar{top:0;}",
-    "#complexChecklistRoot .topbar{display:flex;align-items:center;justify-content:flex-start;padding:19px clamp(14px,3vw,30px) 15px;min-height:0;border:0;border-radius:0 0 22px 22px;}",
-    "#complexChecklistRoot .topbar .brand{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;width:100%;min-width:0;}",
-    "#complexChecklistRoot .topbar .brand .tag{display:grid;place-items:center;min-width:68px;min-height:48px;padding:8px 12px;border-radius:12px;font-size:13px;font-weight:800;letter-spacing:.08em;}",
-    "#complexChecklistRoot .topbar .brand .title-block{min-width:0;}",
-    "#complexChecklistRoot .topbar .brand .title-block h1{font-size:clamp(16px,2.4vw,23px);line-height:1.2;letter-spacing:-.025em;margin:0;overflow-wrap:anywhere;}",
-    "#complexChecklistRoot .topbar .brand .title-block small{display:block;margin-top:5px;font-size:12px;line-height:1.4;opacity:.82;}",
-    "#complexChecklistRoot .checklist-tools{padding:0 clamp(14px,3vw,30px) 13px;background:linear-gradient(180deg,#0c4a8c,#0c4a8c);}",
-    "#complexChecklistRoot .checklist-tools .mode-picker-btn{display:flex;width:100%;justify-content:flex-start;gap:11px;min-height:44px;margin:0;padding:11px 14px;border:1px solid #ffffff38;border-radius:12px;background:#ffffff16;color:#fff;text-align:left;font-size:13px;}",
-    "#complexChecklistRoot .checklist-tools .mode-picker-btn[aria-pressed=true]{background:#ffffff28;border-color:#ffffff75;}",
-    "#complexChecklistRoot .checklist-tools .route-chevron{margin-left:auto;font-size:20px;line-height:1;}",
-    "#complexChecklistRoot .route-view{padding:8px 0;}",
-    "#complexChecklistRoot .route-view-header{position:sticky;top:6px;z-index:5;padding:14px 15px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;box-shadow:0 6px 20px rgba(20,46,73,.08);}",
-    "#complexChecklistRoot .route-view-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;}",
-    "#complexChecklistRoot .route-view-summary strong{display:block;font-size:15px;color:var(--ink);}",
-    "#complexChecklistRoot .route-view-summary small{display:block;margin-top:4px;color:var(--ink-dim);font-size:11px;line-height:1.35;}",
-    "#complexChecklistRoot .route-total{flex:0 0 auto;padding:6px 10px;border-radius:20px;background:var(--panel2);color:var(--amber);font-size:12px;font-weight:800;}",
-    "#complexChecklistRoot .route-view-actions{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;}",
-    "#complexChecklistRoot .route-next-empty{min-height:40px;padding:9px 13px;border:0;border-radius:9px;background:var(--amber);color:#fff;font:600 12px var(--sans);cursor:pointer;}",
-    "#complexChecklistRoot .route-next-empty:disabled{opacity:.55;}",
-    "#complexChecklistRoot .route-hint{font-size:10px;color:var(--ink-dim);line-height:1.35;}",
-    "#complexChecklistRoot .route-step-focus{border-radius:12px;background:var(--gold-light);box-shadow:0 0 0 2px var(--amber);}",
-    ".route-section-header{scroll-margin-top:90px;}",
-    "@media(max-width:640px){#complexChecklistRoot .topbar{min-height:0;padding:17px 16px 13px;border-radius:0 0 18px 18px;}#complexChecklistRoot .topbar .brand{grid-template-columns:auto minmax(0,1fr);gap:11px;}#complexChecklistRoot .topbar .brand .tag{min-width:58px;min-height:42px;padding:7px 9px;font-size:11px;}#complexChecklistRoot .topbar .brand .title-block h1{font-size:18px;line-height:1.2;}#complexChecklistRoot .topbar .brand .title-block small{font-size:10.5px;}#complexChecklistRoot .checklist-tools{grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:8px;padding:11px 14px 13px;}#complexChecklistRoot .checklist-tools button{min-height:46px;padding:9px 10px;font-size:12px;}#complexChecklistRoot .checklist-tools .mode-picker-btn{justify-content:flex-start;}#complexChecklistRoot .route-view-header{top:4px;padding:12px;}#complexChecklistRoot .route-view-summary strong{font-size:13px;}#complexChecklistRoot .route-view-actions{align-items:stretch;flex-direction:column;gap:7px;}#complexChecklistRoot .route-next-empty{width:100%;min-height:44px;}#complexChecklistRoot .route-hint{font-size:10px;}}",
     ".route-view{padding:8px 0;}",
     ".route-view-header{padding:12px 16px;background:var(--panel2);border-radius:8px;margin-bottom:16px;font-size:14px;}",
     ".route-section-header{margin:32px 0 12px;padding:14px 18px;background:linear-gradient(90deg,var(--amber) 0%,var(--amber-dim) 100%);color:#fff;font-size:16px;font-weight:700;border-radius:8px;text-align:center;}",
@@ -1992,18 +1910,6 @@ function init(){
     ".route-step-body{min-width:0;}",
     ".route-step-body .frow{border-top:none;padding:4px 0;}",
     "@media(max-width:640px){.route-step{grid-template-columns:34px 1fr;gap:8px;padding-left:14px;}.route-step-num{width:28px;height:28px;font-size:12px;}.route-section-header{font-size:14px;padding:10px 14px;}.route-zone-header{font-size:13px;padding:9px 14px;}}"
-    "#complexChecklistRoot .topbar{padding:19px clamp(14px,3vw,30px) 15px!important;min-height:0!important;border:0!important;border-radius:0 0 22px 22px!important;box-shadow:0 8px 24px rgba(5,42,79,.16)!important;}",
-    "#complexChecklistRoot .topbar .brand{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;margin:0!important;}",
-    "#complexChecklistRoot .topbar .brand .logo-block{display:none!important;}",
-    "#complexChecklistRoot .topbar .brand .tag{display:grid!important;place-items:center!important;min-width:68px!important;min-height:48px!important;padding:8px 12px!important;border-radius:12px!important;background:#fff!important;color:#0a5eb0!important;font-size:13px!important;}",
-    "#complexChecklistRoot .topbar .brand .title-block h1{color:#fff!important;font-size:clamp(18px,2.7vw,25px)!important;line-height:1.18!important;}",
-    "#complexChecklistRoot .topbar .brand .title-block small{color:#d8eaff!important;font-size:12px!important;}",
-    "#complexChecklistRoot .checklist-tools{display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr)!important;gap:9px!important;padding:12px clamp(14px,3vw,30px) 14px!important;background:#0c4a8c!important;}",
-    "#complexChecklistRoot .checklist-tools button{display:flex!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-width:0!important;min-height:46px!important;margin:0!important;padding:9px 11px!important;border:1px solid #ffffff42!important;border-radius:12px!important;background:#ffffff16!important;color:#fff!important;font:600 12.5px var(--sans)!important;white-space:normal!important;}",
-    "#complexChecklistRoot .checklist-tools .mode-picker-btn[aria-pressed=true]{background:#ffffff30!important;border-color:#ffffff90!important;}",
-    "#complexChecklistRoot .checklist-tools .route-chevron{margin-left:auto!important;font-size:20px!important;}",
-    "#complexChecklistRoot .stat-bar{top:0!important;}",
-    "@media(max-width:640px){#complexChecklistRoot .topbar{padding:16px 15px 13px!important;border-radius:0 0 18px 18px!important;}#complexChecklistRoot .topbar .brand{grid-template-columns:auto minmax(0,1fr)!important;gap:10px!important;}#complexChecklistRoot .topbar .brand .tag{min-width:56px!important;min-height:42px!important;padding:7px 8px!important;font-size:11px!important;}#complexChecklistRoot .topbar .brand .title-block h1{font-size:17px!important;line-height:1.2!important;}#complexChecklistRoot .topbar .brand .title-block small{font-size:10px!important;}#complexChecklistRoot .checklist-tools{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)!important;gap:7px!important;padding:10px 13px 12px!important;}#complexChecklistRoot .checklist-tools button{min-height:44px!important;padding:8px!important;font-size:11.5px!important;}}",
   ].join("");
   document.head.appendChild(css);
 })();
@@ -2035,9 +1941,6 @@ window.__checklistActivate.complex=function(){window.saveState=saveState;window.
 window.__checklistActivate.complex();
 
 window.__setCustomChecklistContext=function(checklist,equipment){
- window.ROUTE_VIEW_MODE=false;
- var routeButton=document.getElementById("btnRouteView");
- if(routeButton){routeButton.setAttribute("aria-pressed","false");var routeLabel=routeButton.querySelector("#routeViewLabel");if(routeLabel)routeLabel.textContent="Маршрут по операциям";}
  window.CUSTOM_CHECKLIST=checklist||null;
  window.CUSTOM_EQUIPMENT=Array.isArray(equipment)?equipment:[];
  LS_KEY=checklist?("checklist_custom_"+String(checklist.id)+"_v1"):LS_KEY_COMPLEX;
