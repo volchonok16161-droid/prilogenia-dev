@@ -325,7 +325,13 @@ function renderRisk(){
      (a.sheet!==b.sheet||a.series!==b.series||a.depot!==b.depot||compact(a.number)!==compact(b.number)||a.nodes.size!==b.nodes.size)){
    warnings.push('Строка '+a.row+' избыточна относительно строки '+b.row+': правило с тем же действием полностью покрывает его условия и узлы. Проверьте, нужно ли оставлять обе записи.');
   }
-  if(a.except===b.except||!scopesOverlap(a,b))continue;
+  const overlap=scopesOverlap(a,b),aContainsB=scopeContains(a,b),bContainsA=scopeContains(b,a);
+  if(a.except===b.except&&overlap&&!aContainsB&&!bContainsA){
+   const onlyA=[...a.nodes].filter(node=>!b.nodes.has(node));
+   const onlyB=[...b.nodes].filter(node=>!a.nodes.has(node));
+   if(onlyA.length||onlyB.length)warnings.push('Строки '+a.row+' и '+b.row+': условия частично пересекаются, но ни одно правило не покрывает другое. Для локомотивов из общей части оба правила складываются; дополнительно применяются узлы из обоих списков. Проверьте, что объединённый набор узлов предусмотрен.');
+  }
+  if(a.except===b.except||!overlap)continue;
   const common=[...a.nodes].filter(node=>b.nodes.has(node));
   if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Оба правила применяются одновременно: приложение не задаёт приоритет между «Только» и «Кроме», а показывает узел в обеих группах. Уточните условия или удалите противоречие.');
  }
