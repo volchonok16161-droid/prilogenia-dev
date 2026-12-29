@@ -838,8 +838,8 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.view==="checklists"));
  const titles={tt:["Тяговый трансформатор","Осмотр тягового трансформатора при ТР-50"],hydro:["Гидродемпферы","Осмотр гидродемпферов при ТР-50/ТР-250"],complex:["Комплексный чек-лист","Полный осмотр оборудования электровоза"],housings:["КМБ · Кожуха","Осмотр кожухов оборудования электровоза"]};
  const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
- $("content").innerHTML=header(title,subtitle,'<button class="btn btn-light" id="nativeBackBtn">← К выбору чек-листов</button>')+'<div class="loading">Загружаем форму…</div>';
- $("nativeBackBtn").addEventListener("click",()=>{try{if(typeof saveState==="function")saveState(true);}catch(e){}renderChecklists();});
+ // Рабочий экран использует собственную шапку чек-листа: без повторного заголовка кабинета.
+ $("content").innerHTML='<div class="loading checklist-loading">Открываем чек-лист…</div>';
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
