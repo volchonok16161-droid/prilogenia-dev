@@ -840,6 +840,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
  const [title,subtitle]=customTemplate?[customTemplate.title||"Чек-лист без названия",customTemplate.subtitle||"Форма, созданная разработчиком"]:titles[mode];
  // Рабочий экран использует собственную шапку чек-листа: без повторного заголовка кабинета.
  $("content").innerHTML='<div class="loading checklist-loading">Открываем чек-лист…</div>';
+ window.__CHECKLIST_BACK_TO_LIST=()=>renderChecklists();
  window.__CABINET_AUTH__={userId:session.user.id,role:profile.role,displayName:profile.display_name};
  window.__queueCloudState=(key,state,payloadOverride,photoMapOverride,syncOverride)=>{
   try{
