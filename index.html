@@ -863,7 +863,9 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
   }
   if(cloudDoc?.payload){
    const local=localStorage.getItem(key);
-   if(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+key)||0)){
+   const pending=localStorage.getItem(CHECKLIST_QUEUE_PREFIX+key);
+   // Не затираем локальный черновик, ожидающий синхронизации (особенно офлайн).
+   if(!pending&&(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+key)||0))){
     localStorage.setItem(key,JSON.stringify(cloudDoc.payload));
     localStorage.setItem("__checklist_cloud_revision__"+key,String(cloudDoc.revision||0));
    }
@@ -925,7 +927,9 @@ async function renderBiChecklist(){
    const cloudDoc=checklists.find(doc=>doc.equipment_type===BI_CHECKLIST_KEY||doc.equipment_type==="bi");
    if(cloudDoc?.payload){
     const local=localStorage.getItem(BI_CHECKLIST_KEY);
-    if(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+BI_CHECKLIST_KEY)||0)){
+    const pending=localStorage.getItem(CHECKLIST_QUEUE_PREFIX+BI_CHECKLIST_KEY);
+    // Не затираем локальный черновик БИ, ожидающий синхронизации.
+    if(!pending&&(!local||Number(cloudDoc.revision||0)>=Number(localStorage.getItem("__checklist_cloud_revision__"+BI_CHECKLIST_KEY)||0))){
      localStorage.setItem(BI_CHECKLIST_KEY,JSON.stringify(cloudDoc.payload));
      localStorage.setItem("__checklist_cloud_revision__"+BI_CHECKLIST_KEY,String(cloudDoc.revision||0));
     }
