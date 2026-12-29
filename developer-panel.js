@@ -157,7 +157,7 @@ function renderRisk(){
  const placesWs=ws.workbook.getWorksheet('Места осмотра');
  const knownDepots=new Set();
  if(placesWs){for(let rr=1;rr<=placesWs.rowCount;rr++){const value=riskCellValue(placesWs.getCell(rr,1)).trim();if(!value)continue;if(rr===1&&/(приписк|депо)/i.test(value))continue;knownDepots.add(norm(value));}}
- const seen=new Map();
+ const seen=new Map(),rulesForConflict=[];
  const checklistSheets=[['Комплексный','Комплексный'],['КМБ','КМБ'],['ТТ','ТТ'],['БИ','БИ'],['Гидродемпферы','Гидродемпферы']];
  const catalogCache=new Map();
  const nodeNorm=v=>String(v==null?'':v).toLowerCase().replace(/ё/g,'е').replace(/[\\s\\u00a0]+/g,'');
@@ -281,11 +281,37 @@ function renderRisk(){
     errors.push(row+'некорректный номер или диапазон «'+part+'»; используйте число или диапазон, например 591-620.');
    }
   }
-  const key=[norm(sheet),compact(series),compact(number),norm(depot),/^(кроме|искл|без|не\\s)/i.test(norm(mode))?'except':'only',nodeList.map(norm).sort().join(';')].join('|');
+  const isExcept=/^(кроме|искл|без|не\\s)/i.test(norm(mode));
+  rulesForConflict.push({row:r,sheet:norm(sheet),series:normSeries(series),number,depot:norm(depot),except:isExcept,nodes:new Set(nodeList.map(nodeNorm))});
+  const key=[norm(sheet),compact(series),compact(number),norm(depot),isExcept?'except':'only',nodeList.map(norm).sort().join(';')].join('|');
   if(seen.has(key))warnings.push(row+'похоже на дубликат правила из строки '+seen.get(key)+'.');
   else seen.set(key,r);
   const unique=new Set(nodeList.map(norm));
   if(unique.size!==nodeList.length)warnings.push(row+'в списке узлов есть повторяющиеся названия.');
+ }
+ const numberRanges=value=>{
+  if(!value)return null;
+  const out=[];
+  splitNumbers(value).forEach(part=>{
+   const range=/^(\\d+)[-–—](\\d+)$/.exec(part);
+   if(range)out.push([Number(range[1]),Number(range[2])]);
+   else if(/^\\d+$/.test(part))out.push([Number(part),Number(part)]);
+  });
+  return out;
+ };
+ const scopesOverlap=(a,b)=>{
+  if(a.sheet&&b.sheet&&a.sheet!==b.sheet)return false;
+  if(a.series&&b.series&&a.series!==b.series)return false;
+  if(a.depot&&b.depot&&a.depot!==b.depot)return false;
+  const ar=numberRanges(a.number),br=numberRanges(b.number);
+  if(ar&&br&&!ar.some(x=>br.some(y=>x[0]<=y[1]&&y[0]<=x[1])))return false;
+  return true;
+ };
+ for(let i=0;i<rulesForConflict.length;i++)for(let j=i+1;j<rulesForConflict.length;j++){
+  const a=rulesForConflict[i],b=rulesForConflict[j];
+  if(a.except===b.except||!scopesOverlap(a,b))continue;
+  const common=[...a.nodes].filter(node=>b.nodes.has(node));
+  if(common.length)warnings.push('Строки '+a.row+' и '+b.row+': пересекающиеся условия и противоположные действия («Только» / «Кроме») для узлов '+common.map(x=>'«'+x+'»').join(', ')+'. Проверьте приоритет правил.');
  }
  return {errors,warnings};
 }
