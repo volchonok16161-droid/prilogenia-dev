@@ -2901,6 +2901,8 @@ function updateFieldsVisibility(iid, card) {
     STATE.general.notice = computeAutoNotice();
     updateGlobalNotice();
   }
+  const eq=EQUIPMENT.find(item=>item.id===iid.split('|')[0]);
+  (eq?.fields||[]).filter(field=>field.hidden).forEach(field=>{const row=card.querySelector('.field-row[data-field-key="'+field.key+'"]');if(row)row.style.display='none';});
 }
 
 function updateGlobalNotice() {
@@ -2920,6 +2922,7 @@ function updateGlobalNotice() {
    ФУНКЦИЯ ДЛЯ ВЫЧИСЛЕНИЯ ФЛАГА НАЛИЧИЯ НЕСООТВЕТСТВИЙ (только по состоянию)
    ======================================================================== */
 function computeFlag(eq, iid) {
+  if(eq.fields?.some(field=>field.key==='state'&&field.hidden))return { state: 'na', label: 'Нет' };
   const state = getVal(iid, 'state');
   if (state === 'Неисправен') return { state: 'bad', label: 'Да' };
   if (state === 'Исправен') return { state: 'ok', label: 'Нет' };
@@ -3125,7 +3128,7 @@ function createCardElement(eq, inst, idx) {
 
   // Добавляем фото для полей, у которых photo: true
   eq.fields.forEach(field => {
-    if (field.photo) {
+    if (field.photo && !field.hidden) {
       const row = card.querySelector(`.field-row[data-field-key="${field.key}"]`);
       if (row) addPhotoSupport(row, field, iid);
     }
@@ -3377,14 +3380,13 @@ function computeStats() {
         const iid = instId(eq.id, inst, idx);
         const state = getVal(iid, 'state');
         const isFault = (state === 'Неисправен');
-        if (state === 'Исправен') okInstances++;
-        if (isFault) badInstances++;
+        if (!eq.fields.some(field=>field.key==='state'&&field.hidden)) {if (state === 'Исправен') okInstances++;if (isFault) badInstances++;}
 
-        const requiredFields = ['f1', 'state'];
+        const requiredFields = ['f1', 'state'].filter(key=>!eq.fields.some(field=>field.key===key&&field.hidden));
         if (isFault) {
-          requiredFields.push('f2', 'f3', 'f4', 'zav');
+          requiredFields.push(...['f2', 'f3', 'f4', 'zav'].filter(key=>!eq.fields.some(field=>field.key===key&&field.hidden)));
           const f4Val = getVal(iid, 'f4');
-          if (f4Val === 'Ревизия на стенде') requiredFields.push('f5');
+          if (f4Val === 'Ревизия на стенде'&&!eq.fields.some(field=>field.key==='f5'&&field.hidden)) requiredFields.push('f5');
         }
 
         for (const fk of requiredFields) {
@@ -3517,7 +3519,7 @@ async function exportWithPhotos() { try{await __psReady();}catch(e){}
           getVal(iid, 'zav') || ''
         ];
 
-        const fields = eq.fields.filter(f => f.key !== 'zav');
+        const fields = eq.fields.filter(f => f.key !== 'zav'&&!f.hidden);
         const opsData = [];
         const opsPhotos = [];
         for (const field of fields) {
