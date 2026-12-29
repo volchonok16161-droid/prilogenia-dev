@@ -5,7 +5,7 @@
             --panel2: #f2f7fc;
             --line: #cfe0f0;
             --ink: #16324f;
-            --ink-dim: #6d84a0;
+            --ink-dim: #566b80;
             --amber: #2f7dd6;
             --amber-dim: #1a5bb8;
             --ok: #1f9d55;
@@ -21,7 +21,7 @@
             --panel2: #e8f2fb;
             --line: #c6def2;
             --ink: #0c2f52;
-            --ink-dim: #5c7a99;
+            --ink-dim: #566b80;
             --amber: #0a5eb0;
             --amber-dim: #083f78;
             --ok: #1f9d55;
@@ -1072,7 +1072,7 @@
             --panel2: #f2f7fc;
             --line: #cfe0f0;
             --ink: #16324f;
-            --ink-dim: #6d84a0;
+            --ink-dim: #566b80;
             --amber: #2f7dd6;
             --amber-dim: #1a5bb8;
             --ok: #1f9d55;
@@ -1088,7 +1088,7 @@
             --panel2: #e8f2fb;
             --line: #c6def2;
             --ink: #0c2f52;
-            --ink-dim: #5c7a99;
+            --ink-dim: #566b80;
             --amber: #0a5eb0;
             --amber-dim: #083f78;
             --ok: #1f9d55;
@@ -2176,7 +2176,7 @@
 /* === Native cabinet integration: checklist is a workspace section, not a second app === */
 #ttChecklistRoot{
   --bg:transparent;--panel:#fff;--panel2:#f6f9fc;--line:#e4eaf1;
-  --ink:#172f49;--ink-dim:#718096;--amber:#0a5eb0;--amber-dim:#084e95;
+  --ink:#172f49;--ink-dim:#566b80;--amber:#0a5eb0;--amber-dim:#084e95;
   width:100%;max-width:100%;min-height:0;padding:0 0 28px!important;
   margin:0;background:transparent!important;color:#172f49;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
