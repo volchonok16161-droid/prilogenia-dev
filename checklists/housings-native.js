@@ -1932,13 +1932,6 @@ window.__checklistForceStart.housings=function(){
    showContinueDialogOrStart();
   }
  };
-init();
-window.__checklistActivate=window.__checklistActivate||{};
-window.__checklistActivate.housings=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
-window.__checklistActivate.housings();
-
-
-
 /* Настройки встроенной формы из конструктора разработчика. */
 function __applyNativeChecklistEditorConfig(){
  const config=window.__NATIVE_CHECKLIST_EDITOR_CONFIG__;
@@ -1964,6 +1957,14 @@ const __nativeBuildEquipmentOriginal=buildEquipment;
 buildEquipment=function(){
  const result=__nativeBuildEquipmentOriginal.apply(this,arguments);
  __applyNativeChecklistEditorConfig();
+init();
+window.__checklistActivate=window.__checklistActivate||{};
+window.__checklistActivate.housings=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
+window.__checklistActivate.housings();
+
+
+
+
  return result;
 };
 window.__NATIVE_CHECKLIST_EDITOR__={mode:'housings',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hint:f.hint||''}))}))};
