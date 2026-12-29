@@ -552,6 +552,15 @@ const nativeChecklistNodes={tt:null,hydro:null,complex:null,housings:null};
 const nativeChecklistScripts={tt:false,hydro:false,complex:false,housings:false};
 const NATIVE_CHECKLIST_KEYS={tt:"checklist_tt_v1",hydro:"checklist_hydro_v1",complex:"checklist_2es5k_v1",housings:"checklist_housings_v4"};
 const BI_CHECKLIST_KEY="checklist_msud_v1";
+let publishedDeveloperConfig=null;
+async function loadPublishedDeveloperConfig(){
+ if(publishedDeveloperConfig)return publishedDeveloperConfig;
+ const response=await fetch("./oborudovanie.json",{cache:"no-store"});
+ if(!response.ok)throw new Error("Не удалось загрузить опубликованные формы ("+response.status+").");
+ const config=await response.json();
+ if(!config||!Array.isArray(config.equipment)||!Array.isArray(config.checklists))throw new Error("Файл конструктора имеет неверный формат.");
+ publishedDeveloperConfig=config;return config;
+}
 async function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
@@ -562,32 +571,108 @@ async function renderChecklists(){
  ];
  let html=header("Чек-листы","Выберите форму для заполнения.");
  html+='<div class="grid checklist-native-grid">'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
- html+='<section class="panel" data-published-checklists hidden><div class="panel-head"><div><h2>Опубликованные чек-листы</h2><p>Формы, добавленные разработчиком</p></div><span class="status done">Из GitHub</span></div><div class="grid checklist-native-grid" data-published-checklist-grid></div></section>';
+ html+='<section class="panel" data-published-checklists><div class="panel-head"><div><h2>Опубликованные чек-листы</h2><p>Формы, добавленные разработчиком</p></div><span class="status done">Общие формы</span></div><div class="grid checklist-native-grid" data-published-checklist-grid><div class="loading">Загружаем опубликованные формы…</div></div></section>';
  $("content").innerHTML=html;
  const contentNode=$("content");
  contentNode.querySelectorAll("[data-native-checklist]").forEach(button=>button.addEventListener("click",()=>{const mode=button.dataset.nativeChecklist;if(mode==="bi")renderBiChecklist();else if(["tt","hydro","complex","housings"].includes(mode))renderNativeChecklist(mode);}));
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
  try{
-  const response=await fetch("./oborudovanie.json",{cache:"no-store"});
-  if(!response.ok)throw new Error("HTTP "+response.status);
-  const config=await response.json();
-  if(!Array.isArray(config.checklists)||!config.checklists.length)return;
+  const config=await loadPublishedDeveloperConfig();
   if($("content")!==contentNode||activeView!=="checklists")return;
-  const section=contentNode.querySelector("[data-published-checklists]");
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
-  if(!section||!grid)return;
-  const equipment=Array.isArray(config.equipment)?config.equipment:[];
-  grid.innerHTML=config.checklists.map(item=>{
-   const linked=(item.equipment||[]).map(id=>equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
+  if(!grid)return;
+  if(!config.checklists.length){grid.innerHTML='<div class="empty">Пока нет опубликованных форм.</div>';return;}
+  grid.innerHTML=config.checklists.map((item,index)=>{
+   const linked=(item.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
-   return '<article class="panel checklist-native-card"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Опубликован</span></div></article>';
+   return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+index+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
   }).join("");
-  section.hidden=false;
+  grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderCustomDeveloperChecklist(config,config.checklists[Number(button.dataset.customChecklist)])));
  }catch(error){
+  const grid=contentNode.querySelector("[data-published-checklist-grid]");
+  if(grid)grid.innerHTML='<div class="notice error">Не удалось загрузить опубликованные формы: '+esc(error.message||error)+'</div>';
   console.warn("Не удалось загрузить опубликованные чек-листы:",error);
  }
 }
+function customChecklistStorageKey(template){return "custom_checklist_draft_v1_"+String(template.id||"");}
+function customChecklistInput(field,name,value){
+ const type=field.type||"select",label=esc(field.label||field.key||"Поле"),id="custom_"+Math.random().toString(36).slice(2);
+ let control="";
+ if(type==="select"){
+  const options=Array.isArray(field.options)?field.options:[];
+  control='<select id="'+id+'" data-answer="'+esc(name)+'"><option value="">Выберите…</option>'+options.map(v=>'<option value="'+esc(v)+'" '+(String(value??"")===String(v)?"selected":"")+'>'+esc(v)+'</option>').join("")+'</select>';
+ }else if(type==="textarea"){
+  control='<textarea id="'+id+'" data-answer="'+esc(name)+'" rows="3">'+esc(value??"")+'</textarea>';
+ }else if(type==="checkbox"){
+  control='<label class="inline-check"><input id="'+id+'" type="checkbox" data-answer="'+esc(name)+'" '+(value===true?"checked":"")+'> Да</label>';
+ }else{
+  const inputType=["number","date"].includes(type)?type:"text";
+  control='<input id="'+id+'" type="'+inputType+'" data-answer="'+esc(name)+'" value="'+esc(value??"")+'" '+(field.placeholder?'placeholder="'+esc(field.placeholder)+'"':'')+'>';
+ }
+ return '<div class="form-group" style="margin:12px 0"><label for="'+id+'">'+label+(field.required?' *':'')+'</label>'+control+(field.hint?'<small>'+esc(field.hint)+'</small>':'')+(field.explain?'<p class="muted">'+esc(field.explain)+'</p>':'')+'</div>';
+}
+async function renderCustomDeveloperChecklist(config,template){
+ if(!session?.user?.id){return;}
+ if(biChecklistNode)biChecklistNode.remove();
+ if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
+ activeView="checklists";
+ const linked=(template.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)).filter(Boolean);
+ const storageKey=customChecklistStorageKey(template);
+ let draft={answers:{},general:{},status:"working"};
+ try{draft=JSON.parse(localStorage.getItem(storageKey)||"null")||draft;}catch(e){}
+ $("content").innerHTML=header(esc(template.title||"Чек-лист"),esc(template.subtitle||"Форма проверки"),'<button class="btn btn-light" id="customChecklistBack">← К списку</button>')+
+ '<section class="panel"><div class="panel-body"><div class="notice">Заполнение сохраняется в вашем личном кабинете. Общая форма доступна всем пользователям.</div><div class="form-group"><label>Номер электровоза / объекта</label><input id="customGeneralNumber" value="'+esc(draft.general?.number||"")+'" placeholder="Введите номер"></div><div id="customChecklistFields"></div><div class="dp-actions" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn btn-primary" id="customChecklistSave">Сохранить заполнение</button><span id="customChecklistStatus" class="muted">Черновик хранится на этом устройстве</span></div></div></section>';
+ $("customChecklistBack").onclick=()=>renderChecklists();
+ const fields=$("customChecklistFields");
+ const groups=linked.length?linked:[{id:"general",title:"Проверка",layout:{blocks:["Основная проверка"],count:1},fields:[]}];
+ fields.innerHTML=groups.map(eq=>{
+  const blocks=Array.isArray(eq.layout?.blocks)&&eq.layout.blocks.length?eq.layout.blocks:["Проверка"];
+  const count=Math.max(1,Math.min(100,Number(eq.layout?.count)||blocks.length||1));
+  const fieldDefs=Array.isArray(eq.fields)?eq.fields:[];
+  if(!fieldDefs.length)return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title)+'</h3></div><div class="panel-body"><div class="empty">Для этого оборудования разработчик ещё не добавил поля проверки.</div></div></div>';
+  return '<div class="panel" style="margin:14px 0"><div class="panel-head"><h3>'+esc(eq.title||"Оборудование")+'</h3></div><div class="panel-body">'+Array.from({length:count},(_,n)=>{
+   const block=blocks[n]||("Точка "+(n+1));
+   return '<section style="padding:10px 0;border-bottom:1px solid var(--border,#ddd)"><h4>'+esc(block)+'</h4>'+fieldDefs.map(f=>customChecklistInput(f,eq.id+"__"+n+"__"+(f.key||f.label),draft.answers?.[eq.id+"__"+n+"__"+(f.key||f.label)])).join("")+'</section>';
+  }).join("")+'</div></div>';
+ }).join("");
+ const persistLocal=()=>{
+  draft.general={number:$("customGeneralNumber").value};
+  fields.querySelectorAll("[data-answer]").forEach(el=>{draft.answers[el.dataset.answer]=el.type==="checkbox"?el.checked:el.value;});
+  draft.updatedAt=new Date().toISOString();
+  localStorage.setItem(storageKey,JSON.stringify(draft));
+ };
+ fields.querySelectorAll("[data-answer]").forEach(el=>el.addEventListener("change",persistLocal));
+ $("customGeneralNumber").addEventListener("input",persistLocal);
+ $("customChecklistSave").onclick=async()=>{
+  persistLocal();
+  const missing=fields.querySelectorAll("[data-answer]");
+  for(const el of missing){if(el.closest(".form-group")?.querySelector("label")?.textContent.includes("*")&&!String(el.type==="checkbox"?el.checked:el.value).trim()){el.focus();$("customChecklistStatus").textContent="Заполните обязательные поля.";return;}}
+  const button=$("customChecklistSave");setBusy(button,true,"Сохраняем…");
+  try{
+   if(!navigator.onLine)throw new Error("Нет подключения к сети. Черновик сохранён локально.");
+   const equipmentType="custom:"+String(template.id);
+   const {data:existing,error:readError}=await db.from("checklists").select("id,revision").eq("equipment_type",equipmentType).maybeSingle();
+   if(readError)throw readError;
+   const payload={kind:"developer_custom_checklist",templateId:template.id,templateTitle:template.title,templateVersion:config.updated||null,general:draft.general,answers:draft.answers,status:"working"};
+   const now=new Date().toISOString();
+   let result;
+   if(existing){
+    result=await db.from("checklists").update({title:template.title||"Чек-лист",payload,revision:Number(existing.revision||0)+1,updated_at:now}).eq("id",existing.id).eq("revision",existing.revision).select("id,revision").maybeSingle();
+   }else{
+    result=await db.from("checklists").insert({owner_id:session.user.id,title:template.title||"Чек-лист",equipment_type:equipmentType,payload,revision:1,updated_at:now}).select("id,revision").single();
+   }
+   if(result.error)throw result.error;
+   if(!result.data)throw new Error("Запись изменилась в другой вкладке. Обновите данные и повторите сохранение.");
+   draft.status="saved";draft.savedAt=now;localStorage.setItem(storageKey,JSON.stringify(draft));
+   $("customChecklistStatus").textContent="Сохранено в облако · "+new Date(now).toLocaleString("ru-RU");
+   const summary={id:result.data.id,title:template.title,equipment_type:equipmentType,payload,revision:result.data.revision,updated_at:now};
+   checklists=[summary,...checklists.filter(x=>x.equipment_type!==equipmentType)].slice(0,20);
+  }catch(error){$("customChecklistStatus").textContent="Не удалось сохранить в облако: "+(error.message||error)+" Черновик оставлен на устройстве.";}
+  finally{setBusy(button,false);}
+ };
+}
+
 function loadChecklistScript(src){
  return new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить модуль чек-листа: "+src));document.body.appendChild(script);});
 }
