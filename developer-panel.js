@@ -357,8 +357,6 @@ function renderRisk(){
     matchRuleNumber(rule.number,loco.number)&&
     (!rule.depot||rule.depot===norm(loco.depot))
    );
-   const include=new Map(),exclude=new Map();
-   matching.forEach(rule=>(rule.except?exclude:include).set(rule.except?exclude:include,rule));
    const included=new Set(),excluded=new Set();
    matching.forEach(rule=>(rule.except?rule.nodes.forEach(node=>excluded.add(node)):rule.nodes.forEach(node=>included.add(node))));
    const both=[...included].filter(node=>excluded.has(node));
@@ -366,7 +364,7 @@ function renderRisk(){
   });
  });
  const conflictSeen=new Set();
- actualConflicts.forEach(item=>{
+ actualConflicts.slice(0,30).forEach(item=>{
   const key=[item.sheet,item.series,item.number,item.depot,item.nodes.slice().sort().join('|')].join('¦');
   if(conflictSeen.has(key))return;conflictSeen.add(key);
   warnings.push('Реальный конфликт для '+item.series+' № '+item.number+(item.depot?' ('+item.depot+')':'')+' в чек-листе «'+item.sheet+'»: одновременно срабатывают строки '+item.rows.join(', ')+', узлы попадают и в «Только», и в «Кроме»: '+item.nodes.map(node=>'«'+node+'»').join(', ')+'.');
