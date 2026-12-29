@@ -107,9 +107,12 @@ buildEquipment=function(type){
       if(EQUIPMENT.some(function(e){return e.id===ce.id;}))return;
       EQUIPMENT.push({id:ce.id,title:ce.title,custom:true,fields:ce.fields.map(__ceField),instances:__ceInstances(ce.layout)});
     });
+    if(chk&&Array.isArray(chk.fields)&&chk.fields.length){
+      EQUIPMENT.push({id:'__general__',title:'Общие поля',custom:true,fields:chk.fields.map(__ceField),instances:function(){return [{section:'Общие данные'}];}});
+    }
     if(chk){   // свой чек-лист: только выбранное оборудование, в выбранном порядке
-      EQUIPMENT=EQUIPMENT.filter(function(e){return chk.equipment.indexOf(e.id)>=0;});
-      EQUIPMENT.sort(function(a,b){return chk.equipment.indexOf(a.id)-chk.equipment.indexOf(b.id);});
+      EQUIPMENT=EQUIPMENT.filter(function(e){return e.id==='__general__'||chk.equipment.indexOf(e.id)>=0;});
+      EQUIPMENT.sort(function(a,b){if(a.id==='__general__')return -1;if(b.id==='__general__')return 1;return chk.equipment.indexOf(a.id)-chk.equipment.indexOf(b.id);});
     }
   }catch(e){console.warn('[конструктор]',e);}
   return r;
