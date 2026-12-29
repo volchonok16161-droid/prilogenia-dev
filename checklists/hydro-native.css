@@ -1781,3 +1781,133 @@ body:has(#hydroChecklistRoot) #content{width:100%;margin:0}
   #hydroChecklistRoot .wrap{padding:16px 14px 0}
   #hydroChecklistRoot .footbar{padding:10px 14px;gap:8px}
 }
+
+
+/* Final visual parity with the Complex checklist. */
+body:has(#hydroChecklistRoot) > header.topbar,
+#hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  background-color:#0b4b82!important;
+  background-image:linear-gradient(90deg,#0d3154 0%,#0b477a 38%,#0a5eb0 72%,#0c4a8c 100%)!important;
+  background-repeat:no-repeat!important;
+  background-size:100% 100%!important;
+  background-attachment:scroll!important;
+  color:#fff!important;
+  border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.16)!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body:has(#hydroChecklistRoot) > header.topbar{
+  position:relative!important;top:auto!important;z-index:30!important;
+  margin:0!important;padding:10px clamp(14px,3vw,34px)!important;
+}
+#hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+  position:relative!important;top:auto!important;z-index:30!important;
+  min-height:0!important;width:100%!important;margin:0!important;
+  padding:22px clamp(16px,3vw,34px)!important;
+}
+#hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .brand{
+  min-width:0;
+}
+#hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .title-block h1{
+  color:#fff!important;font-size:clamp(20px,2.4vw,30px)!important;
+  line-height:1.2!important;letter-spacing:-.025em!important;font-weight:800!important;
+}
+#hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .title-block small{
+  display:block;color:#e3effb!important;margin-top:10px!important;
+  font-size:clamp(12px,1.15vw,14px)!important;line-height:1.5!important;font-weight:650!important;
+}
+#hydroChecklistRoot{width:100%!important;max-width:none!important;margin:0!important;padding-bottom:48px!important}
+#hydroChecklistRoot #nativeApp{width:100%!important;max-width:none!important;overflow:visible!important}
+#hydroChecklistRoot .wrap{width:100%!important;max-width:1180px!important;margin:0 auto!important;padding:22px 20px 0!important}
+#hydroChecklistRoot .section-title{
+  display:flex!important;align-items:center!important;gap:12px!important;
+  margin:20px 2px 10px!important;color:#245b8b!important;
+  font-size:12px!important;font-weight:750!important;letter-spacing:.12em!important;
+  text-transform:uppercase!important;
+}
+#hydroChecklistRoot .card{
+  background:var(--panel)!important;color:var(--ink)!important;
+  border:1px solid var(--line)!important;border-radius:12px!important;
+  padding:13px!important;margin-bottom:12px!important;
+  box-shadow:0 7px 22px rgba(30,58,90,.06)!important;
+}
+#hydroChecklistRoot .equip{
+  margin:0 0 14px!important;border:1px solid #e1e8f0!important;
+  border-radius:14px!important;overflow:hidden!important;
+  box-shadow:0 7px 22px #1e3a5a06!important;
+}
+#hydroChecklistRoot .eh{
+  background:#f4f8fc!important;border-bottom:1px solid #e1e8f0!important;
+  color:#18324e!important;padding:14px 16px!important;
+}
+#hydroChecklistRoot .sec-wrapper{border-bottom:1px solid var(--line)!important}
+#hydroChecklistRoot .sec-header{font-size:13px!important;padding:10px 14px!important}
+#hydroChecklistRoot .sec-body{padding:0!important;overflow:hidden;transition:max-height .3s ease!important}
+#hydroChecklistRoot .grp{margin-bottom:16px!important}
+#hydroChecklistRoot .gh{font-size:12px!important;color:var(--ink-dim)!important;margin-bottom:8px!important;font-weight:600!important}
+#hydroChecklistRoot .picker{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+#hydroChecklistRoot .chip{min-height:40px!important;padding:9px 14px!important;border-radius:9px!important}
+#hydroChecklistRoot .field{margin-bottom:13px!important}
+#hydroChecklistRoot .field label,#hydroChecklistRoot .flabel{color:var(--ink-dim)!important;font-size:12px!important;font-weight:650!important;line-height:1.35!important}
+#hydroChecklistRoot input:not([type=checkbox]):not([type=radio]):not([type=file]),
+#hydroChecklistRoot select,#hydroChecklistRoot textarea{
+  max-width:100%;background:var(--panel2)!important;color:var(--ink)!important;
+  border:1px solid var(--line)!important;border-radius:8px!important;
+  font:inherit;min-height:40px;
+}
+#hydroChecklistRoot .photo-area{margin-top:6px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#hydroChecklistRoot .photo-btn{
+  font-size:12px;padding:6px 10px;cursor:pointer;background:var(--panel2);
+  border:1px solid var(--line);color:var(--ink);border-radius:8px;
+  font-family:var(--sans);transition:all .2s;white-space:nowrap;
+}
+#hydroChecklistRoot .footbar{
+  position:relative!important;bottom:0!important;left:0!important;right:0!important;
+  z-index:40!important;width:100%!important;max-width:none!important;margin:0!important;
+  background:#eaf3fbee!important;backdrop-filter:blur(6px);
+  border:0!important;border-top:1px solid #b9d7f0!important;
+  box-shadow:0 -2px 14px #0a5eb01a!important;
+  padding:10px 20px!important;display:flex!important;gap:10px!important;
+  justify-content:center!important;flex-wrap:wrap!important;
+}
+#hydroChecklistRoot .footbar .btn{
+  flex:1 1 auto!important;min-width:0!important;min-height:42px!important;
+  border:1px solid #dce5ee!important;border-radius:10px!important;
+  background:#fff!important;color:#35536f!important;padding:9px 13px!important;
+  font-size:12px!important;
+}
+#hydroChecklistRoot .footbar .btn.primary{
+  color:#fff!important;background:#0a5eb0!important;border-color:#0a5eb0!important;
+}
+#hydroChecklistRoot .footbar .btn.danger{background:#fff5f4!important;color:#a33b35!important;border-color:#e9c5c1!important}
+#hydroChecklistRoot .nav-btn{
+  background:var(--gold)!important;color:#fff!important;border:0!important;
+  border-radius:9px!important;padding:9px 16px!important;font-size:13px!important;
+  font-weight:700!important;box-shadow:0 2px 8px rgba(212,160,23,.22)!important;
+}
+#hydroChecklistRoot .stat-bar{
+  position:sticky!important;top:0!important;z-index:80!important;
+  width:100%!important;margin:0!important;border-radius:0!important;
+}
+#hydroChecklistRoot[data-theme="dark"] .card,
+#hydroChecklistRoot[data-theme="dark"] .equip,
+#hydroChecklistRoot[data-theme="dark"] .card-item{
+  background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important;
+  box-shadow:0 7px 22px rgba(0,0,0,.18)!important;
+}
+#hydroChecklistRoot[data-theme="dark"] .eh{background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#hydroChecklistRoot[data-theme="dark"] .footbar{background:#101820ee!important;border-top-color:var(--line)!important}
+#hydroChecklistRoot[data-theme="dark"] .footbar .btn:not(.primary){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+@media(max-width:760px){
+  #hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar{
+    min-height:0!important;padding:17px 14px 14px!important;gap:14px!important;flex-wrap:wrap!important;
+  }
+  #hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .brand{
+    flex:1 1 100%!important;gap:10px!important;align-items:flex-start!important;margin-right:0!important;
+  }
+  #hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .title-block h1{font-size:clamp(17px,4.7vw,22px)!important}
+  #hydroChecklistRoot #nativeApp>.checklist-sticky-head>.topbar .title-block small{font-size:11px!important;margin-top:7px!important}
+  #hydroChecklistRoot .wrap{padding:16px 14px 0!important}
+  #hydroChecklistRoot .footbar{padding:10px 14px!important;gap:8px!important}
+}
