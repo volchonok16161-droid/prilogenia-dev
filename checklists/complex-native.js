@@ -1908,22 +1908,23 @@ function init(){
 
 window.__checklistForceStart=window.__checklistForceStart||{};
 window.__checklistForceStart.complex=function(){
+  // В личном кабинете авторизация уже выполнена внешним приложением.
+  // Не блокируем панель продолжения из-за отсутствия legacy-роли внутри чек-листа.
   const auth=window.__CABINET_AUTH__;
+  if(!auth||!auth.userId)return;
   const login=document.getElementById('loginModal');
-  if(!auth||!auth.userId||!auth.role){
-   if(login)login.style.display='flex';
-   return;
-  }
-  if(!checkAuth())return;
   if(login)login.style.display='none';
   const root=document.getElementById('generalGrid');
   const dialog=document.getElementById('continueDialog');
   const dialogVisible=!!(dialog&&getComputedStyle(dialog).display!=='none');
   const formRendered=!!(root&&root.children.length>0);
-  // Повторный вход в уже загруженный модуль: восстанавливаем запуск,
-  // если предыдущая инициализация оставила пустую форму.
-  if(!dialogShown||(!formRendered&&!dialogVisible)){
+  // При первом открытии и повторном входе в пустую форму показываем выбор
+  // продолжения/новой проверки. Существующую заполненную форму не прерываем.
+  if(!dialogVisible&&!formRendered){
    dialogShown=false;
+   showContinueDialogOrStart();
+   if(dialog)dialog.style.display='flex';
+  }else if(!dialogShown&&!formRendered){
    showContinueDialogOrStart();
   }
  };
