@@ -297,10 +297,7 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme="dark"] ::selection{background:#315f87;color:#fff}
 @media(forced-colors:active){button,input,select,textarea{forced-color-adjust:auto}}
 
-/* Keep the four-section navigation dropdown above every page panel. */
-.topbar{z-index:2000!important}
-.top-nav{z-index:2001!important}
-.top-nav-menu{z-index:2002!important}
+/* The four-section menu is lifted independently when opened. */
 </style>
 </head>
 <body>
@@ -1078,10 +1075,10 @@ $("logoutBtn").addEventListener("click",async()=>{
   showApp();$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc("Не удалось завершить сеанс: "+(e.message||"ошибка"))+'</div>');
  }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
 });
-function closeBrandMenu(){const menu=$("brandNavMenu"),toggle=$("brandMenuToggle");if(menu)menu.classList.add("hidden");if(toggle)toggle.setAttribute("aria-expanded","false");}
-$("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),opening=menu.classList.contains("hidden");menu.classList.toggle("hidden",!opening);toggle.setAttribute("aria-expanded",String(opening));});
+function closeBrandMenu(){const menu=$("brandNavMenu"),root=$("brandMenuRoot"),toggle=$("brandMenuToggle");if(menu){menu.classList.add("hidden");menu.style.position="";menu.style.top="";menu.style.left="";menu.style.width="";menu.style.zIndex="";menu.style.transform="";if(root&&menu.parentElement!==root)root.appendChild(menu);}if(toggle)toggle.setAttribute("aria-expanded","false");}
+$("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),root=$("brandMenuRoot"),opening=menu.classList.contains("hidden");if(opening){const rect=toggle.getBoundingClientRect();document.body.appendChild(menu);menu.style.position="fixed";menu.style.top=(rect.bottom+13)+"px";menu.style.left=Math.max(14,Math.min(rect.left,window.innerWidth-(window.innerWidth<=720?560:590)-14))+"px";menu.style.width=Math.min(window.innerWidth<=720?560:590,window.innerWidth-28)+"px";menu.style.zIndex="2002";menu.style.transform="none";menu.classList.remove("hidden");}else{closeBrandMenu();}toggle.setAttribute("aria-expanded",String(opening));});
 document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
-document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target))closeBrandMenu();});
+document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target)&&!$("brandNavMenu").contains(event.target))closeBrandMenu();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
 
 db.auth.onAuthStateChange((event,newSession)=>{
