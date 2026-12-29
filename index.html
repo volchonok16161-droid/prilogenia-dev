@@ -296,19 +296,11 @@ body{background:var(--bg);color:var(--ink)}
 :root[data-theme="dark"] .checklist-native-card h2{color:var(--ink)}
 :root[data-theme="dark"] ::selection{background:#315f87;color:#fff}
 @media(forced-colors:active){button,input,select,textarea{forced-color-adjust:auto}}
-/* Keep the four-section navigation dropdown above page content and sticky panels. */
-body>header.topbar{
-  position:sticky!important;
-  top:0!important;
+/* Raise the header stacking layer only while the four-section menu is open. */
+body>header.topbar:has(#brandMenuToggle[aria-expanded="true"]){
   z-index:1000000!important;
-  isolation:isolate;
-}
-body>header.topbar .top-nav{
-  position:relative!important;
-  z-index:1000001!important;
 }
 body>header.topbar .top-nav-menu{
-  position:absolute!important;
   z-index:1000002!important;
 }
 </style>
