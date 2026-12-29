@@ -645,6 +645,7 @@ async function loadPublishedDeveloperConfig(){
  if(!config||!Array.isArray(config.equipment)||!Array.isArray(config.checklists))throw new Error("Файл конструктора имеет неверный формат.");
  publishedDeveloperConfig=config;return config;
 }
+window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__=async()=>{publishedDeveloperConfig=null;return loadPublishedDeveloperConfig();};
 async function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
