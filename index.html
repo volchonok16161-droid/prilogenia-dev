@@ -367,6 +367,18 @@ const SUPABASE_URL="https://fecigiwjtbtabnsfsdym.supabase.co";
 const SUPABASE_KEY="sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
 const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 window.__CABINET_SUPABASE__=db;
+
+window.__uploadInspectionAct=async(file,checklistKey)=>{
+ if(!session?.user?.id)throw new Error("Необходимо войти в кабинет");
+ const safeName=String(file.name||"act").replace(/[^a-zA-Z0-9._-]/g,"_").slice(-100)||"act";
+ const path=session.user.id+"/inspection-acts/"+encodeURIComponent(String(checklistKey))+"/"+Date.now()+"_"+safeName;
+ const {error}=await db.storage.from("checklist-photos").upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});
+ if(error)throw error;
+ const {data:signed,error:signedError}=await db.storage.from("checklist-photos").createSignedUrl(path,60*60*24*7);
+ if(signedError)throw signedError;
+ return {path,url:signed?.signedUrl||""};
+};
+
 if("serviceWorker" in navigator){
  const registerCabinetSW=()=>navigator.serviceWorker.register("./cabinet-sw.js").catch(error=>console.warn("Не удалось включить офлайн-режим кабинета:",error));
  if(document.readyState==="complete")registerCabinetSW();else window.addEventListener("load",registerCabinetSW,{once:true});
