@@ -112,8 +112,8 @@ async function exEnsureNativeSchema(mode){
    const photoSchema=schema.map(group=>({...group,fields:(group.fields||[]).filter(field=>field&&!field.hidden)}));
    (nativeConfig?.additionalFields||[]).filter(field=>field&&field.key&&!field.hidden).forEach(field=>{let group=photoSchema.find(item=>item.id===field.equipmentId);if(!group){group={id:field.equipmentId,title:field.equipmentTitle||field.equipmentId,fields:[]};photoSchema.push(group);}group.fields.push({key:field.key,label:field.label||field.key,hint:field.hint||''});});
    exNativeSchemaCache[mode]=photoSchema;
-   return schema;
-  }finally{if(!exNativeSchemaCache[mode])frame.remove();}
+   return photoSchema;
+  }finally{frame.remove();}
  })().catch(error=>{delete exNativeSchemaLoading[mode];throw error;});
  return exNativeSchemaLoading[mode];
 }
