@@ -403,40 +403,69 @@ const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){closeBrandMenu();$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
 function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("openDeveloperPanelItem").classList.toggle("hidden",!isDeveloper());$("manageFunctionAccessItem").classList.toggle("hidden",!isDeveloper());document.querySelectorAll("[data-staff-only]").forEach(el=>el.classList.toggle("hidden",!isStaff()));}
+const CABINET_QUERY_TIMEOUT_MS=12000;
+let loadWarnings=[];
+function withCabinetTimeout(promise,label,timeoutMs=CABINET_QUERY_TIMEOUT_MS){
+ let timer;
+ return Promise.race([
+  Promise.resolve(promise),
+  new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Превышено время ожидания: "+label+" (12 секунд)")),timeoutMs);})
+ ]).finally(()=>clearTimeout(timer));
+}
 async function loadContext(onProfileReady){
- const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
- if(error)throw error;
+ loadWarnings=[];
+ const profileResult=await withCabinetTimeout(
+  db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single(),
+  "профиль пользователя"
+ );
+ if(profileResult.error)throw profileResult.error;
+ const data=profileResult.data;
  profile={user_id:data.id,display_name:data.display_name,role:data.role,center_name:null};
  if(!profile||!profile.user_id)throw new Error("Для этой учётной записи не найден профиль доступа. Обратитесь к администратору.");
- // После проверки профиля показываем кабинет, не ожидая загрузки вторичных списков.
  if(typeof onProfileReady==="function")onProfileReady(profile);
+ const settle=(label,promise)=>withCabinetTimeout(promise,label).then(result=>{
+  if(result?.error)throw result.error;
+  return result?.data??result;
+ });
  if(isEmployee()){
-  // Загружаем права и основные данные одновременно, без последовательного ожидания четырёх запросов.
-  const [accessResult,planResult,progressResult,checkResult]=await Promise.all([
-   db.from("user_function_access").select("function_key").eq("user_id",profile.user_id).eq("enabled",true),
-   db.rpc("tmh_test_center_plan_my_plan"),
-   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100),
-   db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10)
+  const results=await Promise.allSettled([
+   settle("права доступа",db.from("user_function_access").select("function_key").eq("user_id",profile.user_id).eq("enabled",true)),
+   settle("план центра",db.rpc("tmh_test_center_plan_my_plan")),
+   settle("прогресс чек-листов",db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100)),
+   settle("список чек-листов",db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10))
   ]);
-  if(accessResult.error)throw accessResult.error;
-  if(planResult.error)throw planResult.error;
-  if(progressResult.error)throw progressResult.error;
-  if(checkResult.error)throw checkResult.error;
-  profile.function_access=(accessResult.data||[]).map(x=>x.function_key);
-  plan=planResult.data||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
-  progress=progressResult.data||[];checklists=checkResult.data||[];
+  const [access,planData,progressData,checkData]=results;
+  if(access.status==="fulfilled")profile.function_access=(access.value||[]).map(x=>x.function_key);
+  else{profile.function_access=[];loadWarnings.push("Права доступа: "+access.reason.message);}
+  if(planData.status==="fulfilled"){plan=planData.value||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;}
+  else{plan={linked:false,enabled:false,rows:[],locations:[]};loadWarnings.push("План центра: "+planData.reason.message);}
+  if(progressData.status==="fulfilled")progress=progressData.value||[];
+  else{progress=[];loadWarnings.push("Прогресс: "+progressData.reason.message);}
+  if(checkData.status==="fulfilled")checklists=checkData.value||[];
+  else{checklists=[];loadWarnings.push("Чек-листы: "+checkData.reason.message);}
  }else if(isStaff()){
-  const [membershipResult,progressResult,checkResult]=await Promise.all([
-   db.rpc("tmh_test_center_plan_membership_overview"),
-   db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500),
-   db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(20)
+  const results=await Promise.allSettled([
+   settle("список гарантийных центров",db.rpc("tmh_test_center_plan_membership_overview")),
+   settle("прогресс чек-листов",db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").order("updated_at",{ascending:false}).limit(500)),
+   settle("список чек-листов",db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(20))
   ]);
-  if(membershipResult.error)throw membershipResult.error;
-  if(progressResult.error)throw progressResult.error;
-  if(checkResult.error)throw checkResult.error;
-  centers=Array.isArray(membershipResult.data)?membershipResult.data:[];
-  progress=progressResult.data||[];checklists=checkResult.data||[];
+  const [membership,progressData,checkData]=results;
+  if(membership.status==="fulfilled")centers=Array.isArray(membership.value)?membership.value:[];
+  else{centers=[];loadWarnings.push("Обзор центров: "+membership.reason.message);}
+  if(progressData.status==="fulfilled")progress=progressData.value||[];
+  else{progress=[];loadWarnings.push("Прогресс: "+progressData.reason.message);}
+  if(checkData.status==="fulfilled")checklists=checkData.value||[];
+  else{checklists=[];loadWarnings.push("Чек-листы: "+checkData.reason.message);}
  }else{throw new Error("Для роли «"+profile.role+"» кабинет пока не настроен. Обратитесь к разработчику.");}
+}
+function showLoadWarnings(){
+ const content=$("content");
+ if(!content||!loadWarnings.length)return;
+ const notice=document.createElement("div");
+ notice.className="notice error";
+ notice.setAttribute("role","status");
+ notice.textContent="Часть данных не загрузилась: "+loadWarnings.join(" · ")+". Остальные разделы доступны. Нажмите «Обновить данные», чтобы повторить загрузку.";
+ content.prepend(notice);
 }
 
 // Единая тема личного кабинета и всех его разделов, включая чек-листы.
@@ -1061,7 +1090,7 @@ function navigate(view){
 }
 async function refreshData(button){
  if(loading)return;loading=true;setBusy(button,true,"Обновляем…");
- try{await loadContext();navigate(activeView);}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
+ try{await loadContext();navigate(activeView);showLoadWarnings();}catch(e){$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc(e.message||"Не удалось загрузить данные")+'</div>');}
  finally{loading=false;setBusy(button,false);}
 }
 let enteringAppPromise=null, enteringAppUserId=null, enteringAppToken=null, cabinetAuthEpoch=0, loadedCabinetUserId=null, manualSignOut=false;
@@ -1070,7 +1099,7 @@ function clearCabinetContext(){
  loadedCabinetUserId=null;
  enteringAppPromise=null;enteringAppUserId=null;enteringAppToken=null;
  window.__CABINET_AUTH__=null;
- profile=null;plan=null;centers=[];progress=[];checklists=[];
+ profile=null;plan=null;centers=[];progress=[];checklists=[];loadWarnings=[];
 }
 function enterApp(){
  const enteringUserId=session?.user?.id;
@@ -1094,7 +1123,7 @@ function enterApp(){
    window.__CABINET_AUTH__={userId:enteringUserId,role:profile.role,displayName:profile.display_name};
    localStorage.setItem("__cabinet_context_cache__",JSON.stringify({user_id:enteringUserId,profile,plan,centers,progress,checklists}));
    loadedCabinetUserId=enteringUserId;
-   showApp();navigate("home");flushChecklistQueue();
+   showApp();navigate("home");showLoadWarnings();flushChecklistQueue();
   }catch(e){
    if(epoch!==cabinetAuthEpoch||session?.user?.id!==enteringUserId)return;
    if(!navigator.onLine){
