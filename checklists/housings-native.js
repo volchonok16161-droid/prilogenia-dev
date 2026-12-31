@@ -1966,7 +1966,29 @@ buildEquipment=function(){
 const __nativeChecklistEditorApi={mode:'housings',apply:__applyNativeChecklistEditorConfig,getSchemaForType:(type)=>{buildEquipment(type||LOCOMOTIVE_TYPES[0]||Object.keys(LOCOMOTIVE_DATA)[0]);return __nativeChecklistEditorApi.getSchema();},getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['housings']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
+
+function initBottomActionMenu(){
+ const bar=document.querySelector('.footbar');
+ if(!bar||bar.dataset.actionMenuReady==='1')return;
+ bar.dataset.actionMenuReady='1';
+ const save=bar.querySelector('#btnSave');
+ if(save)save.textContent='☁️ Сохранить в облако';
+ const more=document.createElement('button');
+ more.type='button';more.id='btnMoreActions';more.className='btn';
+ more.setAttribute('aria-expanded','false');
+ more.innerHTML='Ещё действия <span class="more-chevron" aria-hidden="true">⌄</span>';
+ more.addEventListener('click',function(){
+  const expanded=bar.classList.toggle('actions-expanded');
+  bar.classList.toggle('actions-collapsed',!expanded);
+  more.setAttribute('aria-expanded',String(expanded));
+  more.innerHTML=(expanded?'Скрыть дополнительные действия':'Ещё действия')+' <span class="more-chevron" aria-hidden="true">⌄</span>';
+ });
+ bar.appendChild(more);
+ bar.classList.add('actions-collapsed');
+}
+
 init();
+initBottomActionMenu();
 window.__checklistActivate=window.__checklistActivate||{};
 window.__checklistActivate.housings=function(){window.saveState=saveState;window.__psLight=__psLight;window.__psCollect=__psCollect;window.__psSync=__psSync;window.__psReady=__psReady;};
 window.__checklistActivate.housings();
