@@ -1,0 +1,8 @@
+name = "prilogenia-supabase-gateway-test"
+main = "src/index.js"
+compatibility_date = "2026-12-31"
+workers_dev = true
+
+[vars]
+UPSTREAM_URL = "https://fecigiwjtbtabnsfsdym.supabase.co"
+ALLOWED_ORIGINS = "https://volchonok16161-droid.github.io"
