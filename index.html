@@ -900,6 +900,7 @@ function observeChecklistHeader(){
 }
 async function renderNativeChecklist(mode,customTemplate=null,customConfig=null){
  if(!["tt","hydro","complex","housings"].includes(mode))return;
+ if(isEmployee()&&(customTemplate||!(profile.function_access||[]).includes('checklist:'+mode))){renderChecklists();return;}
  try{if(typeof saveState==="function")saveState(true);}catch(e){}
  if(biChecklistNode)biChecklistNode.remove();
  if(nativeChecklistNode)nativeChecklistNode.remove();
@@ -978,6 +979,7 @@ async function renderNativeChecklist(mode,customTemplate=null,customConfig=null)
 }
 
 async function renderBiChecklist(){
+ if(isEmployee()&&!(profile.function_access||[]).includes('checklist:bi')){renderChecklists();return;}
  window.__MODE__="bi";
  try{const published=await loadPublishedDeveloperConfig();window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=(published.nativeChecklists||[]).find(x=>x.mode==='bi')||null;}catch(e){window.__NATIVE_CHECKLIST_EDITOR_CONFIG__=null;console.warn('Не удалось загрузить настройки БИ:',e.message||e);}
  if(nativeChecklistNode){nativeChecklistNode.remove();nativeChecklistNode=null;}
