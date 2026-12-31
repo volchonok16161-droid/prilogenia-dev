@@ -1128,10 +1128,14 @@ $("loginForm").addEventListener("submit",async event=>{
    const normalized=identity.trim().normalize("NFC").toLowerCase();
    if(!normalized)throw new Error("Введите название гарантийного центра.");
    const aliases={"дальневосточное":"хабаровск"};
-   const centerLogin=aliases[normalized]||normalized;
-   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(centerLogin));
-   const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-   credentials={email:"u"+hash.slice(0,63)+"@accounts.invalid",password};
+   if(normalized==="оого"){
+    credentials={email:"oogo-baza@accounts.invalid",password};
+   }else{
+    const centerLogin=aliases[normalized]||normalized;
+    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(centerLogin));
+    const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+    credentials={email:"u"+hash.slice(0,63)+"@accounts.invalid",password};
+   }
   }
   const {data,error}=await db.auth.signInWithPassword(credentials);
   if(error)throw error;
