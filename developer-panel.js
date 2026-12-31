@@ -87,6 +87,34 @@ async function removeExample(key,side,ask=true){
  await loadExamples();status('Фото удалено · '+key);renderExamples();
 }
 let exSelectedMode='complex',exSelectedEquipment='',exSelectedField='';
+const exNativeSchemaCache={},exNativeSchemaLoading={};
+async function exEnsureNativeSchema(mode){
+ if(exNativeSchemaCache[mode])return exNativeSchemaCache[mode];
+ if(exNativeSchemaLoading[mode])return exNativeSchemaLoading[mode];
+ exNativeSchemaLoading[mode]=(async()=>{
+  const frame=document.createElement('iframe');
+  frame.setAttribute('aria-hidden','true');
+  frame.style.cssText='position:fixed;left:-12000px;top:0;width:1200px;height:900px;visibility:hidden;pointer-events:none;border:0';
+  document.body.appendChild(frame);
+  try{
+   const response=await fetch('./checklists/'+mode+'-native.html',{cache:'no-store'});
+   if(!response.ok)throw Error('Не удалось получить структуру чек-листа');
+   const markup=await response.text();
+   const nativeConfig=(cfg.nativeChecklists||[]).find(x=>x.mode===mode)||null;
+   const safeConfig=JSON.stringify(nativeConfig).replace(/</g,'\\u003c');
+   const auth=JSON.stringify(window.__CABINET_AUTH__||null).replace(/</g,'\\u003c');
+   const doc='<!doctype html><html><head><meta charset="utf-8"><base href="'+location.href.replace(/[^/]*$/,'')+'"><link rel="stylesheet" href="./checklists/'+mode+'-native.css"><script>window.__NATIVE_CHECKLIST_EDITOR_CONFIG__='+safeConfig+';window.__CABINET_AUTH__='+auth+';<\\/script></head><body>'+markup+'<script src="./checklists/'+mode+'-native.js"><\\/script></body></html>';
+   await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error('Не удалось запустить схему чек-листа'));frame.srcdoc=doc;});
+   const api=frame.contentWindow?.__NATIVE_CHECKLIST_EDITORS__?.[mode];
+   if(!api?.getSchemaForType)throw Error('Чек-лист не предоставил структуру операций');
+   const schema=api.getSchemaForType();
+   if(!Array.isArray(schema)||!schema.length)throw Error('В чек-листе пока нет доступных операций');
+   exNativeSchemaCache[mode]=schema;
+   return schema;
+  }finally{if(!exNativeSchemaCache[mode])frame.remove();}
+ })().catch(error=>{delete exNativeSchemaLoading[mode];throw error;});
+ return exNativeSchemaLoading[mode];
+}
 const EX_MODES=[{mode:'complex',title:'Комплексный чек-лист',family:'cx'},{mode:'bi',title:'БИ · ПО МСУД-015',family:'bi'},{mode:'housings',title:'КМБ · Кожуха',family:'cx'},{mode:'hydro',title:'Гидродемпферы',family:'hy'},{mode:'tt',title:'Тяговый трансформатор',family:'tt'}];
 function exModes(){return EX_MODES.concat((cfg.checklists||[]).map(x=>({mode:'custom:'+x.id,title:x.title||'Новый чек-лист',family:'cx',customId:x.id})));}
 function exMode(){return exModes().find(x=>x.mode===exSelectedMode)||exModes()[0]||EX_MODES[0];}
@@ -97,6 +125,7 @@ function exSchema(){
   if(!item)return [];
   return (item.equipment||[]).map(id=>{const eq=(cfg.equipment||[]).find(x=>x.id===id);return eq?{id:eq.id,title:eq.title,fields:(eq.fields||[]).filter(f=>f&&f.key).map(f=>({key:f.key,label:f.label,hint:f.hint||''}))}:null;}).filter(Boolean);
  }
+ const cached=exNativeSchemaCache[exSelectedMode];if(cached)return cached;
  const api=window.__NATIVE_CHECKLIST_EDITORS__?.[exSelectedMode];
  if(api&&api.mode===exSelectedMode){try{return api.getSchema()||[];}catch(e){}}
  const item=(cfg.nativeChecklists||[]).find(x=>x.mode===exSelectedMode);
@@ -121,14 +150,15 @@ function renderExamples(){
  const search=exampleFilter.trim().toLocaleLowerCase('ru');
  const allOps=groups.flatMap(g=>(g.fields||[]).map(f=>({group:g,field:f})));
  const searchResults=search?allOps.filter(x=>(x.group.title+' '+x.field.label+' '+x.field.hint).toLocaleLowerCase('ru').includes(search)).slice(0,30):[];
- $('dpEditor').innerHTML='<div class="dp-card"><h3>Фото OK / NOK для операций</h3><p class="muted">Выберите чек-лист, оборудование и операцию по понятному названию. Здесь можно добавить или заменить фотографии правильного и неправильного состояния.</p><div class="dp-grid"><div><label>1. Чек-лист</label><select id="dpExMode">'+modes.map(m=>'<option value="'+m.mode+'" '+(m.mode===exSelectedMode?'selected':'')+'>'+esc(m.title)+'</option>').join('')+'</select></div><div><label>2. Оборудование</label><select id="dpExEquipment" '+(!groups.length?'disabled':'')+'>'+groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===exSelectedEquipment?'selected':'')+'>'+esc(g.title)+'</option>').join('')+'</select></div><div style="grid-column:1/-1"><label>3. Операция / проверка</label><select id="dpExField" '+(!fields.length?'disabled':'')+'>'+fields.map(f=>'<option value="'+esc(f.key)+'" '+(f.key===exSelectedField?'selected':'')+'>'+esc(f.label||f.key)+'</option>').join('')+'</select></div></div>'+(groups.length?'':'<div style="margin-top:14px;padding:14px;border:1px solid var(--dp-border,#777);border-radius:10px"><b>Список операций пока не загружен.</b><p class="muted">Откройте нужный чек-лист в приложении, выберите тип/серию локомотива, чтобы форма загрузила оборудование, затем нажмите кнопку ниже.</p><button id="dpExRefreshSchema" type="button">↻ Загрузить операции из открытой формы</button></div>')+'</div>'+
+ $('dpEditor').innerHTML='<div class="dp-card"><h3>Фото OK / NOK для операций</h3><p class="muted">Выберите чек-лист, оборудование и операцию по понятному названию. Здесь можно добавить или заменить фотографии правильного и неправильного состояния.</p><div class="dp-grid"><div><label>1. Чек-лист</label><select id="dpExMode">'+modes.map(m=>'<option value="'+m.mode+'" '+(m.mode===exSelectedMode?'selected':'')+'>'+esc(m.title)+'</option>').join('')+'</select></div><div><label>2. Оборудование</label><select id="dpExEquipment" '+(!groups.length?'disabled':'')+'>'+groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===exSelectedEquipment?'selected':'')+'>'+esc(g.title)+'</option>').join('')+'</select></div><div style="grid-column:1/-1"><label>3. Операция / проверка</label><select id="dpExField" '+(!fields.length?'disabled':'')+'>'+fields.map(f=>'<option value="'+esc(f.key)+'" '+(f.key===exSelectedField?'selected':'')+'>'+esc(f.label||f.key)+'</option>').join('')+'</select></div></div>'+(groups.length?'':'<div style="margin-top:14px;padding:14px;border:1px solid var(--dp-border,#777);border-radius:10px"><b>Получаем операции чек-листа…</b><p class="muted">Список формируется автоматически из структуры выбранного чек-листа.</p></div>')+'</div>'+
  (base&&selectedField?'<div class="dp-card"><div style="font-size:18px;font-weight:700">'+esc(group.title)+'</div><h3 style="margin:6px 0">'+esc(selectedField.label||selectedField.key)+'</h3>'+(selectedField.hint?'<p class="muted">'+esc(selectedField.hint)+'</p>':'')+'<div class="dp-grid">'+photoCard(base,'ok','OK — правильное состояние')+photoCard(base,'nok','NOK — неправильное состояние')+'</div></div><div class="dp-card"><h3>Дополнительные фото-кнопки для этой операции</h3><p class="muted">Например: «До ремонта», «После ремонта», «Место дефекта». Для каждой кнопки можно загрузить отдельную фотографию.</p><div class="dp-grid">'+hintKeys.map(k=>photoCard(k,'ok','📷 '+exDecodeHint(k),true)).join('')+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><input id="dpExNewHint" maxlength="60" placeholder="Название новой кнопки, например «После ремонта»"><button type="button" id="dpExAddHint">＋ Добавить фото-кнопку</button></div></div>':'')+
  (searchResults.length?'<div class="dp-card"><h3>Результаты поиска операций</h3>'+searchResults.map(x=>'<button type="button" data-ex-jump-eq="'+esc(x.group.id)+'" data-ex-jump-field="'+esc(x.field.key)+'" style="display:block;width:100%;text-align:left;margin:6px 0;padding:10px">'+esc(x.group.title)+' · '+esc(x.field.label)+'</button>').join('')+'</div>':'')+
  '<div class="dp-card"><label>Найти операцию по названию</label><input id="dpExSearch" placeholder="Введите часть названия операции" value="'+esc(exampleFilter)+'"><p class="muted">Доступно групп оборудования: '+groups.length+' · операций: '+allOps.length+'.</p></div>';
  $('dpExMode').onchange=e=>{exSelectedMode=e.target.value;exSelectedEquipment='';exSelectedField='';renderExamples();};
  $('dpExEquipment')?.addEventListener('change',e=>{exSelectedEquipment=e.target.value;exSelectedField='';renderExamples();});
  $('dpExField')?.addEventListener('change',e=>{exSelectedField=e.target.value;renderExamples();});
- $('dpExRefreshSchema')?.addEventListener('click',()=>{const api=window.__NATIVE_CHECKLIST_EDITORS__?.[exSelectedMode];if(!api||api.mode!==exSelectedMode){alert('Откройте соответствующий чек-лист, выберите тип/серию локомотива, затем повторите.');return;}const found=api.getSchema();if(!Array.isArray(found)||!found.length){alert('Форма пока не сформировала список оборудования.');return;}const item=(cfg.nativeChecklists||[]).find(x=>x.mode===exSelectedMode);if(item){item.equipmentOverrides=found.map(eq=>({equipmentId:eq.id,title:eq.title}));const old=new Map((item.fieldOverrides||[]).map(f=>[f.equipmentId+'::'+f.key,f]));item.fieldOverrides=found.flatMap(eq=>(eq.fields||[]).map((f,i)=>({equipmentId:eq.id,key:f.key,label:f.label,hint:f.hint||'',order:i,...(old.get(eq.id+'::'+f.key)||{})})));dirty=true;}exSelectedEquipment=found[0].id;exSelectedField=found[0].fields?.[0]?.key||'';renderExamples();status('Список операций загружен: '+found.reduce((n,x)=>n+(x.fields||[]).length,0)+' проверок. Сохраните конфигурацию при необходимости.');});
+
+ if(!exMode().customId&&!exSchema().length){const pendingMode=exSelectedMode;exEnsureNativeSchema(pendingMode).then(()=>{if(exSelectedMode===pendingMode)renderExamples();}).catch(error=>{status('Не удалось автоматически получить операции: '+(error.message||error));});}
  $('dpExSearch').oninput=e=>{exampleFilter=e.target.value;renderExamples();const x=$('dpExSearch');x.focus();x.setSelectionRange(x.value.length,x.value.length);};
  $('dpEditor').querySelectorAll('[data-ex-jump-eq]').forEach(b=>b.onclick=()=>{exSelectedEquipment=b.dataset.exJumpEq;exSelectedField=b.dataset.exJumpField;exampleFilter='';renderExamples();});
  $('dpEditor').querySelectorAll('[data-ex-rename]').forEach(b=>b.onclick=async()=>{const side=b.dataset.exRename,input=$('dpEditor').querySelector('[data-ex-label="'+side+'"]');try{const api=window.__OKNOK_API__;if(!api?.rename)throw Error('Сервис фото-подсказок недоступен');await api.rename(base,side,input.value);await loadExamples();renderExamples();status('Название кнопки сохранено');}catch(e){alert('Не удалось сохранить название: '+(e.message||e));}});
