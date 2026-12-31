@@ -2191,17 +2191,23 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     }
 
     function addButton(){
+      var footbar = document.querySelector('.footbar');
+      if (!footbar) return false;
       if (document.getElementById(BTN_ID)) return true;
-      if (!document.body) return false;
       var btn = document.createElement('button');
       btn.id = BTN_ID;
       btn.className = 'btn';
       btn.type = 'button';
       btn.innerHTML = '📄 Акт на подпись';
       btn.setAttribute('aria-label','Сформировать акт осмотра на подпись');
-      btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99990;background:var(--ok,#1f9d55);color:#fff;border:1px solid var(--ok,#1f9d55);border-radius:9px;padding:11px 16px;box-shadow:0 4px 16px rgba(0,0,0,.24);font-weight:700;cursor:pointer;max-width:calc(100vw - 32px);';
+      btn.title = 'Сформировать акт осмотра на подпись';
+      btn.style.cssText = 'background:var(--ok,#1f9d55);color:#fff;border-color:var(--ok,#1f9d55);font-weight:600;';
       btn.onclick = openModal;
-      document.body.appendChild(btn);
+      var findButton = footbar.querySelector('#btnFindUnfilled');
+      var resetButton = footbar.querySelector('#btnReset');
+      if (findButton && findButton.parentNode === footbar) footbar.insertBefore(btn, findButton.nextSibling);
+      else if (resetButton && resetButton.parentNode === footbar) footbar.insertBefore(btn, resetButton);
+      else footbar.appendChild(btn);
       return true;
     }
 
