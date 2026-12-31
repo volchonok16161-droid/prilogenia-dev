@@ -365,7 +365,24 @@ if (typeof createClient !== "function") {
 }
 const SUPABASE_URL="https://fecigiwjtbtabnsfsdym.supabase.co";
 const SUPABASE_KEY="sb_publishable_j-bQu5o4dgj13X-8_7maOA_7KvkLuqH";
-const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+// Повторяем только сетевые сбои Supabase: Chrome иногда обрывает HTTP/3 (ERR_QUIC_PROTOCOL_ERROR).
+const nativeFetch=window.fetch.bind(window);
+async function supabaseFetch(input,init){
+ const requestUrl=typeof input==="string"?input:(input&&input.url)||"";
+ const isSupabase=requestUrl.startsWith(SUPABASE_URL);
+ const attempts=isSupabase?3:1;
+ let lastError;
+ for(let attempt=0;attempt<attempts;attempt++){
+  try{return await nativeFetch(input,init);}
+  catch(error){
+   lastError=error;
+   if(!isSupabase||attempt===attempts-1||(init&&init.signal&&init.signal.aborted))throw error;
+   await new Promise(resolve=>setTimeout(resolve,350*(attempt+1)));
+  }
+ }
+ throw lastError;
+}
+const db=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true},global:{fetch:supabaseFetch}});
 window.__CABINET_SUPABASE__=db;
 if("serviceWorker" in navigator){
  const registerCabinetSW=()=>navigator.serviceWorker.register("./cabinet-sw.js").catch(error=>console.warn("Не удалось включить офлайн-режим кабинета:",error));
@@ -1079,7 +1096,7 @@ $("loginForm").addEventListener("submit",async event=>{
   session=data.session;
   if(!session?.user?.id)throw new Error("Сервис авторизации не вернул активный сеанс.");
   await enterApp();
- }catch(e){showLogin(e.message==="Invalid login credentials"?"Неверный логин или пароль. Проверьте раскладку и попробуйте ещё раз.":e.message||"Не удалось выполнить вход.");}
+ }catch(e){const message=e instanceof TypeError||/failed to fetch|networkerror|load failed|quic/i.test(String(e&&e.message||""))?"Не удалось связаться с сервером авторизации. Проверьте интернет или VPN и повторите вход. Данные учётной записи не изменены.":e.message==="Invalid login credentials"?"Неверный логин или пароль. Проверьте раскладку и попробуйте ещё раз.":e.message||"Не удалось выполнить вход.";showLogin(message);}
  finally{setBusy(button,false);}
 });
 $("logoutBtn").addEventListener("click",async()=>{
