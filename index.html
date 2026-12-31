@@ -401,7 +401,7 @@ const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){closeBrandMenu();$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("openDeveloperPanelItem").classList.toggle("hidden",!isDeveloper());$("manageFunctionAccessItem").classList.toggle("hidden",!isDeveloper());document.querySelectorAll("[data-staff-only]").forEach(el=>el.classList.toggle("hidden",!isStaff()));}
 async function loadContext(onProfileReady){
  const {data,error}=await db.from("profiles").select("id,display_name,role").eq("id",session.user.id).single();
  if(error)throw error;
@@ -410,6 +410,9 @@ async function loadContext(onProfileReady){
  // После проверки профиля показываем кабинет, не ожидая загрузки вторичных списков.
  if(typeof onProfileReady==="function")onProfileReady(profile);
  if(isEmployee()){
+  const accessResult=await db.from("user_function_access").select("function_key").eq("user_id",profile.user_id).eq("enabled",true);
+  if(accessResult.error)throw accessResult.error;
+  profile.function_access=(accessResult.data||[]).map(x=>x.function_key);
   const [planResult,progressResult,checkResult]=await Promise.all([
    db.rpc("tmh_test_center_plan_my_plan"),
    db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100),
@@ -1012,6 +1015,7 @@ function navigate(view){
  if(nativeChecklistNode&&view!=="checklists")nativeChecklistNode.remove();
  if(view==="plan"&&!isEmployee())view="home";
  if(["centers","progress"].includes(view)&&!isStaff())view="home";
+ if(view==="access"&&!isDeveloper())view="home";
  activeView=view;
  const workspaceViews=["home","checklists","centers","progress"],workspaceActive=workspaceViews.includes(view);
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
