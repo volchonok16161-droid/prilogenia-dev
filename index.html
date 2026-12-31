@@ -748,11 +748,11 @@ async function renderChecklists(){
   const customCards=config.checklists.filter(item=>!isEmployee()||(profile.function_access||[]).includes("checklist:"+item.id)).map((item,index)=>{
    const linked=(item.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
-   return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+index+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
+   return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+esc(item.id)+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
   }).join("");
   if(customCards)grid.insertAdjacentHTML("beforeend",customCards);
   if(!grid.children.length)grid.innerHTML='<section class="panel">'+empty("Нет назначенных чек-листов","Обратитесь к администратору, чтобы он открыл нужные формы.")+'</section>';
-  grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderNativeChecklist("complex",config.checklists[Number(button.dataset.customChecklist)],config)));
+  grid.querySelectorAll("[data-custom-checklist]").forEach(button=>button.addEventListener("click",()=>renderNativeChecklist("complex",config.checklists.find(item=>item.id===button.dataset.customChecklist),config)));
  }catch(error){
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
   if(grid)grid.insertAdjacentHTML("beforeend",'<div class="notice error">Не удалось загрузить созданные разработчиком формы: '+esc(error.message||error)+'</div>');
