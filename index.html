@@ -669,7 +669,37 @@ async function loadPublishedDeveloperConfig(){
  publishedDeveloperConfig=config;return config;
 }
 window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__=async()=>{publishedDeveloperConfig=null;return loadPublishedDeveloperConfig();};
-async function renderChecklists(){
+async async function renderFunctionAccess(){
+ if(!isDeveloper()){navigate("home");return;}
+ const content=$("content");
+ content.innerHTML='<div class="loading">Загружаем список пользователей и прав…</div>';
+ const result=await db.rpc("developer_list_function_access");
+ if(result.error){content.innerHTML=header("Доступы пользователей","Управление функциями гарантийных центров.")+'<div class="notice error">'+esc(result.error.message||"Не удалось загрузить доступы")+'</div>';return;}
+ const functions=[["checklist:bi","БИ · ПО МСУД-015"],["checklist:complex","Комплексный чек-лист"],["checklist:housings","КМБ · Кожуха"],["checklist:tt","Тяговый трансформатор"],["checklist:hydro","Гидродемпферы"]];
+ const users=new Map();
+ (result.data||[]).forEach(row=>{if(!users.has(row.user_id))users.set(row.user_id,{id:row.user_id,name:row.display_name||"Сотрудник",role:row.role,access:{}});users.get(row.user_id).access[row.function_key]=!!row.enabled;});
+ let html=header("Доступы пользователей","Только разработчик может выдавать и отзывать рабочие функции.");
+ html+='<div class="notice">Отметьте чек-листы, которые должен видеть каждый сотрудник. Без отметки функция не отображается в его кабинете.</div>';
+ if(!users.size)html+=empty("Сотрудники не найдены","В профилях пока нет учётных записей сотрудников.");
+ html+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">';
+ users.forEach(user=>{
+  html+='<section class="panel"><div class="panel-body"><h2 style="margin:0 0 4px">'+esc(user.name)+'</h2><p class="muted" style="margin:0 0 12px">'+(user.role==="assistant"?"Помощник":"Сотрудник")+'</p><div style="display:grid;gap:10px">';
+  functions.forEach(pair=>{const key=pair[0],label=pair[1];html+='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-access-user="'+esc(user.id)+'" data-access-key="'+key+'" '+(user.access[key]?"checked":"")+'><span>'+esc(label)+'</span></label>';});
+  html+='</div></div></section>';
+ });
+ html+='</div><div id="accessFeedback" aria-live="polite"></div>';
+ content.innerHTML=html;
+ content.querySelectorAll("[data-access-user]").forEach(input=>input.addEventListener("change",async()=>{
+  if(!isDeveloper()){input.checked=false;return;}
+  const previous=!input.checked;input.disabled=true;
+  const response=await db.rpc("developer_set_function_access",{p_user_id:input.dataset.accessUser,p_function_key:input.dataset.accessKey,p_enabled:input.checked});
+  input.disabled=false;
+  if(response.error){input.checked=previous;$("accessFeedback").innerHTML='<div class="notice error">'+esc(response.error.message||"Не удалось изменить доступ")+'</div>';}
+  else $("accessFeedback").innerHTML='<div class="notice">Доступ обновлён. Сотрудник увидит обновлённый набор функций после обновления кабинета.</div>';
+ }));
+}
+
+function renderChecklists(){
  const modes=[
   {id:"bi",title:"БИ · ПО МСУД-015",desc:"Проверка программного обеспечения системы управления",icon:"▤",ready:true},
   {id:"complex",title:"Комплексный чек-лист",desc:"Полный осмотр оборудования электровоза",icon:"▦",ready:true},
