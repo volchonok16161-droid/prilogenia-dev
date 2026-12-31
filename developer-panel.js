@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+'_'+(window.crypto&&crypto.randomUUID?crypto.randomUUID().replace(/-/g,'').slice(0,10):Math.random().toString(36).slice(2,12));
 const BUILTIN_CHECKLISTS=[{id:'native-bi',mode:'bi',builtin:true,title:'БИ · ПО МСУД-015',subtitle:'Проверка программного обеспечения системы управления',icon:'▤',fieldOverrides:[]},{id:'native-complex',mode:'complex',builtin:true,title:'Комплексный чек-лист',subtitle:'Полный осмотр оборудования электровоза',icon:'▦',fieldOverrides:[]},{id:'native-housings',mode:'housings',builtin:true,title:'КМБ · Кожуха',subtitle:'Осмотр кожухов оборудования электровоза',icon:'▧',fieldOverrides:[]},{id:'native-tt',mode:'tt',builtin:true,title:'Тяговый трансформатор',subtitle:'Осмотр тягового трансформатора при ТР-50',icon:'ϟ',fieldOverrides:[]},{id:'native-hydro',mode:'hydro',builtin:true,title:'Гидродемпферы',subtitle:'Осмотр гидродемпферов при ТР-50/ТР-250',icon:'⌁',fieldOverrides:[]}];
-let cfg={version:3,equipment:[],checklists:[],nativeChecklists:clone(BUILTIN_CHECKLISTS)},kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false,riskNodeView=false;
+let cfg={version:3,equipment:[],checklists:[],nativeChecklists:clone(BUILTIN_CHECKLISTS)},publishedSnapshot=null,kind='equipment',selected=0,dirty=false,examples={items:{}},exampleFilter='',riskWb=null,riskSheet='',riskPage=0,riskDirty=false,riskNodeView=false;
 function auth(){const a=window.__CABINET_AUTH__;return a&&a.userId&&a.role==='developer';}
 function status(s){$('dpStatus').textContent=s;}
 function clone(v){return JSON.parse(JSON.stringify(v));}
@@ -15,7 +15,7 @@ async function load(){
  try{
   const response=await fetch('./oborudovanie.json',{cache:'no-store'});
   if(!response.ok)throw Error('Файл конфигурации пока не опубликован');
-  const remote=normalize(await response.json());
+  const remote=normalize(await response.json());publishedSnapshot=clone(remote);
   if(local){
    const draft=normalize(local);
    const merge=(published,localItems)=>{
@@ -27,7 +27,7 @@ async function load(){
    status('Загружена публикация и объединён локальный черновик');
   }else{cfg=normalize(remote);status('Загружена опубликованная конфигурация');}
  }catch(e){
-  if(local){cfg=normalize(local);status('Сеть недоступна: загружен локальный черновик');}
+  if(local){cfg=normalize(local);status('Сеть недоступна: загружен локальный черновик; сравнение с публикацией недоступно');}
   else{cfg=normalize({version:3,equipment:[],checklists:[],nativeChecklists:[]});status('Создана пустая конфигурация');}
  }
 }
@@ -56,7 +56,15 @@ function validateFields(fields,owner,errors,warnings){
   if((f.ok||[]).some(v=>!(f.options||[]).includes(v)))warnings.push(owner+', поле «'+(label||key)+'»: правильное значение отсутствует среди вариантов');
  });
 }
-async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}const check=validateConfig();if(check.errors.length){status('Публикация остановлена: найдены ошибки конфигурации');alert('Исправьте ошибки перед публикацией:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Есть предупреждения:\\n\\n'+check.warnings.join('\\n')+'\\n\\nПродолжить публикацию?'))return;const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));dirty=false;if(typeof window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__==='function'){try{await window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__();}catch(refreshError){console.warn('Конфигурация опубликована, но локальное обновление не удалось:',refreshError);}}status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
+function publishDiff(){
+ if(!publishedSnapshot)return ['Опубликованная версия не загружена — сравнение изменений недоступно.'];
+ const lines=[],count=(label,before,after)=>{const a=new Map((before||[]).map(x=>[String(x.id||''),x])),b=new Map((after||[]).map(x=>[String(x.id||''),x]));let added=0,removed=0,changed=0;(after||[]).forEach(x=>{const old=a.get(String(x.id||''));if(!old)added++;else if(JSON.stringify(old)!==JSON.stringify(x))changed++;});(before||[]).forEach(x=>{if(!b.has(String(x.id||'')))removed++;});if(added||removed||changed)lines.push(label+': добавлено '+added+', изменено '+changed+', удалено '+removed);};
+ count('Оборудование',publishedSnapshot.equipment,cfg.equipment);count('Пользовательские чек-листы',publishedSnapshot.checklists,cfg.checklists);count('Встроенные чек-листы',publishedSnapshot.nativeChecklists,cfg.nativeChecklists);
+ const oldNative=new Map((publishedSnapshot.nativeChecklists||[]).map(x=>[x.id,x]));
+ (cfg.nativeChecklists||[]).forEach(x=>{const old=oldNative.get(x.id);if(!old)return;const a=new Map((old.fieldOverrides||[]).map(f=>[String(f.equipmentId)+'::'+String(f.key),f])),b=new Map((x.fieldOverrides||[]).map(f=>[String(f.equipmentId)+'::'+String(f.key),f]));let added=0,removed=0,changed=0;b.forEach((v,k)=>{if(!a.has(k))added++;else if(JSON.stringify(a.get(k))!==JSON.stringify(v))changed++;});a.forEach((v,k)=>{if(!b.has(k))removed++;});if(added||removed||changed)lines.push('  '+x.title+': настроек проверок +'+added+' / изменено '+changed+' / удалено '+removed);});
+ return lines.length?lines:['Изменений относительно опубликованной версии не обнаружено.'];
+}
+async function publish(){if(!auth()){alert('Публикация доступна только разработчику.');return;}if(!confirm('Перед публикацией проверьте изменения:\n\n'+publishDiff().join('\n')+'\n\nПродолжить публикацию?'))return;const check=validateConfig();if(check.errors.length){status('Публикация остановлена: найдены ошибки конфигурации');alert('Исправьте ошибки перед публикацией:\\n\\n'+check.errors.join('\\n'));return;}if(check.warnings.length&&!confirm('Есть предупреждения:\\n\\n'+check.warnings.join('\\n')+'\\n\\nПродолжить публикацию?'))return;const client=window.__CABINET_SUPABASE__;if(!client){status('Нет подключения к авторизации Supabase');return;}const button=$('dpPublish');button.disabled=true;status('Публикация…');try{const {data,error}=await client.functions.invoke('developer-config-publish',{body:{config:cfg}});if(error)throw error;if(!data?.ok)throw new Error(data?.error||'Не удалось опубликовать конфигурацию');cfg.updated=data.updatedAt||new Date().toISOString();localStorage.setItem(KEY,JSON.stringify(cfg));publishedSnapshot=clone(cfg);dirty=false;if(typeof window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__==='function'){try{await window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__();}catch(refreshError){console.warn('Конфигурация опубликована, но локальное обновление не удалось:',refreshError);}}status('Опубликовано в prilogenia-dev · '+(data.commit||'commit создан').slice(0,10));}catch(e){let message=e?.message||'Ошибка публикации';try{if(e?.context?.json){const body=await e.context.json();message=body.error||message;}}catch(_){}status('Публикация не выполнена: '+message);}finally{button.disabled=false;}}
 async function loadExamples(){
  const r=await fetch('./examples.json?t='+Date.now(),{cache:'no-store'});
  if(!r.ok)throw Error('Не удалось загрузить examples.json');
