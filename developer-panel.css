@@ -313,3 +313,14 @@
 #devPanel .dp-native-group[open]>summary:before{transform:rotate(90deg)}
 #devPanel .dp-native-group>summary h4{flex:1;margin:0}
 #devPanel .dp-native-group-fields{padding-top:8px}
+
+
+/* Native checklist ordering: drag with mouse, use arrows on touch screens. */
+.dp-native-sort-tools{display:flex;align-items:center;gap:7px;margin:0 0 10px;color:var(--dp-muted,#718096);font-size:12px}
+.dp-native-drag{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px dashed var(--dp-border,#b8c5d3);border-radius:8px;cursor:grab;user-select:none;touch-action:pan-y}
+.dp-native-drag:active{cursor:grabbing}
+.dp-native-sort-tools button{min-width:32px;min-height:30px;padding:3px 9px;border:1px solid var(--dp-border,#cbd5e1);border-radius:7px;background:var(--dp-surface,#fff);color:inherit;cursor:pointer}
+.dp-native-sort-row{transition:opacity .12s ease,border-color .12s ease}
+.dp-native-sort-row.dp-native-dragging{opacity:.42;border:1px dashed var(--dp-accent,#2476bd)}
+.dp-native-sort-tools button:focus-visible,.dp-native-drag:focus-visible{outline:2px solid var(--dp-accent,#2476bd);outline-offset:2px}
+@media(hover:hover){.dp-native-sort-tools button:hover{border-color:var(--dp-accent,#2476bd)}}
