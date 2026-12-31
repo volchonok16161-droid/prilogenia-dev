@@ -390,7 +390,9 @@ if("serviceWorker" in navigator){
 }
 const $=id=>document.getElementById(id);
 let session=null,profile=null,plan=null,centers=[],progress=[],checklists=[],activeView="home",loading=false;
-const isStaff=()=>profile&&["admin","developer"].includes(profile.role);
+const isDeveloper=()=>profile?.role==="developer";
+const isAdmin=()=>profile?.role==="admin";
+const isStaff=()=>isAdmin()||isDeveloper();
 const isEmployee=()=>profile&&["employee","assistant"].includes(profile.role);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const date=value=>value?new Date(value).toLocaleString("ru-RU",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"—";
