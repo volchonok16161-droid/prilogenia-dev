@@ -411,17 +411,18 @@ async function loadContext(onProfileReady){
  // После проверки профиля показываем кабинет, не ожидая загрузки вторичных списков.
  if(typeof onProfileReady==="function")onProfileReady(profile);
  if(isEmployee()){
-  const accessResult=await db.from("user_function_access").select("function_key").eq("user_id",profile.user_id).eq("enabled",true);
-  if(accessResult.error)throw accessResult.error;
-  profile.function_access=(accessResult.data||[]).map(x=>x.function_key);
-  const [planResult,progressResult,checkResult]=await Promise.all([
+  // Загружаем права и основные данные одновременно, без последовательного ожидания четырёх запросов.
+  const [accessResult,planResult,progressResult,checkResult]=await Promise.all([
+   db.from("user_function_access").select("function_key").eq("user_id",profile.user_id).eq("enabled",true),
    db.rpc("tmh_test_center_plan_my_plan"),
    db.from("center_checklist_progress").select("owner_id,mode,series,loco_number,percent,active_seconds,updated_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(100),
    db.from("checklists").select("id,title,equipment_type,payload,revision,updated_at,created_at").eq("owner_id",profile.user_id).order("updated_at",{ascending:false}).limit(10)
   ]);
+  if(accessResult.error)throw accessResult.error;
   if(planResult.error)throw planResult.error;
   if(progressResult.error)throw progressResult.error;
   if(checkResult.error)throw checkResult.error;
+  profile.function_access=(accessResult.data||[]).map(x=>x.function_key);
   plan=planResult.data||{linked:false,enabled:false,rows:[],locations:[]};profile.center_name=plan.center||null;
   progress=progressResult.data||[];checklists=checkResult.data||[];
  }else if(isStaff()){
@@ -1147,14 +1148,23 @@ $("loginForm").addEventListener("submit",async event=>{
 });
 $("logoutBtn").addEventListener("click",async()=>{
  if(manualSignOut)return;
- manualSignOut=true;setBusy($("logoutBtn"),true,"Выходим…");
+ manualSignOut=true;
+ const button=$("logoutBtn");
+ setBusy(button,true,"Выходим…");
+ // Завершаем сеанс только на этом устройстве: локальное удаление не ждёт ответа сети.
+ session=null;
+ clearCabinetContext();
+ showLogin();
  try{
-  const {error}=await db.auth.signOut();
+  const {error}=await db.auth.signOut({scope:"local"});
   if(error)throw error;
-  session=null;clearCabinetContext();showLogin();
  }catch(e){
-  showApp();$("content").insertAdjacentHTML("afterbegin",'<div class="notice error">'+esc("Не удалось завершить сеанс: "+(e.message||"ошибка"))+'</div>');
- }finally{manualSignOut=false;setBusy($("logoutBtn"),false);}
+  $("loginError").textContent="Локальный выход выполнен, но очистка сохранённой сессии завершилась с ошибкой. Обновите страницу.";
+  $("loginError").classList.remove("hidden");
+ }finally{
+  manualSignOut=false;
+  setBusy(button,false);
+ }
 });
 function closeBrandMenu(){const menu=$("brandNavMenu"),root=$("brandMenuRoot"),toggle=$("brandMenuToggle");if(menu){menu.classList.add("hidden");menu.style.position="";menu.style.top="";menu.style.left="";menu.style.width="";menu.style.zIndex="";menu.style.transform="";if(root&&menu.parentElement!==root)root.appendChild(menu);}if(toggle)toggle.setAttribute("aria-expanded","false");}
 $("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),root=$("brandMenuRoot"),opening=menu.classList.contains("hidden");if(opening){const rect=toggle.getBoundingClientRect();document.body.appendChild(menu);menu.style.position="fixed";menu.style.top=(rect.bottom+13)+"px";menu.style.left=Math.max(14,Math.min(rect.left,window.innerWidth-(window.innerWidth<=720?560:590)-14))+"px";menu.style.width=Math.min(window.innerWidth<=720?560:590,window.innerWidth-28)+"px";menu.style.zIndex="2002";menu.style.transform="none";menu.classList.remove("hidden");}else{closeBrandMenu();}toggle.setAttribute("aria-expanded",String(opening));});
