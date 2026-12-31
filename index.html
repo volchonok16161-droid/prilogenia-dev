@@ -669,7 +669,7 @@ async function loadPublishedDeveloperConfig(){
  publishedDeveloperConfig=config;return config;
 }
 window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__=async()=>{publishedDeveloperConfig=null;return loadPublishedDeveloperConfig();};
-async async function renderFunctionAccess(){
+async function renderFunctionAccess(){
  if(!isDeveloper()){navigate("home");return;}
  const content=$("content");
  content.innerHTML='<div class="loading">Загружаем список пользователей и прав…</div>';
