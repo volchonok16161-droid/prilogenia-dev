@@ -3628,3 +3628,53 @@ body:has(#hydroChecklistRoot) > header.topbar,
   #hydroChecklistRoot .footbar{gap:6px!important;padding-left:6px!important;padding-right:6px!important}
   #hydroChecklistRoot .footbar .btn{font-size:10px!important;padding:8px 4px!important}
 }
+
+
+/* Bottom action group: four primary actions + expandable secondary actions. */
+#hydroChecklistRoot .footbar{
+ position:relative!important;bottom:auto!important;top:auto!important;z-index:2!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:9px!important;
+ margin:22px 0 18px!important;padding:14px!important;
+ background:var(--panel,#fff)!important;
+ border:1px solid var(--line,#dce5ee)!important;border-radius:16px!important;
+ box-shadow:0 6px 22px rgba(22,48,75,.08)!important;
+}
+#hydroChecklistRoot .footbar .btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-width:0!important;min-height:54px!important;width:100%!important;
+ padding:10px 9px!important;border:1px solid var(--line,#dce5ee)!important;
+ border-radius:12px!important;background:var(--panel2,#f7f9fc)!important;
+ color:var(--ink,#29435c)!important;font-size:12px!important;font-weight:750!important;
+ line-height:1.25!important;text-align:center!important;white-space:normal!important;
+ box-shadow:none!important;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
+}
+#hydroChecklistRoot .footbar .btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(20,50,80,.09)!important}
+#hydroChecklistRoot .footbar #btnSave{order:1!important;background:#126bb1!important;color:#fff!important;border-color:#126bb1!important}
+#hydroChecklistRoot .footbar #btnSave:after{content:none!important}
+#hydroChecklistRoot .footbar #btnSave{font-size:12px!important}
+#hydroChecklistRoot .footbar #actPrintBtnV5{order:2!important;background:#16845b!important;color:#fff!important;border-color:#16845b!important}
+#hydroChecklistRoot .footbar #btnExport,#hydroChecklistRoot .footbar #btnExportWithPhotos{order:3!important;background:#edf6ff!important;color:#155d96!important;border-color:#c8def1!important}
+#hydroChecklistRoot .footbar #btnFindUnfilled{order:4!important;background:#fff8e9!important;color:#80520b!important;border-color:#f0dfb8!important}
+#hydroChecklistRoot .footbar #btnMoreActions{
+ order:5!important;grid-column:1/-1!important;min-height:42px!important;
+ background:transparent!important;color:var(--ink-dim,#61758a)!important;
+ border:1px dashed var(--line,#cbd6e1)!important;font-size:12px!important;
+}
+#hydroChecklistRoot .footbar #btnMoreActions .more-chevron{display:inline-block;margin-left:7px;transition:transform .18s ease}
+#hydroChecklistRoot .footbar.actions-expanded #btnMoreActions .more-chevron{transform:rotate(180deg)}
+#hydroChecklistRoot .footbar.actions-collapsed>button:not(#btnSave):not(#actPrintBtnV5):not(#btnExport):not(#btnExportWithPhotos):not(#btnFindUnfilled):not(#btnMoreActions){display:none!important}
+#hydroChecklistRoot .footbar .btn:focus-visible{outline:3px solid rgba(37,128,207,.32)!important;outline-offset:2px}
+#hydroChecklistRoot[data-theme="dark"] .footbar{background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 6px 22px rgba(0,0,0,.2)!important}
+#hydroChecklistRoot[data-theme="dark"] .footbar .btn:not(#btnSave):not(#actPrintBtnV5){background:var(--panel2)!important;color:var(--ink)!important;border-color:var(--line)!important}
+#hydroChecklistRoot[data-theme="dark"] .footbar #btnExport,#hydroChecklistRoot[data-theme="dark"] .footbar #btnExportWithPhotos{background:#203b54!important;color:#b8dcff!important}
+#hydroChecklistRoot[data-theme="dark"] .footbar #btnFindUnfilled{background:#3c3323!important;color:#ffdfa0!important;border-color:#665333!important}
+@media(max-width:760px){
+ #hydroChecklistRoot .footbar{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin:16px 0!important;padding:10px!important}
+ #hydroChecklistRoot .footbar .btn{min-height:54px!important;font-size:11px!important;padding:9px 6px!important}
+ #hydroChecklistRoot .footbar #btnMoreActions{grid-column:1/-1!important;min-height:44px!important}
+}
+@media(max-width:360px){
+ #hydroChecklistRoot .footbar{gap:6px!important;padding:8px!important}
+ #hydroChecklistRoot .footbar .btn{font-size:10px!important;min-height:50px!important}
+}
