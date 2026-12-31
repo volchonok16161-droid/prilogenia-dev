@@ -3277,6 +3277,13 @@ function renderInspectionAct(percent,badInstances){
  if(valid&&act.filePath){const open=document.createElement('button');open.type='button';open.textContent='Открыть файл акта';open.style.cssText='margin-top:10px;border:1px solid #8bb5d8;border-radius:8px;padding:8px 12px;background:white;color:#075a9c;font-weight:700';open.onclick=async()=>{try{const url=await window.__getInspectionActUrl(act.filePath);window.open(url,'_blank','noopener');}catch(error){alert(error.message||'Не удалось открыть файл акта');}};panel.appendChild(open);}
  const status=document.getElementById('inspectionActStatus');if(status)status.value=(Number(badInstances)>0?(act.status==='both'?'both':'nevz'):'clear');
  const start=document.getElementById('inspectionActStart');
+ if(start){
+  start.className='btn primary';
+  start.textContent=valid?'Открыть акт осмотра':'Сформировать акт';
+  start.style.cssText='margin:0 6px;min-height:42px;padding:10px 16px;font-weight:750;white-space:nowrap;'+(ready?'background:#0877c9;border-color:#0877c9;color:white;':'');
+  const bottomBar=document.querySelector('.footbar');
+  if(bottomBar&&start.parentElement!==bottomBar)bottomBar.appendChild(start);
+ }
  if(start)start.onclick=()=>{const editor=document.getElementById('inspectionActEditor');if(editor)editor.style.display='block';if(STATE.inspectionAct)STATE.inspectionAct.editing=true;};
  const save=document.getElementById('inspectionActSave');
  if(save)save.onclick=async()=>{
