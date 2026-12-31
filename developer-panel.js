@@ -109,7 +109,9 @@ async function exEnsureNativeSchema(mode){
    if(!api?.getSchemaForType)throw Error('Чек-лист не предоставил структуру операций');
    const schema=api.getSchemaForType();
    if(!Array.isArray(schema)||!schema.length)throw Error('В чек-листе пока нет доступных операций');
-   exNativeSchemaCache[mode]=schema;
+   const photoSchema=schema.map(group=>({...group,fields:(group.fields||[]).filter(field=>field&&!field.hidden)}));
+   (nativeConfig?.additionalFields||[]).filter(field=>field&&field.key&&!field.hidden).forEach(field=>{let group=photoSchema.find(item=>item.id===field.equipmentId);if(!group){group={id:field.equipmentId,title:field.equipmentTitle||field.equipmentId,fields:[]};photoSchema.push(group);}group.fields.push({key:field.key,label:field.label||field.key,hint:field.hint||''});});
+   exNativeSchemaCache[mode]=photoSchema;
    return schema;
   }finally{if(!exNativeSchemaCache[mode])frame.remove();}
  })().catch(error=>{delete exNativeSchemaLoading[mode];throw error;});
@@ -123,7 +125,7 @@ function exSchema(){
  if(mode.customId){
   const item=(cfg.checklists||[]).find(x=>x.id===mode.customId);
   if(!item)return [];
-  return (item.equipment||[]).map(id=>{const eq=(cfg.equipment||[]).find(x=>x.id===id);return eq?{id:eq.id,title:eq.title,fields:(eq.fields||[]).filter(f=>f&&f.key).map(f=>({key:f.key,label:f.label,hint:f.hint||''}))}:null;}).filter(Boolean);
+  return (item.equipment||[]).map(id=>{const eq=(cfg.equipment||[]).find(x=>x.id===id);return eq?{id:eq.id,title:eq.title,fields:(eq.fields||[]).filter(f=>f&&f.key&&!f.hidden).map(f=>({key:f.key,label:f.label,hint:f.hint||''}))}:null;}).filter(Boolean);
  }
  const cached=exNativeSchemaCache[exSelectedMode];if(cached)return cached;
  const api=window.__NATIVE_CHECKLIST_EDITORS__?.[exSelectedMode];
