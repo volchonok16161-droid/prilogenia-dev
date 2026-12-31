@@ -677,8 +677,9 @@ async function renderChecklists(){
   {id:"tt",title:"Тяговый трансформатор",desc:"Осмотр тягового трансформатора при ТР-50",icon:"ϟ",ready:true},
   {id:"hydro",title:"Гидродемпферы",desc:"Осмотр гидродемпферов при ТР-50/ТР-250",icon:"⌁",ready:true}
  ];
+ const visibleModes=isEmployee()?modes.filter(m=>(profile.function_access||[]).includes("checklist:"+m.id)):modes;
  let html=header("Чек-листы","Выберите форму для заполнения.");
- html+='<div class="grid checklist-native-grid" data-published-checklist-grid>'+modes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>';
+ html+=visibleModes.length?'<div class="grid checklist-native-grid" data-published-checklist-grid>'+visibleModes.map(m=>'<button type="button" class="panel checklist-native-card" data-native-checklist="'+m.id+'" '+(!m.ready?'disabled':'')+'><div class="panel-body"><div class="stat-icon">'+m.icon+'</div><h2>'+esc(m.title)+'</h2><p>'+esc(m.desc)+'</p><span class="status '+(m.ready?'done':'')+'">'+(m.ready?'Открыть форму':'Следующий этап')+'</span></div></button>').join("")+'</div>':'<section class="panel">'+empty("Нет назначенных функций","Разработчик ещё не выдал доступ к чек-листам для вашей учётной записи.")+'</section>';
 
  $("content").innerHTML=html;
  const contentNode=$("content");
@@ -693,7 +694,7 @@ async function renderChecklists(){
   const grid=contentNode.querySelector("[data-published-checklist-grid]");
   if(!grid)return;
   (config.nativeChecklists||[]).forEach(item=>{const card=grid.querySelector('[data-native-checklist="'+item.mode+'"]');if(!card)return;const h=card.querySelector('h2'),p=card.querySelector('p');if(h&&item.title)h.textContent=item.title;if(p&&item.subtitle)p.textContent=item.subtitle;});
-  const customCards=config.checklists.map((item,index)=>{
+  const customCards=isEmployee()?"":config.checklists.map((item,index)=>{
    const linked=(item.equipment||[]).map(id=>config.equipment.find(eq=>eq.id===id)?.title).filter(Boolean);
    const detail=[item.subtitle||"",linked.length?"Оборудование: "+linked.join(", "):""].filter(Boolean).join(" · ");
    return '<button type="button" class="panel checklist-native-card" data-custom-checklist="'+index+'"><div class="panel-body"><div class="stat-icon">'+esc(item.icon||"📋")+'</div><h2>'+esc(item.title||"Чек-лист без названия")+'</h2><p>'+esc(detail||"Опубликован разработчиком")+'</p><span class="status done">Открыть форму</span></div></button>';
