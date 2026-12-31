@@ -305,3 +305,11 @@
 :root[data-theme="dark"] #devPanel .dp-native-group{background:var(--panel2,#202f3e);border-color:var(--line,#344454)}
 :root[data-theme="dark"] #devPanel .dp-native-group>.dp-field{background:var(--panel,#172432)}
 @media(max-width:720px){#devPanel .dp-native-group{padding:9px;margin:10px 0 14px}#devPanel .dp-native-group>h4{font-size:13px}}
+
+/* Collapsible equipment groups in checklist editor */
+#devPanel .dp-native-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;user-select:none}
+#devPanel .dp-native-group>summary::-webkit-details-marker{display:none}
+#devPanel .dp-native-group>summary:before{content:"›";display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:var(--panel,#fff);border:1px solid var(--line,#dbe3ec);font-size:18px;line-height:1;transform:rotate(0deg);transition:transform .15s ease}
+#devPanel .dp-native-group[open]>summary:before{transform:rotate(90deg)}
+#devPanel .dp-native-group>summary h4{flex:1;margin:0}
+#devPanel .dp-native-group-fields{padding-top:8px}
