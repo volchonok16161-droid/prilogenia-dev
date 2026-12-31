@@ -739,80 +739,9 @@ const ft=fg+ffc;
 const percent=tf?Math.floor(100*ft/tf):0;
 return{totalInstances:ti,okInstances:oi,badInstances:bi,allFieldsCount:afc,filledFieldsCount:ffc,filledGeneral:fg,totalFields:tf,filledTotal:ft,percent};
 }
+function updateStats(){const stats=computeStats();document.getElementById('statTotal').textContent=stats.totalInstances;document.getElementById('statOk').textContent=stats.okInstances;document.getElementById('statBad').textContent=stats.badInstances;document.getElementById('statFilled').textContent=stats.percent+'%';const bar=document.getElementById('statProgressFill');if(bar)bar.style.width=stats.percent+'%';const exp=document.getElementById('btnExport');if(currentUser==='admin'){exp.disabled=false;exp.title='Администратор: экспорт доступен всегда';}else{if(stats.percent>=100){exp.disabled=false;exp.title='Чек-лист заполнен на 100%, экспорт разрешён';}else{exp.disabled=true;exp.title='Экспорт доступен только при 100% заполнении (сейчас '+stats.percent+'%)';}}updateFindBadge();}
 
-/* Обязательное оформление акта осмотра */
-function inspectionActFingerprint(){
- const copy={...STATE};delete copy.inspectionAct;
- return JSON.stringify(copy);
-}
-function inspectionActIsValid(){
- const a=STATE&&STATE.inspectionAct;
- return !!(computeStats().percent>=100&&a&&a.filePath&&a.snapshot===inspectionActFingerprint());
-}
-function renderInspectionAct(percent,badInstances){
- const root=document.getElementById('nativeApp')||document.getElementById('biApp')||document.body;
- let panel=document.getElementById('inspectionActPanel');
- if(!panel){
-  panel=document.createElement('section');panel.id='inspectionActPanel';
-  panel.style.cssText='margin:14px 0;padding:16px;border:1px solid #cbd9e8;border-radius:14px;background:#f7fbff;color:#173653';
-  const stat=document.getElementById('statBar');if(stat&&stat.parentNode)stat.parentNode.insertBefore(panel,stat.nextSibling);else root.prepend(panel);
- }
- const act=STATE.inspectionAct||{};
- const valid=inspectionActIsValid();
- const stale=!!act.filePath&&!valid;
- const statusOptions=Number(badInstances)>0
-  ? '<option value="nevz">Акт подписан представителем НЭВЗ</option><option value="both">Акт подписан обеими сторонами</option>'
-  : '<option value="clear">Без несоответствий</option>';
- const statusLabel=act.status==='nevz'?'Акт подписан представителем НЭВЗ':act.status==='both'?'Акт подписан обеими сторонами':'Без несоответствий';
- const ready=Number(percent)>=100;
- const fileLine=act.fileName?'<div style="margin-top:8px;font-size:13px">Файл: <b>'+String(act.fileName).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</b></div>':'';
- panel.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b style="font-size:16px">Акт осмотра</b><div style="font-size:12px;color:#60758b;margin-top:4px">'+(valid?'Акт оформлен и действителен':stale?'Данные чек-листа изменились — акт необходимо оформить заново':ready?'Чек-лист заполнен на 100%. Сформируйте акт.':'Акт станет доступен после заполнения на 100%')+'</div></div><button type="button" id="inspectionActStart" style="border:0;border-radius:9px;padding:11px 16px;font-weight:750;background:'+(ready?'#0877c9':'#aab8c6')+';color:white;cursor:'+(ready?'pointer':'not-allowed')+'" '+(!ready?'disabled':'')+'>'+(valid?'Изменить акт':'Сформировать акт')+'</button></div>'+
- (valid?'<div style="margin-top:12px;padding:12px;background:#e8f7ef;border-radius:9px;color:#176744">✓ '+statusLabel+fileLine+'</div>':'')+
- '<div id="inspectionActEditor" style="display:'+(act.editing||stale?'block':'none')+';margin-top:14px;padding-top:14px;border-top:1px solid #d8e3ee">'+
- '<label style="display:block;font-weight:700;font-size:13px;margin-bottom:7px">Состояние акта</label><select id="inspectionActStatus" style="width:100%;max-width:520px;padding:11px;border:1px solid #c7d5e4;border-radius:8px;background:white">'+statusOptions+'</select>'+
- '<label style="display:block;font-weight:700;font-size:13px;margin:14px 0 7px">Загрузить файл акта осмотра</label><input id="inspectionActFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*" style="max-width:100%">'+
- '<div style="font-size:11px;color:#64788c;margin-top:5px">Поддерживаются PDF и изображения. Файл обязателен.</div>'+
- '<button type="button" id="inspectionActSave" style="margin-top:13px;border:0;border-radius:9px;padding:11px 16px;background:#0877c9;color:white;font-weight:750">Сохранить акт</button><span id="inspectionActMessage" style="margin-left:10px;font-size:12px"></span></div>';
- if(valid&&act.filePath){const open=document.createElement('button');open.type='button';open.textContent='Открыть файл акта';open.style.cssText='margin-top:10px;border:1px solid #8bb5d8;border-radius:8px;padding:8px 12px;background:white;color:#075a9c;font-weight:700';open.onclick=async()=>{try{const url=await window.__getInspectionActUrl(act.filePath);window.open(url,'_blank','noopener');}catch(error){alert(error.message||'Не удалось открыть файл акта');}};panel.appendChild(open);}
- const status=document.getElementById('inspectionActStatus');if(status)status.value=(Number(badInstances)>0?(act.status==='both'?'both':'nevz'):'clear');
- const start=document.getElementById('inspectionActStart');
- if(start){
-  start.className='btn primary';
-  start.textContent=valid?'Открыть акт осмотра':'Сформировать акт';
-  start.style.cssText='margin:0 6px;min-height:42px;padding:10px 16px;font-weight:750;white-space:nowrap;'+(ready?'background:#0877c9;border-color:#0877c9;color:white;':'');
-  const bottomBar=document.querySelector('.footbar');
-  if(bottomBar&&start.parentElement!==bottomBar)bottomBar.appendChild(start);
- }
- if(start)start.onclick=()=>{const editor=document.getElementById('inspectionActEditor');if(editor)editor.style.display='block';if(STATE.inspectionAct)STATE.inspectionAct.editing=true;};
- const save=document.getElementById('inspectionActSave');
- if(save)save.onclick=async()=>{
-  const msg=document.getElementById('inspectionActMessage'),file=document.getElementById('inspectionActFile')?.files?.[0],chosen=document.getElementById('inspectionActStatus')?.value;
-  if(Number(percent)<100){if(msg)msg.textContent='Оформить акт можно только после заполнения чек-листа на 100%';return;}
-  if(!file&&!STATE.inspectionAct?.filePath){if(msg)msg.textContent='Прикрепите файл акта';return;}
-  if(!chosen){if(msg)msg.textContent='Выберите состояние акта';return;}
-  if(file&&file.size>15*1024*1024){if(msg)msg.textContent='Максимальный размер файла — 15 МБ';return;}
-  if(file&&!(/^(application\/pdf|image\/(jpeg|png|webp))$/i.test(file.type)||/\.(pdf|jpe?g|png|webp)$/i.test(file.name))){if(msg)msg.textContent='Формат файла не поддерживается';return;}
-  save.disabled=true;if(msg)msg.textContent='Загружаем файл…';
-  try{
-   let uploaded=STATE.inspectionAct||{};
-   if(file){
-    if(typeof window.__uploadInspectionAct!=='function')throw new Error('Загрузка файла временно недоступна');
-    const result=await window.__uploadInspectionAct(file,LS_KEY);
-    uploaded={...uploaded,fileName:file.name,filePath:result.path,fileUrl:result.url,uploadedAt:new Date().toISOString()};
-   }
-   uploaded.status=chosen;uploaded.snapshot=inspectionActFingerprint();uploaded.createdAt=uploaded.createdAt||new Date().toISOString();delete uploaded.editing;
-   STATE.inspectionAct=uploaded;saveState(true);renderInspectionAct(percent,badInstances);
-  }catch(error){if(msg)msg.textContent=error.message||'Не удалось сохранить акт';}
-  finally{save.disabled=false;}
- };
- const exportBtn=document.getElementById('btnExport')||document.getElementById('btnExportWithPhotos');
- if(exportBtn){exportBtn.disabled=!valid;exportBtn.title=valid?'Экспорт Excel доступен':'Для экспорта Excel необходимо оформить акт осмотра и загрузить его файл';exportBtn.style.opacity=valid?'1':'.45';exportBtn.style.pointerEvents=valid?'auto':'none';}
-}
-
-function updateStats(){const stats=computeStats();document.getElementById('statTotal').textContent=stats.totalInstances;document.getElementById('statOk').textContent=stats.okInstances;document.getElementById('statBad').textContent=stats.badInstances;document.getElementById('statFilled').textContent=stats.percent+'%';const bar=document.getElementById('statProgressFill');if(bar)bar.style.width=stats.percent+'%';const exp=document.getElementById('btnExport');if(currentUser==='admin'){exp.disabled=false;exp.title='Администратор: экспорт доступен всегда';}else{if(stats.percent>=100){exp.disabled=false;exp.title='Чек-лист заполнен на 100%, экспорт разрешён';}else{exp.disabled=true;exp.title='Экспорт доступен только при 100% заполнении (сейчас '+stats.percent+'%)';}}renderInspectionAct(stats.percent,stats.badInstances);updateFindBadge();}
-
-async function exportWithPhotos(){
-    if(!inspectionActIsValid()){showToast('⚠️ Для экспорта необходимо оформить акт осмотра и загрузить его файл');return;} try{await __psReady();}catch(e){}
+async function exportWithPhotos(){ try{await __psReady();}catch(e){}
     try{
         if(currentUser!=='admin'){
             const s=computeStats();
@@ -1103,11 +1032,6 @@ async function exportWithPhotos(){
         wsH.getColumn(4).width=20;
         wsH.getColumn(5).width=35;
 
-        const __actBook=wb;
-        const __actData=STATE.inspectionAct||{};
-        const __actSheet=__actBook.addWorksheet('Акт осмотра');
-        __actSheet.addRows([['Параметр','Значение'],['Состояние',__actData.status==='nevz'?'Акт подписан представителем НЭВЗ':__actData.status==='both'?'Акт подписан обеими сторонами':'Без несоответствий'],['Файл акта',__actData.fileName||''],['Путь к файлу в хранилище',__actData.filePath||''],['Дата загрузки',__actData.uploadedAt||''],['Статус оформления','Оформлен']]);
-        __actSheet.getColumn(1).width=30;__actSheet.getColumn(2).width=75;
         const buf=await wb.xlsx.writeBuffer();
         const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
         const url=URL.createObjectURL(blob);
