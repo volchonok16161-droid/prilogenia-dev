@@ -88,8 +88,15 @@ async function removeExample(key,side,ask=true){
 }
 let exSelectedMode='complex',exSelectedEquipment='',exSelectedField='';
 const EX_MODES=[{mode:'complex',title:'Комплексный чек-лист',family:'cx'},{mode:'bi',title:'БИ · ПО МСУД-015',family:'bi'},{mode:'housings',title:'КМБ · Кожуха',family:'cx'},{mode:'hydro',title:'Гидродемпферы',family:'hy'},{mode:'tt',title:'Тяговый трансформатор',family:'tt'}];
-function exMode(){return EX_MODES.find(x=>x.mode===exSelectedMode)||EX_MODES[0];}
+function exModes(){return EX_MODES.concat((cfg.checklists||[]).map(x=>({mode:'custom:'+x.id,title:x.title||'Новый чек-лист',family:'cx',customId:x.id})));}
+function exMode(){return exModes().find(x=>x.mode===exSelectedMode)||exModes()[0]||EX_MODES[0];}
 function exSchema(){
+ const mode=exMode();
+ if(mode.customId){
+  const item=(cfg.checklists||[]).find(x=>x.id===mode.customId);
+  if(!item)return [];
+  return (item.equipment||[]).map(id=>{const eq=(cfg.equipment||[]).find(x=>x.id===id);return eq?{id:eq.id,title:eq.title,fields:(eq.fields||[]).filter(f=>f&&f.key).map(f=>({key:f.key,label:f.label,hint:f.hint||''}))}:null;}).filter(Boolean);
+ }
  const api=window.__NATIVE_CHECKLIST_EDITORS__?.[exSelectedMode];
  if(api&&api.mode===exSelectedMode){try{return api.getSchema()||[];}catch(e){}}
  const item=(cfg.nativeChecklists||[]).find(x=>x.mode===exSelectedMode);
@@ -100,7 +107,7 @@ function exSchema(){
 function exBaseKey(){return exSelectedEquipment&&exSelectedField?exMode().family+'|'+exSelectedEquipment+'|'+exSelectedField:'';}
 function exDecodeHint(k){const f=String(k).split('|')[2]||'',p=f.split('__hint_')[1]||'';try{return decodeURIComponent(escape(atob(p.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-p.length%4)%4))));}catch(e){return p.replace(/[_-]+/g,' ');}}
 function renderExamples(){
- const modes=EX_MODES,mode=exMode(),schema=exSchema(),groups=schema.filter(x=>x&&x.id),group=groups.find(x=>x.id===exSelectedEquipment)||groups[0],fields=group?(group.fields||[]).filter(f=>f&&f.key):[];
+ const modes=exModes(),mode=exMode(),schema=exSchema(),groups=schema.filter(x=>x&&x.id),group=groups.find(x=>x.id===exSelectedEquipment)||groups[0],fields=group?(group.fields||[]).filter(f=>f&&f.key):[];
  if(group&&!groups.some(x=>x.id===exSelectedEquipment))exSelectedEquipment=group.id;
  if(!fields.some(f=>f.key===exSelectedField))exSelectedField=fields[0]?.key||'';
  const base=exBaseKey(),it=examples.items[base]||{},labels=it._labels||{};
