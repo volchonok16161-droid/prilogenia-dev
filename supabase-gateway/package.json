@@ -1,0 +1,16 @@
+{
+  "name": "prilogenia-supabase-gateway-test",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Restricted HTTPS test gateway for the Prilogenia Supabase project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "http-proxy": "^1.18.1"
+  }
+}
