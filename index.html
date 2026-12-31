@@ -1449,7 +1449,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     rename: function(key, side, label){
       return needGh().then(function(g){
         var cfg=g.cfg();
-        return updateIndex(g,cfg,function(items){var it=items[key];if(!it||!it[side])throw new Error('Кнопка не найдена');it._labels=it._labels||{};it._labels[side]=String(label||'').trim().slice(0,60);if(!it._labels[side])delete it._labels[side];if(!Object.keys(it._labels).length)delete it._labels;},'Переименование фото-кнопки: '+key).then(function(items){DATA.items=items;commit();return true;});
+        return updateIndex(g,cfg,function(items){var it=items[key]||(items[key]={});it._labels=it._labels||{};it._labels[side]=String(label||'').trim().slice(0,60);if(!it._labels[side])delete it._labels[side];if(!Object.keys(it._labels).length)delete it._labels;},'Переименование фото-кнопки: '+key).then(function(items){DATA.items=items;commit();return true;});
       });
     }
   };
@@ -1782,7 +1782,8 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       }
       function sideLabel(sd){
         if(isHint)return '📷 '+hintTitle(key);
-        return sd==='ok'?'✅ OK — как должно быть':'❌ NOK — несоответствие';
+        var labels=(A.get(key)||{})._labels||{};
+        return labels[sd]|| (sd==='ok'?'✅ OK — как должно быть':'❌ NOK — несоответствие');
       }
       function refreshTabs(){
         var it=A.get(key)||{},sides=isHint?['ok']:['ok','nok'];
@@ -1926,7 +1927,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       return A&&A.keys?A.keys().filter(function(k){return k.indexOf(prefix)===0&&A.get(k)&&A.get(k).ok;}):[];
     }
     function addPhotoButton(bar,row,key,side){
-      var b=el('button','oknok-btn oknok-'+side,side==='ok'?'✅ OK':'❌ NOK');
+      var A=api(),it=A&&A.get(key)||{},custom=it._labels&&it._labels[side],b=el('button','oknok-btn oknok-'+side,custom|| (side==='ok'?'✅ OK':'❌ NOK'));
       b.type='button';b.dataset.side=side;
       b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();openViewer(key,side,titleOf(row));});
       bar.appendChild(b);return b;
@@ -1951,6 +1952,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       Array.prototype.forEach.call(bar.querySelectorAll('.oknok-btn[data-hint-key]'),function(b){if(!known[b.dataset.hintKey])b.remove();});
       Array.prototype.forEach.call(bar.querySelectorAll('.oknok-btn[data-side]'),function(b){
         var sd=b.dataset.side,has=!!it[sd],dr=!!(dev&&A.draftHas&&A.draftHas(key,sd));
+        b.textContent=(it._labels&&it._labels[sd])|| (sd==='ok'?'✅ OK':'❌ NOK');
         if(has)any=true;b.classList.toggle('oknok-empty',!has&&!dr);b.style.display=(has||dev)?'':'none';
       });
       Array.prototype.forEach.call(bar.querySelectorAll('.oknok-btn[data-hint-key]'),function(b){
