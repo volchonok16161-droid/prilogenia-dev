@@ -676,6 +676,8 @@ async function renderFunctionAccess(){
  const result=await db.rpc("developer_list_function_access");
  if(result.error){content.innerHTML=header("Доступы пользователей","Управление функциями гарантийных центров.")+'<div class="notice error">'+esc(result.error.message||"Не удалось загрузить доступы")+'</div>';return;}
  const functions=[["checklist:bi","БИ · ПО МСУД-015"],["checklist:complex","Комплексный чек-лист"],["checklist:housings","КМБ · Кожуха"],["checklist:tt","Тяговый трансформатор"],["checklist:hydro","Гидродемпферы"]];
+ const centerByUser=new Map();
+ centers.forEach(center=>(center.accounts||[]).forEach(account=>centerByUser.set(account.userId,center.center)));
  const users=new Map();
  (result.data||[]).forEach(row=>{if(!users.has(row.user_id))users.set(row.user_id,{id:row.user_id,name:row.display_name||"Сотрудник",role:row.role,access:{}});users.get(row.user_id).access[row.function_key]=!!row.enabled;});
  let html=header("Доступы пользователей","Только разработчик может выдавать и отзывать рабочие функции.");
@@ -683,7 +685,7 @@ async function renderFunctionAccess(){
  if(!users.size)html+=empty("Сотрудники не найдены","В профилях пока нет учётных записей сотрудников.");
  html+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">';
  users.forEach(user=>{
-  html+='<section class="panel"><div class="panel-body"><h2 style="margin:0 0 4px">'+esc(user.name)+'</h2><p class="muted" style="margin:0 0 12px">'+(user.role==="assistant"?"Помощник":"Сотрудник")+'</p><div style="display:grid;gap:10px">';
+  html+='<section class="panel"><div class="panel-body"><h2 style="margin:0 0 4px">'+esc(user.name)+'</h2><p class="muted" style="margin:0 0 4px">'+(user.role==="assistant"?"Помощник":"Сотрудник")+'</p><p class="muted" style="margin:0 0 12px">Центр: '+esc(centerByUser.get(user.id)||"не определён")+'</p><div style="display:grid;gap:10px">';
   functions.forEach(pair=>{const key=pair[0],label=pair[1];html+='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-access-user="'+esc(user.id)+'" data-access-key="'+key+'" '+(user.access[key]?"checked":"")+'><span>'+esc(label)+'</span></label>';});
   html+='</div></div></section>';
  });
