@@ -402,7 +402,7 @@ const statusClass=status=>({done:"done",working:"working",paperwork:"paperwork",
 const percent=value=>Math.max(0,Math.min(100,Number(value)||0));
 function setBusy(button,busy,label){if(!button)return;button.disabled=busy;if(busy){button.dataset.old=button.textContent;button.textContent=label||"Загрузка…";}else if(button.dataset.old){button.textContent=button.dataset.old;delete button.dataset.old;}}
 function showLogin(error){closeBrandMenu();$("loginScreen").classList.remove("hidden");$("appShell").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topName").textContent="Не авторизован";$("avatar").textContent="ГЦ";if(error){$("loginError").textContent=error;$("loginError").classList.remove("hidden");}else $("loginError").classList.add("hidden");}
-function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("openDeveloperPanelItem").classList.toggle("hidden",!isDeveloper());$("manageFunctionAccessItem").classList.toggle("hidden",!isDeveloper());document.querySelectorAll("[data-staff-only]").forEach(el=>el.classList.toggle("hidden",!isStaff()));}
+function showApp(){ $("loginScreen").classList.add("hidden");$("appShell").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topName").textContent=profile.display_name||session.user.email||"Пользователь";$("avatar").textContent=(profile.display_name||"ГЦ").trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase();$("openDeveloperPanelItem").classList.toggle("hidden",!isDeveloper());$("manageFunctionAccessItem").classList.toggle("hidden",!isAdmin()&&!isDeveloper());document.querySelectorAll("[data-staff-only]").forEach(el=>el.classList.toggle("hidden",!isStaff()));}
 const CABINET_QUERY_TIMEOUT_MS=12000;
 let loadWarnings=[];
 function withCabinetTimeout(promise,label,timeoutMs=CABINET_QUERY_TIMEOUT_MS){
@@ -700,35 +700,24 @@ async function loadPublishedDeveloperConfig(){
 }
 window.__REFRESH_PUBLISHED_DEVELOPER_CONFIG__=async()=>{publishedDeveloperConfig=null;return loadPublishedDeveloperConfig();};
 async function renderFunctionAccess(){
- if(!isDeveloper()){navigate("home");return;}
- const content=$("content");
- content.innerHTML='<div class="loading">Загружаем список пользователей и прав…</div>';
- const result=await db.rpc("developer_list_function_access");
- if(result.error){content.innerHTML=header("Доступы пользователей","Управление функциями гарантийных центров.")+'<div class="notice error">'+esc(result.error.message||"Не удалось загрузить доступы")+'</div>';return;}
+ if(!isAdmin()&&!isDeveloper()){navigate("home");return;}
+ const content=$("content");content.innerHTML='<div class="loading">Загружаем список пользователей и чек-листов…</div>';
+ const [result,configResult]=await Promise.allSettled([db.rpc("manage_checklist_access_list"),loadPublishedDeveloperConfig()]);
+ if(result.status!=="fulfilled"||result.value.error){const error=result.status==="rejected"?result.reason:result.value.error;content.innerHTML=header("Доступы пользователей","Назначение чек-листов сотрудникам.")+'<div class="notice error">'+esc(error?.message||"Не удалось загрузить доступы")+'</div>';return;}
  const functions=[["checklist:bi","БИ · ПО МСУД-015"],["checklist:complex","Комплексный чек-лист"],["checklist:housings","КМБ · Кожуха"],["checklist:tt","Тяговый трансформатор"],["checklist:hydro","Гидродемпферы"]];
- const centerByUser=new Map();
- centers.forEach(center=>(center.accounts||[]).forEach(account=>centerByUser.set(account.userId,center.center)));
- const users=new Map();
- (result.data||[]).forEach(row=>{if(!users.has(row.user_id))users.set(row.user_id,{id:row.user_id,name:row.display_name||"Сотрудник",role:row.role,access:{}});users.get(row.user_id).access[row.function_key]=!!row.enabled;});
- let html=header("Доступы пользователей","Только разработчик может выдавать и отзывать рабочие функции.");
- html+='<div class="notice">Отметьте чек-листы, которые должен видеть каждый сотрудник. Без отметки функция не отображается в его кабинете.</div>';
+ let configWarning="";
+ if(configResult.status==="fulfilled"){(configResult.value.checklists||[]).forEach(item=>{if(item&&item.id&&/^k_[a-z0-9]+$/.test(item.id))functions.push(["checklist:"+item.id,item.title||"Дополнительный чек-лист"]);});}
+ else configWarning="Не удалось загрузить дополнительные формы: "+(configResult.reason?.message||"ошибка загрузки")+".";
+ const centerByUser=new Map();centers.forEach(center=>(center.accounts||[]).forEach(account=>centerByUser.set(account.userId,center.center)));
+ const users=new Map();(result.value.data||[]).forEach(row=>{if(!users.has(row.user_id))users.set(row.user_id,{id:row.user_id,name:row.display_name||"Сотрудник",role:row.role,access:{}});users.get(row.user_id).access[row.function_key]=!!row.enabled;});
+ let html=header("Доступы пользователей","Администратор и разработчик могут назначать сотрудникам доступные формы.");
+ html+='<div class="notice">Отмечайте только те чек-листы, которые должен заполнять сотрудник. Новые формы из конструктора появятся здесь автоматически. Управление ролями и техническими настройками остаётся только у разработчика.</div>';
+ if(configWarning)html+='<div class="notice error">'+esc(configWarning)+'</div>';
  if(!users.size)html+=empty("Сотрудники не найдены","В профилях пока нет учётных записей сотрудников.");
  html+='<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px">';
- users.forEach(user=>{
-  html+='<section class="panel"><div class="panel-body"><h2 style="margin:0 0 4px">'+esc(user.name)+'</h2><p class="muted" style="margin:0 0 4px">'+(user.role==="assistant"?"Помощник":"Сотрудник")+'</p><p class="muted" style="margin:0 0 12px">Центр: '+esc(centerByUser.get(user.id)||"не определён")+'</p><div style="display:grid;gap:10px">';
-  functions.forEach(pair=>{const key=pair[0],label=pair[1];html+='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-access-user="'+esc(user.id)+'" data-access-key="'+key+'" '+(user.access[key]?"checked":"")+'><span>'+esc(label)+'</span></label>';});
-  html+='</div></div></section>';
- });
- html+='</div><div id="accessFeedback" aria-live="polite"></div>';
- content.innerHTML=html;
- content.querySelectorAll("[data-access-user]").forEach(input=>input.addEventListener("change",async()=>{
-  if(!isDeveloper()){input.checked=false;return;}
-  const previous=!input.checked;input.disabled=true;
-  const response=await db.rpc("developer_set_function_access",{p_user_id:input.dataset.accessUser,p_function_key:input.dataset.accessKey,p_enabled:input.checked});
-  input.disabled=false;
-  if(response.error){input.checked=previous;$("accessFeedback").innerHTML='<div class="notice error">'+esc(response.error.message||"Не удалось изменить доступ")+'</div>';}
-  else $("accessFeedback").innerHTML='<div class="notice">Доступ обновлён. Сотрудник увидит обновлённый набор функций после обновления кабинета.</div>';
- }));
+ users.forEach(user=>{html+='<section class="panel"><div class="panel-body"><h2 style="margin:0 0 4px">'+esc(user.name)+'</h2><p class="muted" style="margin:0 0 4px">'+(user.role==="assistant"?"Помощник":"Сотрудник")+'</p><p class="muted" style="margin:0 0 12px">Центр: '+esc(centerByUser.get(user.id)||"не определён")+'</p><div style="display:grid;gap:10px">';functions.forEach(pair=>{const key=pair[0],label=pair[1];html+='<label style="display:flex;align-items:center;gap:10px"><input type="checkbox" data-access-user="'+esc(user.id)+'" data-access-key="'+esc(key)+'" '+(user.access[key]?"checked":"")+'><span>'+esc(label)+'</span></label>';});html+='</div></div></section>';});
+ html+='</div><div id="accessFeedback" aria-live="polite"></div>';content.innerHTML=html;
+ content.querySelectorAll("[data-access-user]").forEach(input=>input.addEventListener("change",async()=>{if(!isAdmin()&&!isDeveloper()){input.checked=false;return;}const previous=!input.checked;input.disabled=true;const response=await db.rpc("manage_checklist_access_set",{p_user_id:input.dataset.accessUser,p_function_key:input.dataset.accessKey,p_enabled:input.checked});input.disabled=false;if(response.error){input.checked=previous;$("accessFeedback").innerHTML='<div class="notice error">'+esc(response.error.message||"Не удалось изменить доступ")+'</div>';}else $("accessFeedback").innerHTML='<div class="notice">Доступ обновлён. Сотрудник увидит изменения после обновления кабинета.</div>'; }));
 }
 
 async function renderChecklists(){
@@ -1199,7 +1188,7 @@ function closeBrandMenu(){const menu=$("brandNavMenu"),root=$("brandMenuRoot"),t
 $("brandMenuToggle").addEventListener("click",()=>{const menu=$("brandNavMenu"),toggle=$("brandMenuToggle"),root=$("brandMenuRoot"),opening=menu.classList.contains("hidden");if(opening){const rect=toggle.getBoundingClientRect();document.body.appendChild(menu);menu.style.position="fixed";menu.style.top=(rect.bottom+13)+"px";menu.style.left=Math.max(14,Math.min(rect.left,window.innerWidth-(window.innerWidth<=720?560:590)-14))+"px";menu.style.width=Math.min(window.innerWidth<=720?560:590,window.innerWidth-28)+"px";menu.style.zIndex="2002";menu.style.transform="none";menu.classList.remove("hidden");}else{closeBrandMenu();}toggle.setAttribute("aria-expanded",String(opening));});
 document.querySelectorAll("[data-top-view]").forEach(button=>button.addEventListener("click",()=>{navigate(button.dataset.topView);closeBrandMenu();}));
 $("openDeveloperPanelItem").addEventListener("click",()=>{closeBrandMenu();if(!isDeveloper())return;if(typeof window.__OPEN_DEVELOPER_PANEL==="function")window.__OPEN_DEVELOPER_PANEL();else alert("Инструмент разработчика ещё загружается. Обновите страницу и попробуйте снова.");});
-$("manageFunctionAccessItem").addEventListener("click",()=>{closeBrandMenu();if(isDeveloper())renderFunctionAccess();});
+$("manageFunctionAccessItem").addEventListener("click",()=>{closeBrandMenu();if(isAdmin()||isDeveloper())renderFunctionAccess();});
 document.addEventListener("click",event=>{if(!$("brandMenuRoot").contains(event.target)&&!$("brandNavMenu").contains(event.target))closeBrandMenu();});
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeBrandMenu();});
 
