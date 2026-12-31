@@ -1933,7 +1933,13 @@ function __applyNativeChecklistEditorConfig(){
  const config=window.__NATIVE_CHECKLIST_EDITOR_CONFIG__;
  if(!config||config.mode!=='complex'||!Array.isArray(EQUIPMENT))return;
  const overrides=Array.isArray(config.fieldOverrides)?config.fieldOverrides:[];
+ const extraFields=Array.isArray(config.additionalFields)?config.additionalFields:[];
  EQUIPMENT.forEach(eq=>{
+  eq.fields=(eq.fields||[]).filter(field=>!field.__developerAdditional);
+  extraFields.filter(field=>field&&field.equipmentId===eq.id&&field.key&&String(field.label||'').trim()).forEach(field=>{
+   const options=Array.isArray(field.options)?field.options.filter(Boolean):[];
+   eq.fields.push({key:String(field.key),label:String(field.label).trim(),hint:String(field.hint||''),type:field.type==='text'?'text':'select',options,ok:Array.isArray(field.ok)?field.ok.filter(Boolean):[],calc:field.calc!==false,photo:field.photo==='always'||field.photo==='deviation',photoAlways:field.photo==='always',hidden:field.hidden===true,__developerAdditional:true});
+  });
   const eqTitle=(config.equipmentOverrides||[]).find(x=>x.equipmentId===eq.id);
   if(eqTitle&&eqTitle.title)eq.title=eqTitle.title;
   (eq.fields||[]).forEach(field=>{
@@ -1958,7 +1964,7 @@ buildEquipment=function(){
  __applyNativeChecklistEditorConfig();
  return result;
 };
-const __nativeChecklistEditorApi={mode:'complex',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
+const __nativeChecklistEditorApi={mode:'complex',apply:__applyNativeChecklistEditorConfig,getSchema:()=>EQUIPMENT.map(eq=>({id:eq.id,title:eq.title,fields:(eq.fields||[]).filter(f=>!f.__developerAdditional).map(f=>({key:f.key,label:f.label,type:f.type||'select',options:(f.options||[]).slice(),ok:(f.ok||[]).slice(),calc:f.calc!==false,photo:!!f.photo,hidden:f.hidden===true,hint:f.hint||''}))}))};
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['complex']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
 
