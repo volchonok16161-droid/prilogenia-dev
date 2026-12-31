@@ -2353,5 +2353,26 @@ const __nativeChecklistEditorApi={mode:'bi',apply:__applyNativeChecklistEditorCo
 window.__NATIVE_CHECKLIST_EDITORS__=window.__NATIVE_CHECKLIST_EDITORS__||{};window.__NATIVE_CHECKLIST_EDITORS__['bi']=__nativeChecklistEditorApi;window.__NATIVE_CHECKLIST_EDITOR__=__nativeChecklistEditorApi;
 __applyNativeChecklistEditorConfig();
 
+        function initBottomActionMenu(){
+            const bar=document.querySelector('.footbar');
+            if(!bar||bar.dataset.actionMenuReady==='1')return;
+            bar.dataset.actionMenuReady='1';
+            const save=bar.querySelector('#btnSave');
+            if(save)save.textContent='☁️ Сохранить в облако';
+            const more=document.createElement('button');
+            more.type='button';more.id='btnMoreActions';more.className='btn';
+            more.setAttribute('aria-expanded','false');
+            more.innerHTML='Ещё действия <span class="more-chevron" aria-hidden="true">⌄</span>';
+            more.addEventListener('click',function(){
+                const expanded=bar.classList.toggle('actions-expanded');
+                bar.classList.toggle('actions-collapsed',!expanded);
+                more.setAttribute('aria-expanded',String(expanded));
+                more.innerHTML=(expanded?'Скрыть дополнительные действия':'Ещё действия')+' <span class="more-chevron" aria-hidden="true">⌄</span>';
+            });
+            bar.appendChild(more);
+            bar.classList.add('actions-collapsed');
+        }
+
         init();
+        initBottomActionMenu();
     
