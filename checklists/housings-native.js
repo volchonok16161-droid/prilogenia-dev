@@ -780,6 +780,7 @@ function renderInspectionAct(percent,badInstances){
  const save=document.getElementById('inspectionActSave');
  if(save)save.onclick=async()=>{
   const msg=document.getElementById('inspectionActMessage'),file=document.getElementById('inspectionActFile')?.files?.[0],chosen=document.getElementById('inspectionActStatus')?.value;
+  if(Number(percent)<100){if(msg)msg.textContent='Оформить акт можно только после заполнения чек-листа на 100%';return;}
   if(!file&&!STATE.inspectionAct?.filePath){if(msg)msg.textContent='Прикрепите файл акта';return;}
   if(!chosen){if(msg)msg.textContent='Выберите состояние акта';return;}
   if(file&&file.size>15*1024*1024){if(msg)msg.textContent='Максимальный размер файла — 15 МБ';return;}
