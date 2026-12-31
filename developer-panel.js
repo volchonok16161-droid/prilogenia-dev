@@ -103,7 +103,7 @@ async function exEnsureNativeSchema(mode){
    const nativeConfig=(cfg.nativeChecklists||[]).find(x=>x.mode===mode)||null;
    const safeConfig=JSON.stringify(nativeConfig).replace(/</g,'\\u003c');
    const auth=JSON.stringify(window.__CABINET_AUTH__||null).replace(/</g,'\\u003c');
-   const doc='<!doctype html><html><head><meta charset="utf-8"><base href="'+location.href.replace(/[^/]*$/,'')+'"><link rel="stylesheet" href="./checklists/'+mode+'-native.css"><script>window.__NATIVE_CHECKLIST_EDITOR_CONFIG__='+safeConfig+';window.__CABINET_AUTH__='+auth+';<\\/script></head><body>'+markup+'<script src="./checklists/'+mode+'-native.js"><\\/script></body></html>';
+   const doc='<!doctype html><html><head><meta charset="utf-8"><base href="'+location.href.replace(/[^/]*$/,'')+'"><link rel="stylesheet" href="./checklists/'+mode+'-native.css"><script>window.__NATIVE_CHECKLIST_EDITOR_CONFIG__='+safeConfig+';window.__CABINET_AUTH__='+auth+';</script></head><body>'+markup+'<script src="./checklists/'+mode+'-native.js"></script></body></html>';
    await new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=()=>reject(Error('Не удалось запустить схему чек-листа'));frame.srcdoc=doc;});
    const api=frame.contentWindow?.__NATIVE_CHECKLIST_EDITORS__?.[mode];
    if(!api?.getSchemaForType)throw Error('Чек-лист не предоставил структуру операций');
