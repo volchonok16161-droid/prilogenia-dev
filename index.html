@@ -2631,18 +2631,25 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
     function install(){
       if (!document.body) return false;
       ensureStyles();
-      addButton();
       ensureModal();
-      return true;
+      return addButton();
     }
 
-    if (!install()){
-      var tries = 0;
-      var iv = setInterval(function(){
-        tries++;
-        if (install() || tries > 60) clearInterval(iv);
-      }, 300);
+    // Чек-лист может появиться в iframe позже, чем загрузится этот скрипт.
+    // Повторяем установку до появления панели действий, а MutationObserver
+    // восстанавливает кнопку, если интерфейс чек-листа перерисовал footbar.
+    var tries = 0;
+    var iv = setInterval(function(){
+      tries++;
+      if (install() || tries > 200) clearInterval(iv);
+    }, 300);
+    if (window.MutationObserver && document.documentElement){
+      var actObserver = new MutationObserver(function(){
+        if (!document.getElementById(BTN_ID)) install();
+      });
+      actObserver.observe(document.documentElement, {childList:true,subtree:true});
     }
+    install();
   }
 
   try { INJECTABLE.call(window); } catch(e){}
