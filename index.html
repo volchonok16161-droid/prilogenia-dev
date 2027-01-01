@@ -2190,54 +2190,74 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       (document.head || document.documentElement).appendChild(st);
     }
 
-    function ensureScrollTopButton(){
+    function ensureScrollButtons(){
       if (!document.body) return false;
-      var id = 'checklistScrollTopV1';
-      if (document.getElementById(id)) return true;
-      // Удаляем прежнюю кнопку прокрутки вниз, чтобы осталась одна стрелка.
-      var oldBottom = document.getElementById('checklistScrollBottomV1');
-      if (oldBottom) oldBottom.remove();
-      var btn = document.createElement('button');
-      btn.id = id;
-      btn.type = 'button';
-      btn.className = 'scroll-top-btn';
-      btn.textContent = '↑';
-      btn.title = 'Перейти к самому верху чек-листа';
-      btn.setAttribute('aria-label','Прокрутить чек-лист к самому верху');
-      btn.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99990;width:46px;height:46px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:27px;font-weight:700;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;display:none;align-items:center;justify-content:center;';
+      // Удаляем прежние варианты, чтобы в чек-листе оставалась только пара единых кнопок.
+      ['checklistScrollBottomV1','checklistScrollTopV1','scrollTopBtn','scrollToTopBtn'].forEach(function(id){
+        var old=document.getElementById(id);
+        if(old) old.remove();
+      });
+      document.querySelectorAll('.scroll-top-btn,.scroll-bottom-btn,[data-scroll-to-top],[data-scroll-to-bottom]').forEach(function(old){
+        if(old.id!=='checklistScrollTopUnified'&&old.id!=='checklistScrollBottomUnified') old.remove();
+      });
+      var topBtn=document.createElement('button');
+      var bottomBtn=document.createElement('button');
+      function style(btn,bottom){
+        btn.type='button';
+        btn.style.cssText='position:fixed;right:18px;bottom:'+bottom+'px;z-index:99990;width:46px;height:46px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:27px;font-weight:700;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;display:none;align-items:center;justify-content:center;';
+        document.body.appendChild(btn);
+      }
+      topBtn.id='checklistScrollTopUnified';
+      topBtn.textContent='↑';
+      topBtn.title='Перейти к самому верху чек-листа';
+      topBtn.setAttribute('aria-label','Прокрутить чек-лист к самому верху');
+      bottomBtn.id='checklistScrollBottomUnified';
+      bottomBtn.textContent='↓';
+      bottomBtn.title='Перейти к самому низу чек-листа';
+      bottomBtn.setAttribute('aria-label','Прокрутить чек-лист к самому низу');
+      style(topBtn,72);
+      style(bottomBtn,18);
       function getScroller(){
-        var footbar = document.querySelector('.footbar');
-        if (footbar){
-          for (var p=footbar.parentElement;p && p!==document.body;p=p.parentElement){
-            if (p.scrollHeight>p.clientHeight+30 && getComputedStyle(p).overflowY!=='visible') return p;
+        var footbar=document.querySelector('.footbar');
+        if(footbar){
+          for(var p=footbar.parentElement;p&&p!==document.body;p=p.parentElement){
+            if(p.scrollHeight>p.clientHeight+30&&getComputedStyle(p).overflowY!=='visible') return p;
           }
         }
-        var node=document.querySelector('.checklist-content,.checklist-body,.main-content,#app,.page-content') || document.scrollingElement || document.documentElement;
-        return node && node.scrollHeight>node.clientHeight+30 ? node : (document.scrollingElement || document.documentElement);
+        var node=document.querySelector('.checklist-content,.checklist-body,.main-content,#app,.page-content')||document.scrollingElement||document.documentElement;
+        return node&&node.scrollHeight>node.clientHeight+30?node:(document.scrollingElement||document.documentElement);
       }
-      function update(){
+      function position(){
         var sc=getScroller();
-        var top=(sc===document.scrollingElement||sc===document.documentElement)?(window.scrollY||sc.scrollTop||0):sc.scrollTop;
-        btn.style.display=top>100?'flex':'none';
+        var page=(sc===document.scrollingElement||sc===document.documentElement);
+        var top=page?(window.scrollY||sc.scrollTop||0):sc.scrollTop;
+        var max=Math.max(0,(sc.scrollHeight||0)-(sc.clientHeight||window.innerHeight));
+        var canScroll=max>80;
+        topBtn.style.display=canScroll&&top>80?'flex':'none';
+        bottomBtn.style.display=canScroll&&top<max-80?'flex':'none';
       }
-      btn.addEventListener('click',function(){
+      topBtn.addEventListener('click',function(){
         var sc=getScroller();
         if(sc===document.scrollingElement||sc===document.documentElement) window.scrollTo({top:0,behavior:'smooth'});
         else sc.scrollTo({top:0,behavior:'smooth'});
       });
-      document.body.appendChild(btn);
-      window.addEventListener('scroll',update,{passive:true});
-      document.addEventListener('scroll',update,true);
-      window.addEventListener('resize',update);
-      setTimeout(update,250);
-      setTimeout(update,1000);
+      bottomBtn.addEventListener('click',function(){
+        var sc=getScroller();
+        if(sc===document.scrollingElement||sc===document.documentElement) window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+        else sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});
+      });
+      window.addEventListener('scroll',position,{passive:true});
+      document.addEventListener('scroll',position,true);
+      window.addEventListener('resize',position);
+      setTimeout(position,250);
+      setTimeout(position,1000);
       return true;
     }
 
     function addButton(){
       var footbar = document.querySelector('.footbar');
       if (!footbar) return false;
-      ensureScrollTopButton();
+      ensureScrollButtons();
       if (document.getElementById(BTN_ID)) return true;
       var btn = document.createElement('button');
       btn.id = BTN_ID;
