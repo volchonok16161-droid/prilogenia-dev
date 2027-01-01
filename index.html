@@ -2283,7 +2283,8 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
         ? 'Сформировать акт осмотра'
         : 'Акт доступен после заполнения чек-листа на 100% (' + state.percent + '%)';
       btn.setAttribute('aria-disabled', state.complete ? 'false' : 'true');
-      btn.innerHTML = state.complete ? '📄 Акт на подпись' : '📄 Акт на подпись · ' + state.percent + '%';
+      var buttonLabel = state.complete ? '📄 Акт на подпись' : '📄 Акт на подпись · ' + state.percent + '%';
+      if (btn.textContent !== buttonLabel) btn.textContent = buttonLabel;
     }
 
     function openModal(){
