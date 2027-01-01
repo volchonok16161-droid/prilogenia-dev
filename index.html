@@ -2208,6 +2208,7 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       if (findButton && findButton.parentNode === footbar) footbar.insertBefore(btn, findButton.nextSibling);
       else if (resetButton && resetButton.parentNode === footbar) footbar.insertBefore(btn, resetButton);
       else footbar.appendChild(btn);
+      updateActButton();
       return true;
     }
 
@@ -2254,7 +2255,44 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && m.style.display === 'flex') m.style.display = 'none'; });
     }
 
+    function getCompletionState(){
+      var cards = Array.prototype.slice.call(document.querySelectorAll('.inst, .route-step')).filter(function(card){
+        return !card.closest('#' + ACT_ID);
+      });
+      if (!cards.length) return {total:0,done:0,percent:0,complete:false};
+      var done = 0;
+      cards.forEach(function(card){
+        var pill = card.querySelector('.pill');
+        var av = card.querySelector('.auto-val, .val');
+        var resolved = (pill && (pill.classList.contains('ok') || pill.classList.contains('bad')))
+          || (!pill && av && (av.classList.contains('ok') || av.classList.contains('bad')));
+        if (resolved) done++;
+      });
+      var percent = Math.round(done / cards.length * 100);
+      return {total:cards.length,done:done,percent:percent,complete:done===cards.length};
+    }
+
+    function updateActButton(){
+      var btn = document.getElementById(BTN_ID);
+      if (!btn) return;
+      var state = getCompletionState();
+      btn.disabled = !state.complete;
+      btn.style.opacity = state.complete ? '1' : '.55';
+      btn.style.cursor = state.complete ? 'pointer' : 'not-allowed';
+      btn.title = state.complete
+        ? 'Сформировать акт осмотра'
+        : 'Акт доступен после заполнения чек-листа на 100% (' + state.percent + '%)';
+      btn.setAttribute('aria-disabled', state.complete ? 'false' : 'true');
+      btn.innerHTML = state.complete ? '📄 Акт на подпись' : '📄 Акт на подпись · ' + state.percent + '%';
+    }
+
     function openModal(){
+      var completion = getCompletionState();
+      if (!completion.complete){
+        updateActButton();
+        alert('Акт на подпись доступен только после заполнения чек-листа на 100%. Сейчас заполнено: ' + completion.percent + '%.');
+        return;
+      }
       ensureModal();
       var dt = new Date();
       var dstr = dt.getFullYear() + '-' + String(dt.getMonth()+1).padStart(2,'0') + '-' + String(dt.getDate()).padStart(2,'0');
@@ -2650,6 +2688,12 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       actObserver.observe(document.documentElement, {childList:true,subtree:true});
     }
     install();
+    document.addEventListener('change', updateActButton, true);
+    document.addEventListener('input', updateActButton, true);
+    if (window.MutationObserver && document.documentElement){
+      var completionObserver = new MutationObserver(function(){ updateActButton(); });
+      completionObserver.observe(document.documentElement, {childList:true,subtree:true,attributes:true,attributeFilter:['class','value']});
+    }
   }
 
   try { INJECTABLE.call(window); } catch(e){}
