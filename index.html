@@ -2190,9 +2190,56 @@ else{session=initial.session;if(session)await enterApp();else showLogin();}
       (document.head || document.documentElement).appendChild(st);
     }
 
+    function ensureScrollBottomButton(){
+      if (!document.body) return false;
+      var id = 'checklistScrollBottomV1';
+      var existing = document.getElementById(id);
+      if (existing) return true;
+      var btn = document.createElement('button');
+      btn.id = id;
+      btn.type = 'button';
+      btn.className = 'scroll-bottom-btn';
+      btn.textContent = '↓';
+      btn.title = 'Перейти к самому низу чек-листа';
+      btn.setAttribute('aria-label','Прокрутить чек-лист до самого низа');
+      btn.style.cssText = 'position:fixed;right:18px;bottom:18px;z-index:99990;width:46px;height:46px;border:0;border-radius:50%;background:#2563eb;color:#fff;font-size:27px;font-weight:700;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer;display:none;align-items:center;justify-content:center;';
+      function getScroller(){
+        var node = document.querySelector('.checklist-content,.checklist-body,.main-content,#app,.page-content') || document.scrollingElement || document.documentElement;
+        var footbar = document.querySelector('.footbar');
+        if (footbar){
+          for (var p=footbar.parentElement;p && p!==document.body;p=p.parentElement){
+            if (p.scrollHeight>p.clientHeight+30 && getComputedStyle(p).overflowY!=='visible') return p;
+          }
+        }
+        return node && node.scrollHeight>node.clientHeight+30 ? node : (document.scrollingElement || document.documentElement);
+      }
+      function update(){
+        var sc=getScroller();
+        var top=sc===document.scrollingElement||sc===document.documentElement ? (window.scrollY||sc.scrollTop||0) : sc.scrollTop;
+        var height=sc.scrollHeight||0, client=sc.clientHeight||window.innerHeight;
+        btn.style.display=(height>client+80 && top<height-client-100)?'flex':'none';
+      }
+      btn.addEventListener('click',function(){
+        var sc=getScroller();
+        if(sc===document.scrollingElement||sc===document.documentElement){
+          window.scrollTo({top:document.documentElement.scrollHeight,behavior:'smooth'});
+        }else{
+          sc.scrollTo({top:sc.scrollHeight,behavior:'smooth'});
+        }
+      });
+      document.body.appendChild(btn);
+      window.addEventListener('scroll',update,{passive:true});
+      document.addEventListener('scroll',update,true);
+      window.addEventListener('resize',update);
+      setTimeout(update,250);
+      setTimeout(update,1000);
+      return true;
+    }
+
     function addButton(){
       var footbar = document.querySelector('.footbar');
       if (!footbar) return false;
+      ensureScrollBottomButton();
       if (document.getElementById(BTN_ID)) return true;
       var btn = document.createElement('button');
       btn.id = BTN_ID;
